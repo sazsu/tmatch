@@ -46,4 +46,4 @@ include = ["match*"]
 include-package-data = true
 
 [project.scripts]
-match = "match.main:main"
+match = "match.entrypoint.cli:main"
