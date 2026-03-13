@@ -1,3 +1,6 @@
+install:
+  uv sync --all-groups
+
 build:
   docker compose build
 
@@ -15,3 +18,9 @@ make-migration message:
 
 upgrade-migration revision='head':
   uv run ./src/match/presentation/cli/cli_upgrade_sql_migration.py --revision {{revision}}
+
+lint:
+  uv run ruff check
+
+format:
+  uv run ruff check --fix && uv run ruff format
