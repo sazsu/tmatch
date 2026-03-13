@@ -1,0 +1,145 @@
+{{- if .Values.deployment -}}
+{{- if not (and .Values.statefulset (default false .Values.statefulset.enabled)) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $.Release.Name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ $.Release.Name }}
+    app.kubernetes.io/instance: {{ if .Values.instance }}{{ .Values.instance }}{{ else }}{{ $.Release.Name }}{{ end }}
+    {{- with .Values.deployment.labels }}
+      {{ toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  replicas: {{ .Values.deployment.replicas }}
+  progressDeadlineSeconds: {{ .Values.deployment.progressDeadlineSeconds }}
+  revisionHistoryLimit: {{ .Values.deployment.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $.Release.Name }}
+      app.kubernetes.io/instance: {{ if .Values.instance }}{{ .Values.instance }}{{ else }}{{ $.Release.Name }}{{ end }}
+  {{- with .Values.deployment.strategy }}
+  strategy:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $.Release.Name }}
+        app.kubernetes.io/instance: {{ if .Values.instance }}{{ .Values.instance }}{{ else }}{{ $.Release.Name }}{{ end }}
+        {{- with .Values.deployment.labels }}
+          {{ toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.deployment.pod.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.deployment.pod.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      restartPolicy: {{ default "Always" .Values.deployment.pod.restartPolicy }}
+      terminationGracePeriodSeconds: {{ default 30 .Values.deployment.pod.terminationGracePeriodSeconds }}
+      {{- with .Values.deployment.pod.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.deployment.pod.volumes }}
+      volumes:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
+      {{- with .Values.deployment.pod.initContainers }}
+      initContainers:
+        {{- range . }}
+        - name: {{ .name }}
+          image: "{{- if $.Values.imageDefaults.repo -}}{{ $.Values.imageDefaults.repo }}/{{- end -}}{{ .image.image }}:{{ default $.Values.imageDefaults.tag .image.tag }}"
+          imagePullPolicy: {{ default "IfNotPresent" .image.pullPolicy }}
+          {{- with .command }}
+          command:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+
+      containers:
+        - name: {{ $.Release.Name }}
+          image: "{{- if .Values.imageDefaults.repo -}}{{ .Values.imageDefaults.repo }}/{{- end -}}{{ .Values.deployment.pod.container.image.image }}:{{ default .Values.imageDefaults.tag .Values.deployment.pod.container.image.tag }}"
+          imagePullPolicy: {{ default "IfNotPresent" .Values.deployment.pod.container.image.pullPolicy }}
+          {{- with .Values.deployment.pod.container.command }}
+          command:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.deployment.pod.container.args }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.deployment.pod.container.env }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.deployment.pod.container.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.deployment.pod.container.ports }}
+          ports:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.deployment.pod.container.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.deployment.pod.container.volumeMounts }}
+          volumeMounts:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+
+      {{- with .Values.deployment.pod.additionalContainers }}
+      {{- range . }}
+        - name: {{ .name }}
+          image: "{{- if .image.repo -}}{{ .image.repo }}/{{- end -}}{{ .image.image }}:{{ default $.Values.imageDefaults.tag .image.tag }}"
+          imagePullPolicy: {{ default "IfNotPresent" .image.pullPolicy }}
+          {{- with .command }}
+          command:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .args }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .env }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .ports }}
+          ports:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .volumeMounts }}
+          volumeMounts:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- end }}
+      {{- end }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,43 @@
+networks:
+  traefik-network:
+    driver: bridge
+    external: false
+
+volumes:
+  postgresql-data:
+    driver: local
+
+services:
+  traefik:
+    image: traefik:v3.6
+    restart: unless-stopped
+    command:
+      - --log.level=WARN
+      - --ping=true
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+    ports:
+      - "127.0.0.1:80:80/tcp"
+    networks:
+      - "traefik-network"
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+  
+  postgresql:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    networks:
+      - "traefik-network"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+    volumes:
+      - postgresql-data:/var/lib/postgresql/data

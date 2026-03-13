@@ -1,0 +1,22 @@
+workflow:
+  rules:
+    - if: $CI_COMMIT_REF_PROTECTED == "true"
+
+include:
+  - local: '/.gitlab/workflows/docker-compose.gitlab-ci.yml'
+
+build_backend:
+  stage: build
+  extends: .docker-builder
+  variables:
+    TARGET_BUILD_CONTEXT: ./
+    TARGET_DOCKERFILE_PATH: Dockerfile
+    TARGET_REGISTRY_REPOSITORY: "backend"
+
+build_frontend:
+  stage: build
+  extends: .docker-builder
+  variables:
+    TARGET_BUILD_CONTEXT: ./
+    TARGET_DOCKERFILE_PATH: Dockerfile
+    TARGET_REGISTRY_REPOSITORY: "frontend"
