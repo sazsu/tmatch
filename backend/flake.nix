@@ -17,6 +17,7 @@
             [
               docker
               docker-compose
+              just
             ]
             ++ lib.optionals pkgs.stdenv.isDarwin [
               colima
