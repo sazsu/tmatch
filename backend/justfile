@@ -1,0 +1,17 @@
+build:
+  docker compose build
+
+up: build
+  docker compose up -d
+
+test-unit:
+  uv run pytest ./tests/unit/
+
+test-e2e:
+  uv run pytest ./tests/e2e/
+
+make-migration message:
+  uv run ./src/match/presentation/cli/cli_make_sql_migration.py --message {{message}}
+
+upgrade-migration revision='head':
+  uv run ./src/match/presentation/cli/cli_upgrade_sql_migration.py --revision {{revision}}
