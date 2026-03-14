@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import './Profile.css'
 
+const GENDER_LABEL = { male: 'Мужской', female: 'Женский' }
+
 function CustomSelect({ options, value, onChange }) {
   const [open, setOpen] = useState(false)
 
@@ -31,7 +33,7 @@ function CustomSelect({ options, value, onChange }) {
   )
 }
 
-export default function Profile({ userProfile }) {
+export default function Profile({ userProfile, onLogout }) {
   const [visibility, setVisibility] = useState('Все пользователи')
 
   if (!userProfile) return null
@@ -49,7 +51,7 @@ export default function Profile({ userProfile }) {
           )}
         </div>
 
-        <h2 className="profile-name">{userProfile.name}, {userProfile.age}</h2>
+        <h2 className="profile-name">{userProfile.name}</h2>
         <p className="profile-city">{userProfile.city}</p>
 
         {userProfile.interests?.length > 0 && (
@@ -59,6 +61,27 @@ export default function Profile({ userProfile }) {
               {userProfile.interests.map(i => (
                 <span key={i} className="profile-tag">{i}</span>
               ))}
+            </div>
+          </div>
+        )}
+
+        {(userProfile.age || userProfile.gender) && (
+          <div className="profile-section">
+            <div className="profile-meta-row">
+              {userProfile.age && (
+                <div className="profile-meta-item">
+                  <span className="profile-meta-label">Возраст</span>
+                  <span className="profile-meta-value">{userProfile.age}</span>
+                </div>
+              )}
+              {userProfile.gender && (
+                <div className="profile-meta-item">
+                  <span className="profile-meta-label">Пол</span>
+                  <span className="profile-meta-value">
+                    {GENDER_LABEL[userProfile.gender] || userProfile.gender}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -89,6 +112,12 @@ export default function Profile({ userProfile }) {
               </label>
             </div>
           </div>
+        </div>
+
+        <div className="profile-section">
+          <button className="profile-logout-btn" onClick={onLogout}>
+            Выйти из профиля
+          </button>
         </div>
       </div>
     </div>

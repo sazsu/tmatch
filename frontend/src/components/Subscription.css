@@ -1,0 +1,249 @@
+/* ── Page layout ── */
+.sub-page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 8px 0 40px;
+}
+
+.sub-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.sub-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 6px;
+}
+
+.sub-title-accent {
+  color: var(--yellow);
+}
+
+.sub-desc {
+  color: var(--gray-text);
+  font-size: 15px;
+}
+
+/* ── Plans grid ── */
+.sub-plans {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 600px) {
+  .sub-plans { grid-template-columns: 1fr; }
+}
+
+/* ── Card ── */
+.sub-card {
+  border: 1.5px solid var(--gray-border);
+  border-radius: 16px;
+  padding: 28px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: relative;
+  background: #fff;
+  transition: box-shadow 0.2s;
+}
+
+.sub-card:hover {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+}
+
+.sub-card--accent {
+  border-color: var(--yellow);
+  background: var(--yellow-light);
+}
+
+.sub-card-badge {
+  position: absolute;
+  top: -12px;
+  left: 20px;
+  background: var(--yellow);
+  color: var(--dark);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+
+/* ── Card top ── */
+.sub-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.sub-card-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 2px;
+}
+
+.sub-card-subtitle {
+  font-size: 13px;
+  color: var(--gray-text);
+}
+
+.sub-card-price-block {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.sub-card-price {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--dark);
+  display: block;
+}
+
+.sub-price-old {
+  text-decoration: line-through;
+  color: var(--gray-text);
+  font-size: 16px;
+  font-weight: 400;
+  margin-right: 4px;
+}
+
+.sub-price-new {
+  color: var(--green);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.sub-card-period {
+  font-size: 12px;
+  color: var(--gray-text);
+}
+
+/* ── Features ── */
+.sub-features {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sub-feature {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.sub-feature-check {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--dark);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.sub-feature-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sub-feature-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.sub-feature-desc {
+  font-size: 12px;
+  color: var(--gray-text);
+  line-height: 1.4;
+}
+
+/* ── Promo ── */
+.sub-promo-row {
+  display: flex;
+  gap: 8px;
+}
+
+.sub-promo-input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--gray-border);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--dark);
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.sub-promo-input:focus {
+  border-color: var(--yellow);
+}
+
+.sub-promo-btn {
+  padding: 9px 14px;
+  border: 1px solid var(--gray-border);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dark);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+
+.sub-promo-btn:hover {
+  border-color: var(--yellow);
+  background: var(--yellow-light);
+}
+
+/* ── CTA ── */
+.sub-cta {
+  width: 100%;
+  padding: 13px;
+  border-radius: 12px;
+  border: 1.5px solid var(--dark);
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dark);
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.sub-cta:hover {
+  background: var(--gray-bg);
+}
+
+.sub-cta--accent {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--dark);
+}
+
+.sub-cta--accent:hover {
+  background: var(--yellow-hover);
+  border-color: var(--yellow-hover);
+  box-shadow: 0 4px 12px rgba(245, 197, 24, 0.35);
+}
+
+/* ── Note ── */
+.sub-note {
+  font-size: 11px;
+  color: var(--gray-text);
+  text-align: center;
+  line-height: 1.4;
+}

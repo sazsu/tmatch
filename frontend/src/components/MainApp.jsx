@@ -3,10 +3,11 @@ import Profile from './Profile'
 import Matches from './Matches'
 import Chat from './Chat'
 import Stats from './Stats'
+import Subscription from './Subscription'
 import { getChats, createChat } from '../services/api'
 import './MainApp.css'
 
-export default function MainApp({ userProfile }) {
+export default function MainApp({ userProfile, onLogout }) {
   const [activeTab, setActiveTab] = useState('matches')
   const [matchedProfiles, setMatchedProfiles] = useState([])
   const [apiChats, setApiChats] = useState([])
@@ -47,6 +48,7 @@ export default function MainApp({ userProfile }) {
     { id: 'matches', label: 'Мэтчи' },
     { id: 'chat', label: 'Чат' },
     { id: 'stats', label: 'Статистика' },
+    { id: 'premium', label: '⭐ Premium' },
   ]
 
   const totalChatCount = apiChats.length + matchedProfiles.length
@@ -59,7 +61,7 @@ export default function MainApp({ userProfile }) {
           {tabs.map(tab => (
             <button
               key={tab.id}
-              className={`nav-tab ${activeTab === tab.id ? 'active' : ''}`}
+              className={`nav-tab ${activeTab === tab.id ? 'active' : ''} ${tab.id === 'premium' ? 'nav-tab--premium' : ''}`}
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.label}
@@ -73,7 +75,7 @@ export default function MainApp({ userProfile }) {
 
       <main className="main-content">
         {activeTab === 'profile' && (
-          <Profile userProfile={userProfile} />
+          <Profile userProfile={userProfile} onLogout={onLogout} />
         )}
         {activeTab === 'matches' && (
           <Matches
@@ -95,6 +97,9 @@ export default function MainApp({ userProfile }) {
         )}
         {activeTab === 'stats' && (
           <Stats auditLog={auditLog} matchCount={matchedProfiles.length} />
+        )}
+        {activeTab === 'premium' && (
+          <Subscription />
         )}
       </main>
     </div>

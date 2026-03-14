@@ -25,7 +25,6 @@ function App() {
     if (isAuthenticated()) {
       getCurrentUser().then(user => {
         if (user) {
-          // Map backend user model to frontend profile shape
           const profile = {
             id: user.id,
             name: user.fullname || user.email || 'Пользователь',
@@ -34,7 +33,6 @@ function App() {
             interests: user.interests || [],
           }
           setUserProfile(profile)
-          // If user has a name set, skip onboarding
           if (user.fullname) {
             setScreen('main')
           } else {
@@ -46,8 +44,6 @@ function App() {
   }, [])
 
   const handleLogin = () => {
-    // Called after OAuth redirect has already handled auth
-    // or when user completes onboarding from welcome
     if (isAuthenticated()) {
       getCurrentUser().then(user => {
         if (user && user.fullname) {
@@ -73,6 +69,11 @@ function App() {
     setScreen('main')
   }
 
+  const handleLogout = () => {
+    setUserProfile(null)
+    setScreen('welcome')
+  }
+
   if (screen === 'welcome') {
     return <Welcome onLogin={handleLogin} />
   }
@@ -81,7 +82,7 @@ function App() {
     return <Onboarding onComplete={handleOnboardingComplete} />
   }
 
-  return <MainApp userProfile={userProfile} />
+  return <MainApp userProfile={userProfile} onLogout={handleLogout} />
 }
 
 export default App
