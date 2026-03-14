@@ -68,8 +68,13 @@ deploy:
     - echo "$DOTENV_B64" | base64 -d > .env
     - scp .env "$SOURCE_DOCKER_COMPOSE_FILE" "$DEPLOY_SSH_USER@$DEPLOY_SSH_HOST:$REMOTE_PROJECT_PATH/"
     - COMPOSE_FILE="$(basename "$SOURCE_DOCKER_COMPOSE_FILE")"
-    - ssh "$DEPLOY_SSH_USER@$DEPLOY_SSH_HOST"
-      "cd $REMOTE_PROJECT_PATH
+    - REG="${REGISTRY_HOST:-$CI_REGISTRY}"
+    - USR="${REGISTRY_USERNAME:-$CI_REGISTRY_USER}"
+    - PSW="${REGISTRY_PASSWORD:-$CI_REGISTRY_PASSWORD}"
+    - >-
+      ssh "$DEPLOY_SSH_USER@$DEPLOY_SSH_HOST"
+      "docker login $REG -u $USR -p $PSW
+      && cd $REMOTE_PROJECT_PATH
       && IMAGE_TAG=$CI_COMMIT_SHORT_SHA docker compose -f $COMPOSE_FILE pull
       && IMAGE_TAG=$CI_COMMIT_SHORT_SHA docker compose -f $COMPOSE_FILE up -d"
   rules:
