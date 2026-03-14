@@ -86,7 +86,7 @@ async def get_github_callback(
 @AUTH_ROUTER.post("/token", status_code=HTTP_200_OK)
 @inject
 async def get_new_access_token(
-    refresh_token: Annotated[str, Query("refresh_token")], sender: FromDishka[Sender]
+    refresh_token: Annotated[str, Query()], sender: FromDishka[Sender]
 ) -> OkResponse[GetAccessTokenResponse]:
     command = GetAccessToken(refresh_token=refresh_token)
     access_token = await sender.send(command)
