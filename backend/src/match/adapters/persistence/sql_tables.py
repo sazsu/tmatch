@@ -21,3 +21,14 @@ USERS_TABLE = Table(
     Column("created_at", DateTime(timezone=True), default=utc_now),
     Column("updated_at", DateTime(timezone=True), default=utc_now, onupdate=utc_now),
 )
+
+SWIPE_CARD_TABLE = Table(
+    "swipe_cards",
+    METADATA,
+    Column("user_id", UUID(as_uuid=True), primary_key=True),
+    Column("logo_url", String, nullable=True),
+    Column("fullname", String, nullable=True),
+    Column("interests", JSON, nullable=False),
+    Column("created_at", DateTime(timezone=True), default=utc_now),
+    Column("updated_at", DateTime(timezone=True), default=utc_now, onupdate=utc_now),
+)
