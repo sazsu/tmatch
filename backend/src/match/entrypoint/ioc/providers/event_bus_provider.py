@@ -30,12 +30,12 @@ from match.modules.iam.application.operations.queries.get_current_user import (
     GetCurrentUserHandler,
 )
 from match.modules.iam.domain.user_events import UserCreated
-from match.modules.matching.application.operations.notifications.create_swipe_card import (
-    UserCreatedHandler,
-)
 from match.modules.matching.application.operations.commands.make_swipe import (
     MakeSwipe,
     MakeSwipeHandler,
+)
+from match.modules.matching.application.operations.notifications.create_swipe_card import (
+    UserCreatedHandler,
 )
 from match.modules.matching.application.operations.queries.get_incoming_likes import (
     GetIncomingLikes,

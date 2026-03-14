@@ -1,8 +1,7 @@
 from typing import Any
 
-from sqlalchemy import Row
+from sqlalchemy import Row, func
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import func
 from sqlalchemy.future import select
 
 from match.adapters.persistence.sql_tables import SWIPE_CARD_TABLE

@@ -17,6 +17,7 @@ from sqlalchemy import (
 from match import UserGender
 from match.modules.matching.domain.swipe_direction import SwipeDirection
 from match.modules.moderation.domain.complaint_reason import ComplaintReason
+from match import UserGender
 
 
 def utc_now() -> datetime:
