@@ -1,10 +1,24 @@
-import { useState, useRef } from 'react'
-import { mockProfiles } from '../data/mockData'
+import { useState, useRef, useEffect } from 'react'
+import { getSwipeStack } from '../services/api'
 import ReportModal from './ReportModal'
 import './Matches.css'
 
+function normalizeCard(card) {
+  return {
+    id: card.user_id || card.id,
+    name: card.fullname || 'Пользователь',
+    photo: card.logo_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${card.user_id}&backgroundColor=b6e3f4`,
+    interests: card.interests || [],
+    compatibility: {
+      lifestyle: card.compatibility_score != null ? Math.round(card.compatibility_score * 100) : null,
+    },
+    explanation: card.explanation || null,
+  }
+}
+
 export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAuditEvent }) {
-  const [currentIndex, setCurrentIndex] = useState(0)
+  const [profiles, setProfiles] = useState([])
+  const [loading, setLoading] = useState(true)
   const [dragOffset, setDragOffset] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
   const [swipeDirection, setSwipeDirection] = useState(null)
@@ -13,7 +27,15 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
   const [disliked, setDisliked] = useState([])
   const startX = useRef(0)
 
-  const availableProfiles = mockProfiles.filter(
+  useEffect(() => {
+    setLoading(true)
+    getSwipeStack(15).then(cards => {
+      setProfiles((cards || []).map(normalizeCard))
+      setLoading(false)
+    }).catch(() => setLoading(false))
+  }, [])
+
+  const availableProfiles = profiles.filter(
     p => !blockedIds.includes(p.id) && !liked.includes(p.id) && !disliked.includes(p.id)
   )
 
@@ -25,7 +47,6 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
     setLiked(prev => [...prev, currentProfile.id])
     addAuditEvent({ type: 'like', profileId: currentProfile.id, name: currentProfile.name })
 
-    // Simulate mutual match (50% chance)
     if (Math.random() > 0.5) {
       setTimeout(() => {
         onMatch(currentProfile)
@@ -33,7 +54,6 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
     }
 
     setTimeout(() => {
-      setCurrentIndex(prev => prev + 1)
       setSwipeDirection(null)
       setDragOffset(0)
     }, 300)
@@ -46,7 +66,6 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
     addAuditEvent({ type: 'dislike', profileId: currentProfile.id, name: currentProfile.name })
 
     setTimeout(() => {
-      setCurrentIndex(prev => prev + 1)
       setSwipeDirection(null)
       setDragOffset(0)
     }, 300)
@@ -91,6 +110,16 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
     handleMouseUp()
   }
 
+  if (loading) {
+    return (
+      <div className="matches-empty">
+        <div className="empty-icon">⏳</div>
+        <h2>Загрузка анкет...</h2>
+        <p>Подбираем рекомендации для вас</p>
+      </div>
+    )
+  }
+
   if (!currentProfile) {
     return (
       <div className="matches-empty">
@@ -130,48 +159,38 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
         {dragOffset > 50 && <div className="swipe-label swipe-nope">ПРОПУСК</div>}
 
         <div className="card-photo-section">
-          {currentProfile.isNew && <span className="card-badge">НОВЫЙ</span>}
           <img src={currentProfile.photo} alt={currentProfile.name} className="card-photo" />
         </div>
 
         <div className="card-info">
-          <h2 className="card-name">{currentProfile.name}, {currentProfile.age}</h2>
-          <p className="card-location">{currentProfile.city} · {currentProfile.bio}</p>
+          <h2 className="card-name">{currentProfile.name}</h2>
 
-          <div className="compatibility-bars">
-            <div className="compat-row">
-              <span className="compat-label">Образ жизни</span>
-              <div className="compat-bar">
-                <div className="compat-fill" style={{ width: `${currentProfile.compatibility.lifestyle}%` }} />
+          {currentProfile.compatibility.lifestyle != null && (
+            <div className="compatibility-bars">
+              <div className="compat-row">
+                <span className="compat-label">Совместимость</span>
+                <div className="compat-bar">
+                  <div className="compat-fill" style={{ width: `${currentProfile.compatibility.lifestyle}%` }} />
+                </div>
+                <span className="compat-value">{currentProfile.compatibility.lifestyle}%</span>
               </div>
-              <span className="compat-value">{currentProfile.compatibility.lifestyle}%</span>
             </div>
-            <div className="compat-row">
-              <span className="compat-label">Ритм трат</span>
-              <div className="compat-bar">
-                <div className="compat-fill" style={{ width: `${currentProfile.compatibility.spending}%` }} />
-              </div>
-              <span className="compat-value">{currentProfile.compatibility.spending}%</span>
-            </div>
-            <div className="compat-row">
-              <span className="compat-label">Активность</span>
-              <div className="compat-bar">
-                <div className="compat-fill" style={{ width: `${currentProfile.compatibility.activity}%` }} />
-              </div>
-              <span className="compat-value">{currentProfile.compatibility.activity}%</span>
-            </div>
-          </div>
+          )}
 
-          <div className="explanation-box">
-            <p className="explanation-title">ПОЧЕМУ ВЫ СОВПАДАЕТЕ</p>
-            <p className="explanation-text">{currentProfile.explanation}</p>
-          </div>
+          {currentProfile.explanation && (
+            <div className="explanation-box">
+              <p className="explanation-title">ПОЧЕМУ ВЫ СОВПАДАЕТЕ</p>
+              <p className="explanation-text">{currentProfile.explanation}</p>
+            </div>
+          )}
 
-          <div className="card-interests">
-            {currentProfile.interests.map(i => (
-              <span key={i} className="card-interest-tag">{i}</span>
-            ))}
-          </div>
+          {currentProfile.interests.length > 0 && (
+            <div className="card-interests">
+              {currentProfile.interests.map(i => (
+                <span key={i} className="card-interest-tag">{i}</span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

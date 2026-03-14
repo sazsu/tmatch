@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import logo from '../assets/logo.png'
+import { loginWithYandex, loginWithGoogle, loginWithGithub } from '../services/api'
 import './Welcome.css'
 
 export default function Welcome({ onLogin }) {
@@ -22,17 +23,17 @@ export default function Welcome({ onLogin }) {
           <div className="auth-buttons">
             <p className="auth-label">Войти через</p>
             <div className="auth-options">
-              <button className="auth-btn" onClick={onLogin}>
-                <span className="auth-icon">T</span>
-                T-ID
-              </button>
-              <button className="auth-btn" onClick={onLogin}>
+              <button className="auth-btn" onClick={loginWithYandex}>
                 <span className="auth-icon auth-ya">Я</span>
                 Yandex ID
               </button>
-              <button className="auth-btn" onClick={onLogin}>
-                <span className="auth-icon auth-vk">VK</span>
-                VK
+              <button className="auth-btn" onClick={loginWithGoogle}>
+                <span className="auth-icon">G</span>
+                Google
+              </button>
+              <button className="auth-btn" onClick={loginWithGithub}>
+                <span className="auth-icon auth-vk">GH</span>
+                GitHub
               </button>
             </div>
           </div>

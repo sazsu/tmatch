@@ -58,6 +58,10 @@ class SessionConfig(BaseModel):
     secret_key: str = Field(alias="SESSION_SECRET_KEY", default="changeme")
 
 
+class FrontendConfig(BaseModel):
+    url: str = Field(alias="FRONTEND_URL", default="http://localhost:3000")
+
+
 class Config(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
@@ -66,3 +70,5 @@ class Config(BaseModel):
     s3: S3Config = Field(default_factory=lambda: S3Config(**env))
     oauth: OAuth = Field(default_factory=lambda: OAUTH)
     session: SessionConfig = Field(default_factory=lambda: SessionConfig(**env))
+    frontend: FrontendConfig = Field(default_factory=lambda: FrontendConfig(**env))
+

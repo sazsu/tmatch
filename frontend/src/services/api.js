@@ -1,0 +1,138 @@
+const BASE_URL = '/api/v1'
+
+function getToken() {
+  return localStorage.getItem('access_token')
+}
+
+function setTokens(accessToken, refreshToken) {
+  localStorage.setItem('access_token', accessToken)
+  if (refreshToken) {
+    localStorage.setItem('refresh_token', refreshToken)
+  }
+}
+
+function clearTokens() {
+  localStorage.removeItem('access_token')
+  localStorage.removeItem('refresh_token')
+}
+
+async function refreshAccessToken() {
+  const refreshToken = localStorage.getItem('refresh_token')
+  if (!refreshToken) return null
+  try {
+    const res = await fetch(`${BASE_URL}/auth/token?refresh_token=${encodeURIComponent(refreshToken)}`, {
+      method: 'POST',
+    })
+    if (!res.ok) return null
+    const data = await res.json()
+    const newToken = data.result?.access_token
+    if (newToken) {
+      localStorage.setItem('access_token', newToken)
+      return newToken
+    }
+  } catch {
+    return null
+  }
+  return null
+}
+
+async function fetchWithAuth(url, options = {}) {
+  let token = getToken()
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...options.headers,
+  }
+
+  let res = await fetch(url, { ...options, headers })
+
+  if (res.status === 401) {
+    token = await refreshAccessToken()
+    if (token) {
+      headers.Authorization = `Bearer ${token}`
+      res = await fetch(url, { ...options, headers })
+    } else {
+      clearTokens()
+      window.location.hash = ''
+      window.location.reload()
+      return null
+    }
+  }
+
+  return res
+}
+
+export async function getCurrentUser() {
+  const res = await fetchWithAuth(`${BASE_URL}/users/me`)
+  if (!res || !res.ok) return null
+  const data = await res.json()
+  return data.result
+}
+
+export async function updateUser(payload) {
+  const res = await fetchWithAuth(`${BASE_URL}/users/me`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  })
+  if (!res || !res.ok) return null
+  return true
+}
+
+export async function getSwipeStack(limit = 10) {
+  const res = await fetchWithAuth(`${BASE_URL}/matches/swipe-stack?limit=${limit}`)
+  if (!res || !res.ok) return []
+  const data = await res.json()
+  return data.result || []
+}
+
+export async function getChats() {
+  const res = await fetchWithAuth(`${BASE_URL}/chats`)
+  if (!res || !res.ok) return []
+  const data = await res.json()
+  return data.result || []
+}
+
+export async function createChat(memberId) {
+  const res = await fetchWithAuth(`${BASE_URL}/chats`, {
+    method: 'POST',
+    body: JSON.stringify({ member_id: memberId }),
+  })
+  if (!res || !res.ok) return null
+  const data = await res.json()
+  return data.result
+}
+
+export async function getMessages(chatId) {
+  const res = await fetchWithAuth(`${BASE_URL}/chats/${chatId}/messages`)
+  if (!res || !res.ok) return []
+  const data = await res.json()
+  return data.result || []
+}
+
+export async function sendMessage(chatId, content) {
+  const res = await fetchWithAuth(`${BASE_URL}/chats/${chatId}/messages`, {
+    method: 'POST',
+    body: JSON.stringify({ content }),
+  })
+  if (!res || !res.ok) return null
+  const data = await res.json()
+  return data.result
+}
+
+export function loginWithYandex() {
+  window.location.href = '/api/v1/auth/yandex/login'
+}
+
+export function loginWithGoogle() {
+  window.location.href = '/api/v1/auth/google/login'
+}
+
+export function loginWithGithub() {
+  window.location.href = '/api/v1/auth/github/login'
+}
+
+export function isAuthenticated() {
+  return Boolean(getToken())
+}
+
+export { setTokens, clearTokens, getToken }

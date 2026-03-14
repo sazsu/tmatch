@@ -1,4 +1,5 @@
 from typing import Annotated
+from os import environ
 
 from authlib.integrations.starlette_client import OAuth
 from dishka.integrations.fastapi import FromDishka, inject
@@ -42,45 +43,54 @@ async def login_by_github(request: Request, oauth: FromDishka[OAuth]) -> Redirec
     return response
 
 
-@AUTH_ROUTER.get("/google/callback", status_code=HTTP_200_OK)
+@AUTH_ROUTER.get("/google/callback", status_code=HTTP_307_TEMPORARY_REDIRECT)
 @inject
 async def get_google_callback(
-    request: Request, oauth: FromDishka[OAuth], sender: FromDishka[Sender]
+    request: Request, oauth: FromDishka[OAuth], sender: FromDishka[Sender], 
 ) -> OkResponse[LoginUserResponse]:
     token = await oauth.google.authorize_access_token(request)
     userinfo = await oauth.google.userinfo(token=token)
     command = LoginUser(oauth_account_id=userinfo.get("sub"), email=userinfo.get("email"))
     access_token, refresh_token = await sender.send(request=command)
-    response = LoginUserResponse(access_token=access_token, refresh_token=refresh_token)
-    return OkResponse(status=HTTP_200_OK, result=response)
+    frontend_url = environ.get("FRONTEND_URL", "http://localhost:3000")
+    return RedirectResponse(
+        status_code=HTTP_307_TEMPORARY_REDIRECT,
+        url=f"{frontend_url}/#access_token={access_token}&refresh_token={refresh_token}",
+    )
 
 
-@AUTH_ROUTER.get("/yandex/callback", status_code=HTTP_200_OK)
+@AUTH_ROUTER.get("/yandex/callback", status_code=HTTP_307_TEMPORARY_REDIRECT)
 @inject
 async def get_yandex_callback(
     request: Request, oauth: FromDishka[OAuth], sender: FromDishka[Sender]
-) -> OkResponse[LoginUserResponse]:
+) -> RedirectResponse:
     token = await oauth.yandex.authorize_access_token(request)
     userinfo = await oauth.yandex.userinfo(token=token)
     command = LoginUser(oauth_account_id=userinfo.get("id"), email=userinfo.get("email"))
     access_token, refresh_token = await sender.send(request=command)
-    response = LoginUserResponse(access_token=access_token, refresh_token=refresh_token)
-    return OkResponse(status=HTTP_200_OK, result=response)
+    frontend_url = environ.get("FRONTEND_URL", "http://localhost:3000")
+    return RedirectResponse(
+        status_code=HTTP_307_TEMPORARY_REDIRECT,
+        url=f"{frontend_url}/#access_token={access_token}&refresh_token={refresh_token}",
+    )
 
 
-@AUTH_ROUTER.get("/github/callback", status_code=HTTP_200_OK)
+@AUTH_ROUTER.get("/github/callback", status_code=HTTP_307_TEMPORARY_REDIRECT)
 @inject
 async def get_github_callback(
     request: Request, oauth: FromDishka[OAuth], sender: FromDishka[Sender]
-) -> OkResponse[LoginUserResponse]:
+) -> RedirectResponse:
     token = await oauth.github.authorize_access_token(request)
     user = (await oauth.github.get("user", token=token)).json()
     emails = (await oauth.github.get("user/emails", token=token)).json()
     email = next((e["email"] for e in emails if e["primary"]), None)
     command = LoginUser(oauth_account_id=str(user.get("id")), email=email)
     access_token, refresh_token = await sender.send(request=command)
-    response = LoginUserResponse(access_token=access_token, refresh_token=refresh_token)
-    return OkResponse(status=HTTP_200_OK, result=response)
+    frontend_url = environ.get("FRONTEND_URL", "http://localhost:3000")
+    return RedirectResponse(
+        status_code=HTTP_307_TEMPORARY_REDIRECT,
+        url=f"{frontend_url}/#access_token={access_token}&refresh_token={refresh_token}",
+    )
 
 
 @AUTH_ROUTER.post("/token", status_code=HTTP_200_OK)

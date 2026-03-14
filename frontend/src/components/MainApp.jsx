@@ -1,17 +1,22 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Profile from './Profile'
 import Matches from './Matches'
 import Chat from './Chat'
 import Stats from './Stats'
-import { mockMatches } from '../data/mockData'
+import { getChats, createChat } from '../services/api'
 import './MainApp.css'
 
 export default function MainApp({ userProfile }) {
   const [activeTab, setActiveTab] = useState('matches')
   const [matchedProfiles, setMatchedProfiles] = useState([])
+  const [apiChats, setApiChats] = useState([])
   const [blockedIds, setBlockedIds] = useState([])
   const [reportedIds, setReportedIds] = useState([])
   const [auditLog, setAuditLog] = useState([])
+
+  useEffect(() => {
+    getChats().then(data => setApiChats(data || []))
+  }, [])
 
   const addAuditEvent = (event) => {
     setAuditLog(prev => [...prev, { ...event, timestamp: new Date().toISOString() }])
@@ -19,15 +24,11 @@ export default function MainApp({ userProfile }) {
 
   const handleMatch = (profile) => {
     setMatchedProfiles(prev => {
-      // Prevent adding the same profile twice
       if (prev.some(p => p.id === profile.id)) return prev
-      return [...prev, {
-        ...profile,
-        lastMessage: '',
-        messages: [],
-      }]
+      return [...prev, { ...profile, lastMessage: '', messages: [] }]
     })
     addAuditEvent({ type: 'match', profileId: profile.id, name: profile.name })
+    createChat(profile.id).catch(() => {})
   }
 
   const handleBlock = (profileId) => {
@@ -48,6 +49,8 @@ export default function MainApp({ userProfile }) {
     { id: 'stats', label: 'Статистика' },
   ]
 
+  const totalChatCount = apiChats.length + matchedProfiles.length
+
   return (
     <div className="main-app">
       <header className="top-nav">
@@ -60,8 +63,8 @@ export default function MainApp({ userProfile }) {
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.label}
-              {tab.id === 'chat' && (mockMatches.length + matchedProfiles.length) > 0 && (
-                <span className="tab-badge">{mockMatches.length + matchedProfiles.length}</span>
+              {tab.id === 'chat' && totalChatCount > 0 && (
+                <span className="tab-badge">{totalChatCount}</span>
               )}
             </button>
           ))}
@@ -84,6 +87,8 @@ export default function MainApp({ userProfile }) {
         {activeTab === 'chat' && (
           <Chat
             matches={matchedProfiles}
+            apiChats={apiChats}
+            currentUserId={userProfile?.id}
             onBlock={handleBlock}
             onReport={handleReport}
           />

@@ -26,6 +26,12 @@ class LoginUserHandler(RequestHandler[LoginUser, tuple[str, str]]):
         self._user_repository = user_repository
 
     async def handle(self, request: LoginUser) -> tuple[str, str]:
+        user = await self._user_repository.find_by_account_id(request.oauth_account_id)
+        if user is not None:
+            access_token = self._token_context.create_access_token(id=user.id)
+            refresh_token = self._token_context.create_refresh_token(id=user.id)
+            return access_token, refresh_token
+
         user = UserEntity.create_user(
             oauth_account_id=request.oauth_account_id, email=request.email
         )

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { interestOptions } from '../data/mockData'
+import { updateUser } from '../services/api'
 import './Onboarding.css'
 
 export default function Onboarding({ onComplete }) {
@@ -10,6 +11,7 @@ export default function Onboarding({ onComplete }) {
   const [photo, setPhoto] = useState(null)
   const [photoPreview, setPhotoPreview] = useState(null)
   const [interests, setInterests] = useState([])
+  const [saving, setSaving] = useState(false)
 
   const handlePhotoChange = (e) => {
     const file = e.target.files[0]
@@ -27,7 +29,10 @@ export default function Onboarding({ onComplete }) {
     )
   }
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
+    setSaving(true)
+    await updateUser({ fullname: name, interests })
+    setSaving(false)
     onComplete({ name, age, city, photo: photoPreview, interests })
   }
 
@@ -165,10 +170,10 @@ export default function Onboarding({ onComplete }) {
               </button>
               <button
                 className="btn-yellow"
-                disabled={!canProceedStep3}
+                disabled={!canProceedStep3 || saving}
                 onClick={handleComplete}
               >
-                Начать →
+                {saving ? 'Сохранение...' : 'Начать →'}
               </button>
             </div>
           </div>
