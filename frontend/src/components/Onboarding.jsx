@@ -1,0 +1,179 @@
+import { useState } from 'react'
+import { interestOptions } from '../data/mockData'
+import './Onboarding.css'
+
+export default function Onboarding({ onComplete }) {
+  const [step, setStep] = useState(1)
+  const [name, setName] = useState('')
+  const [age, setAge] = useState(25)
+  const [city, setCity] = useState('Москва')
+  const [photo, setPhoto] = useState(null)
+  const [photoPreview, setPhotoPreview] = useState(null)
+  const [interests, setInterests] = useState([])
+
+  const handlePhotoChange = (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      setPhoto(file)
+      setPhotoPreview(URL.createObjectURL(file))
+    }
+  }
+
+  const toggleInterest = (interest) => {
+    setInterests(prev =>
+      prev.includes(interest)
+        ? prev.filter(i => i !== interest)
+        : [...prev, interest]
+    )
+  }
+
+  const handleComplete = () => {
+    onComplete({ name, age, city, photo: photoPreview, interests })
+  }
+
+  const canProceedStep1 = name.trim().length > 0 && age > 0 && city.trim().length > 0
+  const canProceedStep2 = photoPreview !== null
+  const canProceedStep3 = interests.length > 0
+
+  return (
+    <div className="onboarding">
+      <div className="onboarding-header">
+        <span className="onboarding-title">Создание </span>
+        <span className="onboarding-title-accent">профиля</span>
+      </div>
+
+      <div className="onboarding-card">
+        <div className="step-indicators">
+          <div className={`step-line ${step >= 1 ? 'active' : ''}`} />
+          <div className={`step-line ${step >= 2 ? 'active' : ''}`} />
+          <div className={`step-line ${step >= 3 ? 'active' : ''}`} />
+        </div>
+
+        {step === 1 && (
+          <div className="step-content">
+            <h2>Расскажите о себе</h2>
+            <p className="step-subtitle">Минимальный профиль для начала</p>
+
+            <div className="form-group">
+              <label className="form-label">ИМЯ</label>
+              <input
+                type="text"
+                placeholder="Ваше имя"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                className="form-input"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">ВОЗРАСТ</label>
+              <input
+                type="number"
+                value={age}
+                onChange={e => setAge(Number(e.target.value))}
+                min="18"
+                max="100"
+                className="form-input"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">ГОРОД</label>
+              <input
+                type="text"
+                placeholder="Москва"
+                value={city}
+                onChange={e => setCity(e.target.value)}
+                className="form-input"
+              />
+            </div>
+
+            <div className="step-buttons">
+              <button
+                className="btn-yellow"
+                disabled={!canProceedStep1}
+                onClick={() => setStep(2)}
+              >
+                Далее →
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="step-content">
+            <h2>Добавьте фото</h2>
+            <p className="step-subtitle">Обязательное требование: без фото профиль не активируется</p>
+
+            <div
+              className="photo-upload"
+              onClick={() => document.getElementById('photo-input').click()}
+            >
+              {photoPreview ? (
+                <img src={photoPreview} alt="Preview" className="photo-preview" />
+              ) : (
+                <>
+                  <div className="photo-icon">📷</div>
+                  <p>Нажмите или перетащите фото</p>
+                  <p className="photo-hint">JPG, PNG, до 10 МБ</p>
+                </>
+              )}
+              <input
+                id="photo-input"
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoChange}
+                style={{ display: 'none' }}
+              />
+            </div>
+
+            <div className="step-buttons">
+              <button className="btn-outline" onClick={() => setStep(1)}>
+                ← Назад
+              </button>
+              <button
+                className="btn-yellow"
+                disabled={!canProceedStep2}
+                onClick={() => setStep(3)}
+              >
+                Далее →
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="step-content">
+            <h2>Что вам интересно?</h2>
+            <p className="step-subtitle">Поможет уточнить рекомендации</p>
+
+            <div className="interests-grid">
+              {interestOptions.map(interest => (
+                <button
+                  key={interest}
+                  className={`interest-tag ${interests.includes(interest) ? 'selected' : ''}`}
+                  onClick={() => toggleInterest(interest)}
+                >
+                  {interest}
+                </button>
+              ))}
+            </div>
+
+            <div className="step-buttons">
+              <button className="btn-outline" onClick={() => setStep(2)}>
+                ← Назад
+              </button>
+              <button
+                className="btn-yellow"
+                disabled={!canProceedStep3}
+                onClick={handleComplete}
+              >
+                Начать →
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

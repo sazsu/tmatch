@@ -29,3 +29,27 @@ build_backend:
       --destination "${REG}/${CI_PROJECT_PATH}/backend:${CI_COMMIT_SHORT_SHA}"
       --cache=false
       --snapshot-mode=redo
+
+build_frontend:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
+  before_script:
+    - mkdir -p /kaniko/.docker
+    - REG="${REGISTRY_HOST:-$CI_REGISTRY}"
+    - USR="${REGISTRY_USERNAME:-$CI_REGISTRY_USER}"
+    - PSW="${REGISTRY_PASSWORD:-$CI_REGISTRY_PASSWORD}"
+    - AUTH=$(printf '%s:%s' "$USR" "$PSW" | base64 | tr -d '\n')
+    - >-
+      printf '{"auths":{"%s":{"auth":"%s"}}}'
+      "$REG" "$AUTH"
+      > /kaniko/.docker/config.json
+  script:
+    - >-
+      /kaniko/executor
+      --context "${CI_PROJECT_DIR}/frontend"
+      --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile"
+      --destination "${REG}/${CI_PROJECT_PATH}/frontend:${CI_COMMIT_SHORT_SHA}"
+      --cache=false
+      --snapshot-mode=redo
