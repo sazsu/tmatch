@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime
 
 from match import UserID
 
@@ -6,4 +7,8 @@ from match import UserID
 @dataclass(frozen=True, slots=True)
 class SwipeCard:
     user_id: UserID
-    # TODO: add more fields
+    logo_url: str | None
+    fullname: str | None
+    interests: list[str]
+    created_at: datetime
+    updated_at: datetime

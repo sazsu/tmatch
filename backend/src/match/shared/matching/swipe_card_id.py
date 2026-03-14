@@ -1,4 +1,4 @@
 from typing import NewType
 from uuid import UUID
 
-SwipeCardId = NewType("SwipeCardId", UUID)
+SwipeCardID = NewType("SwipeCardID", UUID)
