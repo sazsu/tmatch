@@ -3,6 +3,7 @@ from sqlalchemy.orm import registry
 from match.adapters.persistence.sql_tables import (
     CHATS_TABLE,
     MATCHES_TABLE,
+    COMPLAINTS_TABLE,
     MESSAGES_TABLE,
     METADATA,
     SWIPE_CARD_TABLE,
@@ -15,6 +16,7 @@ from match.modules.matching.domain.swipe_card_entity import SwipeCardEntity
 from match.modules.matching.domain.swipe_entity import SwipeEntity
 from match.modules.messaging.domain.chat_entity import ChatEntity
 from match.modules.messaging.domain.message_entity import MessageEntity
+from match.modules.moderation.domain.complaint_entity import ComplaintEntity
 
 REGISTRY = registry(metadata=METADATA)
 
@@ -85,5 +87,16 @@ def map_domain_entities() -> None:
             "id": MATCHES_TABLE.c.id,
             "card_id": MATCHES_TABLE.c.card_id,
             "matched_card_id": MATCHES_TABLE.c.matched_card_id,
+        },
+    )
+    REGISTRY.map_imperatively(
+        ComplaintEntity,
+        COMPLAINTS_TABLE,
+        properties={
+            "id": COMPLAINTS_TABLE.c.user_id,
+            "filed_by": COMPLAINTS_TABLE.c.filed_by,
+            "filed_against": COMPLAINTS_TABLE.c.filed_against,
+            "reason": COMPLAINTS_TABLE.c.reason,
+            "message": COMPLAINTS_TABLE.c.message,
         },
     )

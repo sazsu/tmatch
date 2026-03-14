@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from match import Commiter, IdenityProvder, Request, RequestHandler, UserID
+from match import Commiter, IdenityProvder, Publisher, Request, RequestHandler, UserID
 from match.modules.moderation.application.common.application_error import (
     ApplicationError,
     ErrorType,
@@ -24,12 +24,14 @@ class FileComplaintHandler(RequestHandler[FileComplaint, ComplaintID]):
         self,
         complaint_repository: ComplaintRepository,
         user_gateway: UserGateway,
+        publisher: Publisher,
         commiter: Commiter,
         identity_provider: IdenityProvder,
     ) -> None:
         self._complaint_repository = complaint_repository
         self._user_gateway = user_gateway
         self._commiter = commiter
+        self._publisher = publisher
         self._identity_provider = identity_provider
 
     async def handle(self, request: FileComplaint) -> ComplaintID:
@@ -41,12 +43,15 @@ class FileComplaintHandler(RequestHandler[FileComplaint, ComplaintID]):
             raise ApplicationError(message=message, error_type=ErrorType.NOT_FOUND)
 
         complaint = ComplaintEntity.create(
-            current_user_id,
-            request.filed_against,
+            filed_by=current_user_id,
+            filed_against=request.filed_against,
             reason=request.reason,
             message=request.message,
         )
         await self._complaint_repository.add(complaint=complaint)
+
+        for complaint_notification in complaint.raise_notifications():
+            self._publisher.publish(complaint_notification)
 
         await self._commiter.commit()
         return complaint.id
