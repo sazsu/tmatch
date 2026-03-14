@@ -23,7 +23,6 @@ services:
       - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
       - "--entrypoints.websecure.address=:443"
       - "--entrypoints.websecure.http.tls.certresolver=le"
-      - "--providers.file.directory=/etc/traefik/dyn"
       - "--certificatesresolvers.le.acme.tlschallenge=true"
       - "--certificatesresolvers.le.acme.caserver=https://acme-v02.api.letsencrypt.org/directory"
       - "--certificatesresolvers.le.acme.email=unixalle765@mail.ru"
@@ -34,7 +33,6 @@ services:
     networks:
       - traefik-network
     volumes:
-      - "./config:/etc/traefik"
       - "/opt/certificates:/opt/certificates"
       - "letsencrypt:/letsencrypt"
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
