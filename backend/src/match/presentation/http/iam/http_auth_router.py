@@ -32,7 +32,7 @@ async def login_by_google(request: Request, oauth: FromDishka[OAuth]) -> Redirec
 @inject
 async def login_by_yandex(request: Request, oauth: FromDishka[OAuth]) -> RedirectResponse:
     backend_url = environ.get("BACKEND_URL", str(request.base_url).rstrip("/"))
-    redirect_uri = f"{backend_url}/v1/auth/google/callback"
+    redirect_uri = f"{backend_url}/v1/auth/yandex/callback"
     response: RedirectResponse = await oauth.yandex.authorize_redirect(request, redirect_uri)
     return response
 
@@ -41,7 +41,7 @@ async def login_by_yandex(request: Request, oauth: FromDishka[OAuth]) -> Redirec
 @inject
 async def login_by_github(request: Request, oauth: FromDishka[OAuth]) -> RedirectResponse:
     backend_url = environ.get("BACKEND_URL", str(request.base_url).rstrip("/"))
-    redirect_uri = f"{backend_url}/v1/auth/google/callback"
+    redirect_uri = f"{backend_url}/v1/auth/github/callback"
     response: RedirectResponse = await oauth.github.authorize_redirect(request, redirect_uri)
     return response
 
