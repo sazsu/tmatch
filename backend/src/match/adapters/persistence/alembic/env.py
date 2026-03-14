@@ -18,7 +18,7 @@ config.set_main_option(
         password=env.get("POSTGRES_PASSWORD", "postgres"),
         host=env.get("POSTGRES_HOST", "localhost"),
         port=env.get("POSTGRES_PORT", "5432"),
-        db=env.get("POSTGRES_DATABASE", "postgres"),
+        db=env.get("POSTGRES_DB", "postgres"),
     ),
 )
 
