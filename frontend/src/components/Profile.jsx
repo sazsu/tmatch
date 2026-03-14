@@ -1,124 +1,232 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
+import { uploadLogo, updateUser, getCurrentUser } from '../services/api'
+import { interestOptions } from '../data/mockData'
 import './Profile.css'
 
 const GENDER_LABEL = { male: 'Мужской', female: 'Женский' }
 
-function CustomSelect({ options, value, onChange }) {
-  const [open, setOpen] = useState(false)
+export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
+  const [photo, setPhoto] = useState(userProfile?.photo || null)
+  const [uploading, setUploading] = useState(false)
+  const fileInputRef = useRef(null)
 
-  return (
-    <div className={`custom-select ${open ? 'open' : ''}`}>
-      <button className="custom-select-trigger" onClick={() => setOpen(o => !o)}>
-        <span>{value}</span>
-        <span className="custom-select-arrow">▾</span>
-      </button>
-      {open && (
-        <>
-          <div className="custom-select-backdrop" onClick={() => setOpen(false)} />
-          <div className="custom-select-dropdown">
-            {options.map(opt => (
-              <div
-                key={opt}
-                className={`custom-select-option ${value === opt ? 'selected' : ''}`}
-                onClick={() => { onChange(opt); setOpen(false) }}
-              >
-                {value === opt && <span className="custom-select-check">✓</span>}
-                <span>{opt}</span>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  )
-}
-
-export default function Profile({ userProfile, onLogout }) {
-  const [visibility, setVisibility] = useState('Все пользователи')
+  // Edit mode state
+  const [editing, setEditing] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState(null)
+  const [editName, setEditName] = useState(userProfile?.name || '')
+  const [editAge, setEditAge] = useState(userProfile?.age || '')
+  const [editCity, setEditCity] = useState(userProfile?.city || '')
+  const [editInterests, setEditInterests] = useState(userProfile?.interests || [])
 
   if (!userProfile) return null
+
+  // ── Avatar upload ────────────────────────────────────────────────────────
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    setPhoto(URL.createObjectURL(file))  // сразу показываем превью
+    setUploading(true)
+    const ok = await uploadLogo(file)
+    if (ok) {
+      // backend возвращает result: null, presigned URL только через GET /users/me
+      const user = await getCurrentUser()
+      if (user?.logo_url) setPhoto(user.logo_url)
+    }
+    setUploading(false)
+    e.target.value = ''
+  }
+
+  // ── Edit mode ────────────────────────────────────────────────────────────
+  const handleEditOpen = () => {
+    setEditName(userProfile.name || '')
+    setEditAge(userProfile.age || '')
+    setEditCity(userProfile.city || '')
+    setEditInterests(userProfile.interests || [])
+    setSaveError(null)
+    setEditing(true)
+  }
+
+  const handleEditCancel = () => {
+    setEditing(false)
+    setSaveError(null)
+  }
+
+  const toggleInterest = (interest) => {
+    setEditInterests(prev =>
+      prev.includes(interest) ? prev.filter(i => i !== interest) : [...prev, interest]
+    )
+  }
+
+  const handleSave = async () => {
+    if (!editName.trim()) return
+    setSaving(true)
+    setSaveError(null)
+
+    const ok = await updateUser({
+      fullname: editName.trim(),
+      age: editAge ? Number(editAge) : null,
+      city: editCity.trim() || null,
+      interests: editInterests,
+    })
+
+    setSaving(false)
+    if (!ok) {
+      setSaveError('Не удалось сохранить. Попробуйте ещё раз.')
+      return
+    }
+
+    onProfileUpdate?.({
+      ...userProfile,
+      name: editName.trim(),
+      age: editAge ? Number(editAge) : null,
+      city: editCity.trim() || null,
+      interests: editInterests,
+    })
+    setEditing(false)
+  }
+
+  // ── Info rows (view mode) ────────────────────────────────────────────────
+  const infoRows = [
+    { label: 'Email', value: userProfile.email, editable: false },
+    { label: 'Возраст', value: userProfile.age, editable: true },
+    { label: 'Город', value: userProfile.city, editable: true },
+    { label: 'Пол', value: userProfile.gender ? GENDER_LABEL[userProfile.gender] || userProfile.gender : null, editable: false },
+  ].filter(r => r.value)
 
   return (
     <div className="profile-page">
       <div className="profile-card">
+
+        {/* Avatar */}
         <div className="profile-photo-section">
-          {userProfile.photo ? (
-            <img src={userProfile.photo} alt="Profile" className="profile-photo" />
-          ) : (
-            <div className="profile-photo-placeholder">
-              {userProfile.name?.[0] || '?'}
+          <div className="profile-avatar-wrap" onClick={() => fileInputRef.current?.click()} title="Изменить фото">
+            {photo ? (
+              <img src={photo} alt="Profile" className="profile-photo" />
+            ) : (
+              <div className="profile-photo-placeholder">
+                {userProfile.name?.[0] || '?'}
+              </div>
+            )}
+            <div className={`profile-avatar-overlay ${uploading ? 'uploading' : ''}`}>
+              {uploading ? '...' : '📷'}
             </div>
+          </div>
+          <input ref={fileInputRef} type="file" accept="image/*" onChange={handleAvatarChange} style={{ display: 'none' }} />
+        </div>
+
+        {/* Name + edit toggle */}
+        <div className="profile-name-row">
+          {editing ? (
+            <input
+              className="profile-edit-input profile-edit-name"
+              value={editName}
+              onChange={e => setEditName(e.target.value)}
+              placeholder="Имя"
+            />
+          ) : (
+            <h2 className="profile-name">{userProfile.name}</h2>
+          )}
+          {!editing && (
+            <button className="profile-edit-btn" onClick={handleEditOpen} title="Редактировать">
+              ✏️
+            </button>
           )}
         </div>
 
-        <h2 className="profile-name">{userProfile.name}</h2>
-        <p className="profile-city">{userProfile.city}</p>
+        {/* ── VIEW MODE ── */}
+        {!editing && (
+          <>
+            {infoRows.length > 0 && (
+              <div className="profile-section">
+                <div className="profile-info-list">
+                  {infoRows.map(row => (
+                    <div key={row.label} className="profile-info-row">
+                      <span className="profile-info-label">{row.label}</span>
+                      <span className="profile-info-value">{row.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
-        {userProfile.interests?.length > 0 && (
-          <div className="profile-section">
-            <h3>Интересы</h3>
-            <div className="profile-interests">
-              {userProfile.interests.map(i => (
-                <span key={i} className="profile-tag">{i}</span>
-              ))}
-            </div>
-          </div>
+            {userProfile.interests?.length > 0 && (
+              <div className="profile-section">
+                <h3>Интересы</h3>
+                <div className="profile-interests">
+                  {userProfile.interests.map(i => (
+                    <span key={i} className="profile-tag">{i}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         )}
 
-        {(userProfile.age || userProfile.gender) && (
-          <div className="profile-section">
-            <div className="profile-meta-row">
-              {userProfile.age && (
-                <div className="profile-meta-item">
-                  <span className="profile-meta-label">Возраст</span>
-                  <span className="profile-meta-value">{userProfile.age}</span>
+        {/* ── EDIT MODE ── */}
+        {editing && (
+          <>
+            <div className="profile-section">
+              <div className="profile-edit-fields">
+                <div className="profile-edit-field">
+                  <label className="profile-edit-label">Возраст</label>
+                  <input
+                    className="profile-edit-input"
+                    type="number"
+                    value={editAge}
+                    onChange={e => setEditAge(e.target.value)}
+                    min="18" max="100"
+                    placeholder="—"
+                  />
                 </div>
-              )}
-              {userProfile.gender && (
-                <div className="profile-meta-item">
-                  <span className="profile-meta-label">Пол</span>
-                  <span className="profile-meta-value">
-                    {GENDER_LABEL[userProfile.gender] || userProfile.gender}
-                  </span>
+                <div className="profile-edit-field">
+                  <label className="profile-edit-label">Город</label>
+                  <input
+                    className="profile-edit-input"
+                    value={editCity}
+                    onChange={e => setEditCity(e.target.value)}
+                    placeholder="—"
+                  />
                 </div>
-              )}
+              </div>
             </div>
-          </div>
+
+            <div className="profile-section">
+              <h3>Интересы</h3>
+              <div className="profile-interests-edit">
+                {interestOptions.map(interest => (
+                  <button
+                    key={interest}
+                    className={`profile-interest-toggle ${editInterests.includes(interest) ? 'selected' : ''}`}
+                    onClick={() => toggleInterest(interest)}
+                    type="button"
+                  >
+                    {interest}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {saveError && <p className="profile-save-error">{saveError}</p>}
+
+            <div className="profile-section profile-edit-actions">
+              <button className="profile-save-btn" onClick={handleSave} disabled={saving || !editName.trim()}>
+                {saving ? 'Сохранение...' : 'Сохранить изменения'}
+              </button>
+              <button className="profile-cancel-btn" onClick={handleEditCancel} disabled={saving}>
+                Отмена
+              </button>
+            </div>
+          </>
         )}
 
-        <div className="profile-section">
-          <h3>Настройки безопасности</h3>
-          <div className="safety-options">
-            <div className="safety-item">
-              <span>Кто может видеть мой профиль</span>
-              <CustomSelect
-                options={['Все пользователи', 'Только по совместимости']}
-                value={visibility}
-                onChange={setVisibility}
-              />
-            </div>
-            <div className="safety-item">
-              <span>Показывать город</span>
-              <label className="toggle">
-                <input type="checkbox" defaultChecked />
-                <span className="toggle-slider" />
-              </label>
-            </div>
-            <div className="safety-item">
-              <span>Показывать возраст</span>
-              <label className="toggle">
-                <input type="checkbox" defaultChecked />
-                <span className="toggle-slider" />
-              </label>
-            </div>
-          </div>
-        </div>
-
+        {/* Logout (always visible) */}
         <div className="profile-section">
           <button className="profile-logout-btn" onClick={onLogout}>
             Выйти из профиля
           </button>
         </div>
+
       </div>
     </div>
   )

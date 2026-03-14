@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { interestOptions } from '../data/mockData'
-import { updateUser } from '../services/api'
+import { updateUser, uploadLogo } from '../services/api'
 import './Onboarding.css'
 
 export default function Onboarding({ onComplete }) {
@@ -12,6 +12,7 @@ export default function Onboarding({ onComplete }) {
   const [photoPreview, setPhotoPreview] = useState(null)
   const [interests, setInterests] = useState([])
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(null)
 
   const handlePhotoChange = (e) => {
     const file = e.target.files[0]
@@ -31,9 +32,25 @@ export default function Onboarding({ onComplete }) {
 
   const handleComplete = async () => {
     setSaving(true)
-    await updateUser({ fullname: name, interests })
+    setError(null)
+
+    const saved = await updateUser({ fullname: name, age, city, interests })
+    if (!saved) {
+      setError('Не удалось сохранить данные. Попробуйте ещё раз.')
+      setSaving(false)
+      return
+    }
+
+    let photoUrl = photoPreview
+    if (photo) {
+      const result = await uploadLogo(photo)
+      if (result?.logo_url) {
+        photoUrl = result.logo_url
+      }
+    }
+
     setSaving(false)
-    onComplete({ name, age, city, photo: photoPreview, interests })
+    onComplete({ name, age, city, photo: photoUrl, interests, email: null, gender: null })
   }
 
   const canProceedStep1 = name.trim().length > 0 && age > 0 && city.trim().length > 0
@@ -163,6 +180,8 @@ export default function Onboarding({ onComplete }) {
                 </button>
               ))}
             </div>
+
+            {error && <p className="onboarding-error">{error}</p>}
 
             <div className="step-buttons">
               <button className="btn-outline" onClick={() => setStep(2)}>

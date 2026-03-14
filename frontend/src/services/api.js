@@ -78,6 +78,34 @@ export async function updateUser(payload) {
   return true
 }
 
+export async function uploadLogo(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  let token = getToken()
+  const makeReq = (t) => fetch(`${BASE_URL}/users/me/logo`, {
+    method: 'PATCH',
+    headers: t ? { Authorization: `Bearer ${t}` } : {},
+    body: formData,
+  })
+
+  let res = await makeReq(token)
+
+  if (res.status === 401) {
+    token = await refreshAccessToken()
+    if (token) {
+      res = await makeReq(token)
+    } else {
+      clearTokens()
+      window.location.reload()
+      return null
+    }
+  }
+
+  if (!res || !res.ok) return false
+  return true  // result is always null from backend — caller should fetch /users/me for presigned URL
+}
+
 export async function getSwipeStack(limit = 10) {
   const res = await fetchWithAuth(`${BASE_URL}/matches/swipe-stack?limit=${limit}`)
   if (!res || !res.ok) return []

@@ -188,3 +188,10 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+.onboarding-error {
+  color: var(--red);
+  font-size: 13px;
+  margin-top: 8px;
+  text-align: center;
+}

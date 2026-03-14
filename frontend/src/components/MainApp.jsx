@@ -7,7 +7,7 @@ import Subscription from './Subscription'
 import { getChats, createChat } from '../services/api'
 import './MainApp.css'
 
-export default function MainApp({ userProfile, onLogout }) {
+export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
   const [activeTab, setActiveTab] = useState('matches')
   const [matchedProfiles, setMatchedProfiles] = useState([])
   const [apiChats, setApiChats] = useState([])
@@ -48,7 +48,7 @@ export default function MainApp({ userProfile, onLogout }) {
     { id: 'matches', label: 'Мэтчи' },
     { id: 'chat', label: 'Чат' },
     { id: 'stats', label: 'Статистика' },
-    { id: 'premium', label: '⭐ Premium' },
+    { id: 'premium', label: 'Premium' },
   ]
 
   const totalChatCount = apiChats.length + matchedProfiles.length
@@ -75,7 +75,7 @@ export default function MainApp({ userProfile, onLogout }) {
 
       <main className="main-content">
         {activeTab === 'profile' && (
-          <Profile userProfile={userProfile} onLogout={onLogout} />
+          <Profile userProfile={userProfile} onLogout={onLogout} onProfileUpdate={onProfileUpdate} />
         )}
         {activeTab === 'matches' && (
           <Matches

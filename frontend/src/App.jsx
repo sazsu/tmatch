@@ -2,8 +2,21 @@ import { useState, useEffect } from 'react'
 import Welcome from './components/Welcome'
 import Onboarding from './components/Onboarding'
 import MainApp from './components/MainApp'
-import { setTokens, isAuthenticated, getCurrentUser } from './services/api'
+import { setTokens, clearTokens, isAuthenticated, getCurrentUser } from './services/api'
 import './App.css'
+
+function mapUser(user) {
+  return {
+    id: user.id,
+    name: user.fullname || user.email || 'Пользователь',
+    email: user.email,
+    photo: user.logo_url || null,
+    age: user.age || null,
+    city: user.city || null,
+    gender: user.gender || null,
+    interests: user.interests || [],
+  }
+}
 
 function App() {
   const [screen, setScreen] = useState('welcome')
@@ -25,14 +38,7 @@ function App() {
     if (isAuthenticated()) {
       getCurrentUser().then(user => {
         if (user) {
-          const profile = {
-            id: user.id,
-            name: user.fullname || user.email || 'Пользователь',
-            email: user.email,
-            photo: user.logo_url || null,
-            interests: user.interests || [],
-          }
-          setUserProfile(profile)
+          setUserProfile(mapUser(user))
           if (user.fullname) {
             setScreen('main')
           } else {
@@ -47,13 +53,7 @@ function App() {
     if (isAuthenticated()) {
       getCurrentUser().then(user => {
         if (user && user.fullname) {
-          setUserProfile({
-            id: user.id,
-            name: user.fullname,
-            email: user.email,
-            photo: user.logo_url || null,
-            interests: user.interests || [],
-          })
+          setUserProfile(mapUser(user))
           setScreen('main')
         } else {
           setScreen('onboarding')
@@ -70,6 +70,7 @@ function App() {
   }
 
   const handleLogout = () => {
+    clearTokens()
     setUserProfile(null)
     setScreen('welcome')
   }
@@ -82,7 +83,13 @@ function App() {
     return <Onboarding onComplete={handleOnboardingComplete} />
   }
 
-  return <MainApp userProfile={userProfile} onLogout={handleLogout} />
+  return (
+    <MainApp
+      userProfile={userProfile}
+      onLogout={handleLogout}
+      onProfileUpdate={setUserProfile}
+    />
+  )
 }
 
 export default App
