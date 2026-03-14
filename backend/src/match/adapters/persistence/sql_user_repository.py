@@ -26,8 +26,8 @@ class SqlUserRepository(UserRepository):
         result = (await self._session.execute(stmt)).scalar_one_or_none()
         return self._load(result) if result else None
 
-    async def find_by_username(self, username: str) -> UserEntity | None:
-        stmt = select(UserEntity).where(eq(UserEntity.username, username))  # type: ignore
+    async def find_by_account_id(self, account_id: str) -> UserEntity | None:
+        stmt = select(UserEntity).where(eq(UserEntity.oauth_account_id, account_id))  # type: ignore
         result = (await self._session.execute(stmt)).scalar_one_or_none()
         return self._load(result) if result else None
 

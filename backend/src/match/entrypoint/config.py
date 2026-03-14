@@ -16,10 +16,12 @@ OAUTH.register(
 
 OAUTH.register(
     name="yandex",
-    server_metadata_url="https://oauth.yandex.ru/.well-known/openid-configuration",
     client_id=env.get("YANDEX_CLIENT_ID"),
     client_secret=env.get("YANDEX_CLIENT_SECRET"),
-    client_kwargs={"scope": "login:email login:info"},
+    authorize_url='https://oauth.yandex.ru/authorize',
+    access_token_url='https://oauth.yandex.ru/token',
+    userinfo_endpoint='https://login.yandex.ru/info',
+    client_kwargs={'scope': 'login:email login:info'},
 )
 
 
