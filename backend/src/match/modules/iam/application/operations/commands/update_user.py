@@ -8,6 +8,7 @@ from match.modules.iam.domain.user_repository import UserRepository
 @dataclass(slots=True, frozen=True)
 class UpdateUser(Request[None]):
     fullname: str | None
+    age: int | None
     interests: list[str]
 
 
@@ -33,6 +34,7 @@ class UpdateUserHandler(RequestHandler[UpdateUser, None]):
 
         user.change_fullname(fullname=request.fullname)
         user.change_interests(interests=request.interests)
+        user.change_age(age=request.age)
 
         for user_notification in user.raise_notifications():
             await self._publisher.publish(notification=user_notification)

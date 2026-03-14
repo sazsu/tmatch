@@ -24,6 +24,8 @@ class SqlUserGateway(UserGateway):
     def _load(self, row: Row[Any]) -> User:
         return User(
             id=row.id,
+            age=row.age,
+            gender=row.gender,
             email=row.email,
             logo_url=row.logo_url,
             fullname=row.fullname,
@@ -47,6 +49,8 @@ class DecoratedSqlUserGateway(UserGateway):
             logo_url = await self._image_gateway.get_presigned_url(user.logo_url)
             return User(
                 id=user.id,
+                age=user.age,
+                gender=user.gender,
                 email=user.email,
                 logo_url=logo_url,
                 fullname=user.fullname,

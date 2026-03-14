@@ -5,12 +5,16 @@ from sqlalchemy import (
     UUID,
     Column,
     DateTime,
+    Enum,
     ForeignKey,
+    Integer,
     MetaData,
     String,
     Table,
     UniqueConstraint,
 )
+
+from match import UserGender
 
 
 def utc_now() -> datetime:
@@ -25,6 +29,8 @@ USERS_TABLE = Table(
     Column("id", UUID(as_uuid=True), primary_key=True),
     Column("oauth_account_id", String, unique=True),
     Column("logo_url", String, nullable=True),
+    Column("age", Integer, nullable=True),
+    Column("gender", Enum(UserGender), nullable=True),
     Column("email", String, nullable=True),
     Column("fullname", String, nullable=True),
     Column("interests", JSON, nullable=False),
@@ -57,6 +63,8 @@ SWIPE_CARD_TABLE = Table(
     METADATA,
     Column("id", UUID(as_uuid=True), primary_key=True),
     Column("user_id", UUID(as_uuid=True)),
+    Column("age", Integer, nullable=True),
+    Column("gender", Enum(UserGender), nullable=True),
     Column("logo_url", String, nullable=True),
     Column("fullname", String, nullable=True),
     Column("interests", JSON, nullable=False),

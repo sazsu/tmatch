@@ -4,7 +4,7 @@ import sqlalchemy as sa
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision: str = "46f29f7e55ce"
+revision: str = "5389de775d0a"
 down_revision: str | Sequence[str] | None = None
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
@@ -17,6 +17,8 @@ def upgrade() -> None:
         "swipe_cards",
         sa.Column("id", sa.UUID(), nullable=False),
         sa.Column("user_id", sa.UUID(), nullable=True),
+        sa.Column("age", sa.Integer(), nullable=True),
+        sa.Column("gender", sa.Enum("MALE", "FEMALE", name="usergender"), nullable=True),
         sa.Column("logo_url", sa.String(), nullable=True),
         sa.Column("fullname", sa.String(), nullable=True),
         sa.Column("interests", sa.JSON(), nullable=False),
@@ -29,6 +31,8 @@ def upgrade() -> None:
         sa.Column("id", sa.UUID(), nullable=False),
         sa.Column("oauth_account_id", sa.String(), nullable=True),
         sa.Column("logo_url", sa.String(), nullable=True),
+        sa.Column("age", sa.Integer(), nullable=True),
+        sa.Column("gender", sa.Enum("MALE", "FEMALE", name="usergender"), nullable=True),
         sa.Column("email", sa.String(), nullable=True),
         sa.Column("fullname", sa.String(), nullable=True),
         sa.Column("interests", sa.JSON(), nullable=False),

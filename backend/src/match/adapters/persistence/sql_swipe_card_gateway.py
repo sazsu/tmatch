@@ -24,6 +24,8 @@ class SqlSwipeCardGateway(SwipeCardGateway):
     def _load(self, row: Row[Any]) -> SwipeCard:
         return SwipeCard(
             id=row.id,
+            age=row.age,
+            gender=row.gender,
             user_id=row.user_id,
             logo_url=row.logo_url,
             fullname=row.fullname,
@@ -47,6 +49,8 @@ class DecoratedSqlSwipeCardGateway(SwipeCardGateway):
         return [
             SwipeCard(
                 id=card.id,
+                age=card.age,
+                gender=card.gender,
                 user_id=card.user_id,
                 logo_url=presigned_urls.get(card.logo_url),
                 fullname=card.fullname,

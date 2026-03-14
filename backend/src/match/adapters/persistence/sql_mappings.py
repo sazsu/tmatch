@@ -21,6 +21,8 @@ def map_domain_entities() -> None:
         USERS_TABLE,
         properties={
             "id": USERS_TABLE.c.id,
+            "age": USERS_TABLE.c.age,
+            "gender": USERS_TABLE.c.gender,
             "email": USERS_TABLE.c.email,
             "fullname": USERS_TABLE.c.fullname,
             "logo_url": USERS_TABLE.c.logo_url,
@@ -52,6 +54,8 @@ def map_domain_entities() -> None:
         SWIPE_CARD_TABLE,
         properties={
             "id": SWIPE_CARD_TABLE.c.user_id,
+            "gender": SWIPE_CARD_TABLE.c.gender,
+            "age": SWIPE_CARD_TABLE.c.age,
             "user_id": SWIPE_CARD_TABLE.c.user_id,
             "logo_url": SWIPE_CARD_TABLE.c.logo_url,
             "fullname": SWIPE_CARD_TABLE.c.fullname,

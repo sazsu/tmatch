@@ -33,6 +33,10 @@ from match.modules.iam.domain.user_events import UserCreated
 from match.modules.matching.application.operations.notifications.create_swipe_card import (
     UserCreatedHandler,
 )
+from match.modules.matching.application.operations.queries.get_swipe_stack import (
+    GetSwipeStack,
+    GetSwipeStackHandler,
+)
 from match.modules.messaging.application.operations.commands.create_chat import (
     CreateChat,
     CreateChatHandler,
@@ -48,10 +52,6 @@ from match.modules.messaging.application.operations.queries.get_all_chats import
 from match.modules.messaging.application.operations.queries.get_all_messages import (
     GetAllMessages,
     GetAllMessagesHandler,
-)
-from match.modules.matching.application.operations.queries.get_swipe_stack import (
-    GetSwipeStack,
-    GetSwipeStackHandler,
 )
 from match.modules.messaging.domain.message_events import MessageCreated
 from match.presentation.http.sse_streaming import MessageCreatedSSEHandler

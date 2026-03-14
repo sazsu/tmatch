@@ -8,6 +8,7 @@ from match.modules.matching.domain.swipe_card_repository import SwipeCardReposit
 @dataclass(slots=True, frozen=True)
 class UserCreated(Notification):
     id: UserID
+    age: int | None
     fullname: str | None
     logo_url: str | None
     interests: list[str]
@@ -27,6 +28,7 @@ class UserCreatedHandler(NotificationHandler[UserCreated]):
     async def handle(self, notification: UserCreated) -> None:
         swipe_card = SwipeCardEntity.create(
             user_id=notification.id,
+            age=notification.age,
             fullname=notification.fullname,
             logo_url=notification.logo_url,
             interests=notification.interests,

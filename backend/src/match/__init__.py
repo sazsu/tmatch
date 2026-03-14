@@ -6,6 +6,7 @@ from match.shared.event_bus.pipeline import HandleNext, Pipeline
 from match.shared.event_bus.publisher import Publisher
 from match.shared.event_bus.resolver import Resolver
 from match.shared.event_bus.sender import Sender
+from match.shared.iam.user_gender import UserGender
 from match.shared.iam.user_id import UserID
 from match.shared.identity_provider import IdenityProvder
 
@@ -22,5 +23,6 @@ __all__ = [
     "RequestHandler",
     "Resolver",
     "Sender",
+    "UserGender",
     "UserID",
 ]

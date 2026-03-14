@@ -32,7 +32,7 @@ OAUTH.register(
     api_base_url="https://api.github.com/",
     client_id=env.get("GITHUB_CLIENT_ID"),
     client_secret=env.get("GITHUB_CLIENT_SECRET"),
-    client_kwargs={"scope": "read:user"},
+    client_kwargs={"scope": "read:user user:email"},
 )
 
 
