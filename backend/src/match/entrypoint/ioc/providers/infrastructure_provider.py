@@ -1,0 +1,89 @@
+from collections.abc import AsyncIterable
+
+from aiobotocore.session import AioSession, get_session  # type: ignore
+from dishka import Provider, Scope, WithParents, alias, decorate, provide
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+from starlette.requests import Request
+from types_aiobotocore_s3.client import S3Client
+
+from match import Commiter
+from match.adapters.persistence.s3_image_gateway import S3ImageGateway
+from match.adapters.persistence.sql_user_gateway import DecoratedSqlUserGateway, SqlUserGateway
+from match.adapters.persistence.sql_user_repository import SqlUserRepository
+from match.adapters.token_context import JwtTokenContext
+from match.entrypoint.config import Config
+from match.modules.iam.application.ports.user_gateway import UserGateway
+from match.presentation.http.http_identity_provider import HttpIdentityProvider
+
+
+class HttpAppInfrastructureProvider(Provider):
+    @provide(scope=Scope.APP, provides=AioSession)
+    def aiobotocore_session(self) -> AioSession:
+        return get_session()
+
+    @provide(scope=Scope.REQUEST, provides=S3Client)
+    async def s3_client(
+        self, config: Config, aiobotocore_session: AioSession
+    ) -> AsyncIterable[S3Client]:
+        async with aiobotocore_session.create_client(
+            "s3",
+            endpoint_url=config.s3.endpoint_url,
+            aws_access_key_id=config.s3.access_key,
+            aws_secret_access_key=config.s3.secret_key,
+        ) as _client:
+            yield _client
+
+    @provide(scope=Scope.APP, provides=AsyncEngine)
+    def sqla_engine(self, config: Config) -> AsyncEngine:
+        return create_async_engine(
+            f"postgresql+psycopg://{config.postgres.login}:{config.postgres.password}"
+            f"@{config.postgres.host}:{config.postgres.port}/{config.postgres.database}",
+        )
+
+    @provide(scope=Scope.APP, provides=async_sessionmaker[AsyncSession])
+    def sa_connectionmaker(self, engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
+        return async_sessionmaker(bind=engine, expire_on_commit=False, class_=AsyncSession)
+
+    @provide(scope=Scope.REQUEST, provides=AsyncSession)
+    async def sa_session(
+        self, sessionmaker: async_sessionmaker[AsyncSession]
+    ) -> AsyncIterable[AsyncSession]:
+        async with sessionmaker() as session:
+            yield session
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[HttpIdentityProvider])
+    def identity_provider(
+        self, request: Request, token_context: JwtTokenContext
+    ) -> WithParents[HttpIdentityProvider]:
+        return HttpIdentityProvider(request=request, token_context=token_context)
+
+    @provide(scope=Scope.APP, provides=WithParents[JwtTokenContext])
+    def jwt_token_context(self, config: Config) -> WithParents[JwtTokenContext]:
+        return JwtTokenContext(secret=config.jwt.secret, algorithm=config.jwt.algorithm)
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlUserGateway])
+    def user_gateway(self, session: AsyncSession) -> WithParents[SqlUserGateway]:
+        return SqlUserGateway(session=session)
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlUserRepository])
+    def user_repository(self, session: AsyncSession) -> WithParents[SqlUserRepository]:
+        return SqlUserRepository(session=session)
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[S3ImageGateway])
+    def image_gateway(
+        self, s3_client: S3Client, config: Config
+    ) -> WithParents[S3ImageGateway]:
+        return S3ImageGateway(s3_client=s3_client, bucket_name=config.s3.bucket_name)
+
+    @decorate
+    def decorate_user_gateway(
+        self, user_gateway: UserGateway, image_gateway: S3ImageGateway
+    ) -> UserGateway:
+        return DecoratedSqlUserGateway(user_gateway=user_gateway, image_gateway=image_gateway)
+
+    commiter = alias(source=AsyncSession, provides=Commiter)

@@ -1,0 +1,237 @@
+.matches-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.swipe-card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  position: relative;
+}
+
+.swipe-card:active {
+  cursor: grabbing;
+}
+
+.swipe-label {
+  position: absolute;
+  top: 24px;
+  z-index: 10;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.swipe-like {
+  left: 24px;
+  background: rgba(76, 175, 80, 0.9);
+  color: white;
+}
+
+.swipe-nope {
+  right: 24px;
+  background: rgba(229, 57, 53, 0.9);
+  color: white;
+}
+
+.card-photo-section {
+  position: relative;
+  background: var(--gray-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  min-height: 200px;
+}
+
+.card-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--yellow);
+  color: var(--dark);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.card-photo {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+}
+
+.card-info {
+  padding: 20px;
+}
+
+.card-name {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--dark);
+  margin-bottom: 4px;
+}
+
+.card-location {
+  color: var(--gray-text);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.compatibility-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.compat-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.compat-label {
+  width: 100px;
+  font-size: 13px;
+  color: var(--gray-text);
+}
+
+.compat-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--gray-input);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.compat-fill {
+  height: 100%;
+  background: var(--yellow);
+  border-radius: 3px;
+  transition: width 0.5s ease-out;
+}
+
+.compat-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark);
+  width: 36px;
+  text-align: right;
+}
+
+.explanation-box {
+  background: var(--yellow-light);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+  border-left: 3px solid var(--yellow);
+}
+
+.explanation-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dark);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.explanation-text {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.5;
+}
+
+.card-interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.card-interest-tag {
+  padding: 4px 12px;
+  border-radius: 16px;
+  background: var(--gray-bg);
+  font-size: 12px;
+  color: var(--dark);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.action-btn {
+  padding: 14px 28px;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.like-btn {
+  background: var(--yellow);
+  color: var(--dark);
+}
+
+.like-btn:hover {
+  background: var(--yellow-hover);
+}
+
+.dislike-btn {
+  background: var(--gray-bg);
+  color: var(--gray-text);
+}
+
+.dislike-btn:hover {
+  background: var(--gray-border);
+}
+
+.report-btn {
+  background: #fff;
+  color: var(--red);
+  border: 1px solid var(--gray-border);
+  padding: 14px 16px;
+  font-size: 18px;
+}
+
+.report-btn:hover {
+  border-color: var(--red);
+  background: #fff5f5;
+}
+
+.matches-empty {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.matches-empty h2 {
+  font-size: 22px;
+  color: var(--dark);
+  margin-bottom: 8px;
+}
+
+.matches-empty p {
+  color: var(--gray-text);
+}
