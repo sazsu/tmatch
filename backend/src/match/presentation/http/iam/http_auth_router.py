@@ -22,7 +22,8 @@ AUTH_ROUTER = APIRouter(prefix="/auth", tags=["IAM: Auth"])
 @AUTH_ROUTER.get("/google/login", status_code=HTTP_307_TEMPORARY_REDIRECT)
 @inject
 async def login_by_google(request: Request, oauth: FromDishka[OAuth]) -> RedirectResponse:
-    redirect_uri = request.url_for("get_google_callback")
+    backend_url = environ.get("BACKEND_URL", str(request.base_url).rstrip("/"))
+    redirect_uri = f"{backend_url}/v1/auth/google/callback"
     response: RedirectResponse = await oauth.google.authorize_redirect(request, redirect_uri)
     return response
 
@@ -30,7 +31,8 @@ async def login_by_google(request: Request, oauth: FromDishka[OAuth]) -> Redirec
 @AUTH_ROUTER.get("/yandex/login", status_code=HTTP_307_TEMPORARY_REDIRECT)
 @inject
 async def login_by_yandex(request: Request, oauth: FromDishka[OAuth]) -> RedirectResponse:
-    redirect_uri = request.url_for("get_yandex_callback")
+    backend_url = environ.get("BACKEND_URL", str(request.base_url).rstrip("/"))
+    redirect_uri = f"{backend_url}/v1/auth/google/callback"
     response: RedirectResponse = await oauth.yandex.authorize_redirect(request, redirect_uri)
     return response
 
@@ -38,7 +40,8 @@ async def login_by_yandex(request: Request, oauth: FromDishka[OAuth]) -> Redirec
 @AUTH_ROUTER.get("/github/login", status_code=HTTP_307_TEMPORARY_REDIRECT)
 @inject
 async def login_by_github(request: Request, oauth: FromDishka[OAuth]) -> RedirectResponse:
-    redirect_uri = request.url_for("get_github_callback")
+    backend_url = environ.get("BACKEND_URL", str(request.base_url).rstrip("/"))
+    redirect_uri = f"{backend_url}/v1/auth/google/callback"
     response: RedirectResponse = await oauth.github.authorize_redirect(request, redirect_uri)
     return response
 
