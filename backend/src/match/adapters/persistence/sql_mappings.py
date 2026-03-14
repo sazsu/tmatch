@@ -12,8 +12,10 @@ def map_domain_entities() -> None:
         USERS_TABLE,
         properties={
             "id": USERS_TABLE.c.id,
-            "username": USERS_TABLE.c.username,
-            "password_hash": USERS_TABLE.c.password,
-            "role": USERS_TABLE.c.role,
+            "email": USERS_TABLE.c.email,
+            "fullname": USERS_TABLE.c.fullname,
+            "logo_url": USERS_TABLE.c.logo_url,
+            "interests": USERS_TABLE.c.interests,
+            "oauth_account_id": USERS_TABLE.c.oauth_account_id,
         },
     )

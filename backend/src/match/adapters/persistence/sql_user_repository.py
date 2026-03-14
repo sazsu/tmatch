@@ -18,7 +18,7 @@ class SqlUserRepository(UserRepository):
         try:
             await self._session.flush()
         except IntegrityError as e:
-            message = f"User with username: '{user.username}' already exists"
+            message = f"User with oauth_account_id: '{user.oauth_account_id}' already exists"
             raise ApplicationError(message=message, error_type=ErrorType.ALREADY_EXISTS) from e
 
     async def find_by_id(self, id: UserID) -> UserEntity | None:

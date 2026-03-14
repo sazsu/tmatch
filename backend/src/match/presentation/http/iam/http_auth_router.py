@@ -1,40 +1,94 @@
 from typing import Annotated
 
+from authlib.integrations.starlette_client import OAuth
 from dishka.integrations.fastapi import FromDishka, inject
-from fastapi import APIRouter, Depends, Query
-from fastapi.security import HTTPBasic, HTTPBasicCredentials
-from starlette.status import (
-    HTTP_200_OK,
-)
+from fastapi import APIRouter, Query, Request
+from fastapi.responses import RedirectResponse
+from starlette.status import HTTP_200_OK, HTTP_307_TEMPORARY_REDIRECT
 
 from match import Sender
 from match.modules.iam.application.operations.commands.login_user import LoginUser
 from match.modules.iam.application.operations.queries.get_access_token import GetAccessToken
 from match.presentation.http.http_responses import OkResponse
-from match.presentation.http.iam.http_responses import GetAccessTokenResponse, LoginUserResponse
+from match.presentation.http.iam.http_responses import (
+    GetAccessTokenResponse,
+    LoginUserResponse,
+)
 
 AUTH_ROUTER = APIRouter(prefix="/auth", tags=["IAM: Auth"])
 
 
-@AUTH_ROUTER.post("/login", status_code=HTTP_200_OK)
+@AUTH_ROUTER.get("/google/login", status_code=HTTP_307_TEMPORARY_REDIRECT)
 @inject
-async def login(
-    credentials: Annotated[HTTPBasicCredentials, Depends(HTTPBasic())],
-    sender: FromDishka[Sender],
+async def login_by_google(request: Request, oauth: FromDishka[OAuth]) -> RedirectResponse:
+    redirect_uri = request.url_for("get_google_callback")
+    response: RedirectResponse = await oauth.google.authorize_redirect(request, redirect_uri)
+    return response
+
+
+@AUTH_ROUTER.get("/yandex/login", status_code=HTTP_307_TEMPORARY_REDIRECT)
+@inject
+async def login_by_yandex(request: Request, oauth: FromDishka[OAuth]) -> RedirectResponse:
+    redirect_uri = request.url_for("get_yandex_callback")
+    response: RedirectResponse = await oauth.yandex.authorize_redirect(request, redirect_uri)
+    return response
+
+
+@AUTH_ROUTER.get("/github/login", status_code=HTTP_307_TEMPORARY_REDIRECT)
+@inject
+async def login_by_github(request: Request, oauth: FromDishka[OAuth]) -> RedirectResponse:
+    redirect_uri = request.url_for("get_github_callback")
+    response: RedirectResponse = await oauth.github.authorize_redirect(request, redirect_uri)
+    return response
+
+
+@AUTH_ROUTER.get("/google/callback", status_code=HTTP_200_OK)
+@inject
+async def get_google_callback(
+    request: Request, oauth: FromDishka[OAuth], sender: FromDishka[Sender]
 ) -> OkResponse[LoginUserResponse]:
-    command = LoginUser(username=credentials.username, password=credentials.password)
-    access_token, refresh_token = await sender.send(command)
+    token = await oauth.google.authorize_access_token(request)
+    userinfo = await oauth.google.userinfo(token=token)
+    command = LoginUser(oauth_account_id=userinfo.get("sub"), email=userinfo.get("email"))
+    access_token, refresh_token = await sender.send(request=command)
+    response = LoginUserResponse(access_token=access_token, refresh_token=refresh_token)
+    return OkResponse(status=HTTP_200_OK, result=response)
+
+
+@AUTH_ROUTER.get("/yandex/callback", status_code=HTTP_200_OK)
+@inject
+async def get_yandex_callback(
+    request: Request, oauth: FromDishka[OAuth], sender: FromDishka[Sender]
+) -> OkResponse[LoginUserResponse]:
+    token = await oauth.yandex.authorize_access_token(request)
+    userinfo = await oauth.yandex.userinfo(token=token)
+    command = LoginUser(oauth_account_id=userinfo.get("id"), email=userinfo.get("email"))
+    access_token, refresh_token = await sender.send(request=command)
+    response = LoginUserResponse(access_token=access_token, refresh_token=refresh_token)
+    return OkResponse(status=HTTP_200_OK, result=response)
+
+
+@AUTH_ROUTER.get("/github/callback", status_code=HTTP_200_OK)
+@inject
+async def get_github_callback(
+    request: Request, oauth: FromDishka[OAuth], sender: FromDishka[Sender]
+) -> OkResponse[LoginUserResponse]:
+    token = await oauth.github.authorize_access_token(request)
+    user = (await oauth.github.get("user", token=token)).json()
+    emails = (await oauth.github.get("user/emails", token=token)).json()
+    email = next((e["email"] for e in emails if e["primary"]), None)
+    command = LoginUser(oauth_account_id=str(user.get("id")), email=email)
+    access_token, refresh_token = await sender.send(request=command)
     response = LoginUserResponse(access_token=access_token, refresh_token=refresh_token)
     return OkResponse(status=HTTP_200_OK, result=response)
 
 
 @AUTH_ROUTER.post("/token", status_code=HTTP_200_OK)
 @inject
-async def get_access_token(
-    refresh_token: Annotated[str, Query(alias="refresh_token")],
-    sender: FromDishka[Sender],
+async def get_new_access_token(
+    refresh_token: Annotated[str, Query("refresh_token")], sender: FromDishka[Sender]
 ) -> OkResponse[GetAccessTokenResponse]:
-    query = GetAccessToken(refresh_token=refresh_token)
-    access_token = await sender.send(query)
-    response = GetAccessTokenResponse(access_token=access_token)
-    return OkResponse(status=HTTP_200_OK, result=response)
+    command = GetAccessToken(refresh_token=refresh_token)
+    access_token = await sender.send(command)
+    content = GetAccessTokenResponse(access_token=access_token)
+    return OkResponse(status=HTTP_200_OK, result=content)

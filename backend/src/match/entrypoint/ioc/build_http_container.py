@@ -1,0 +1,24 @@
+from dishka import AsyncContainer, make_async_container
+from dishka.integrations.fastapi import FastapiProvider
+
+from match.entrypoint.config import Config
+from match.entrypoint.ioc.providers.config_provider import HttpAppConfigProvider
+from match.entrypoint.ioc.providers.event_bus_provider import (
+    HttpAppEventBusProvider,
+)
+from match.entrypoint.ioc.providers.iam_handlers_provider import HttpIamHandlersProvider
+from match.entrypoint.ioc.providers.infrastructure_provider import (
+    HttpAppInfrastructureProvider,
+)
+
+
+def build_fastapi_container(config: Config) -> AsyncContainer:
+    container = make_async_container(
+        FastapiProvider(),
+        HttpAppConfigProvider(),
+        HttpAppInfrastructureProvider(),
+        HttpAppEventBusProvider(),
+        HttpIamHandlersProvider(),
+        context={Config: config},
+    )
+    return container

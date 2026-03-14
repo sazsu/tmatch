@@ -24,9 +24,9 @@ RUN pip install --no-cache-dir "uv==$UV_VERSION"
 
 COPY ./pyproject.toml ./uv.lock ./
 RUN uv venv -p 3.10 \
-    && uv sync --all-extras --no-install-project
+    && uv sync --all-extras --all-groups --no-install-project
 COPY ./src ./src
-RUN uv sync --all-extras --no-editable
+RUN uv sync --all-extras --all-groups --no-editable
 
 FROM python-base AS runner
 

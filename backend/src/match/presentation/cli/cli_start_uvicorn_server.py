@@ -4,11 +4,11 @@ from dishka.integrations.click import inject
 
 
 @click.command()
-@click.option("--port", default="8000", help="granian port")
-@click.option("--host", default="0.0.0.0", help="granian host")  # noqa
+@click.option("--port", default="8000", help="uvicorn port")
+@click.option("--host", default="0.0.0.0", help="uvicorn host")  # noqa
 @click.option(
     "--target",
-    default="app.entrypoint.http:get_fastapi_app",
+    default="match.entrypoint.http:get_fastapi_app",
     help="asgi app target",
 )
 @inject

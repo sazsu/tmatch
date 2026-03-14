@@ -7,7 +7,6 @@ from match.shared.event_bus.publisher import Publisher
 from match.shared.event_bus.resolver import Resolver
 from match.shared.event_bus.sender import Sender
 from match.shared.iam.user_id import UserID
-from match.shared.iam.user_role import UserRole
 from match.shared.identity_provider import IdenityProvder
 
 __all__ = [
@@ -24,5 +23,4 @@ __all__ = [
     "Resolver",
     "Sender",
     "UserID",
-    "UserRole",
 ]

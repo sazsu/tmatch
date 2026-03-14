@@ -1,5 +1,0 @@
----
-include:
-  - local: ".gitlab/workflows/common/stages.gitlab-ci.yml"
-  - local: ".gitlab/workflows/common/builder.gitlab-ci.yml"
-  - local: ".gitlab/workflows/common/security.gitlab-ci.yml"

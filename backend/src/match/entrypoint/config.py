@@ -1,6 +1,37 @@
 from os import environ as env
 
-from pydantic import BaseModel, Field
+from authlib.integrations.starlette_client import OAuth
+from pydantic import BaseModel, ConfigDict, Field
+
+OAUTH = OAuth()
+
+OAUTH.register(
+    name="google",
+    server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
+    client_id=env.get("GOOGLE_CLIENT_ID"),
+    client_secret=env.get("GOOGLE_CLIENT_SECRET"),
+    client_kwargs={"scope": "openid email profile"},
+)
+
+
+OAUTH.register(
+    name="yandex",
+    server_metadata_url="https://oauth.yandex.ru/.well-known/openid-configuration",
+    client_id=env.get("YANDEX_CLIENT_ID"),
+    client_secret=env.get("YANDEX_CLIENT_SECRET"),
+    client_kwargs={"scope": "login:email login:info"},
+)
+
+
+OAUTH.register(
+    name="github",
+    access_token_url="https://github.com/login/oauth/access_token",
+    authorize_url="https://github.com/login/oauth/authorize",
+    api_base_url="https://api.github.com/",
+    client_id=env.get("GITHUB_CLIENT_ID"),
+    client_secret=env.get("GITHUB_CLIENT_SECRET"),
+    client_kwargs={"scope": "read:user"},
+)
 
 
 class PostgresConfig(BaseModel):
@@ -16,6 +47,22 @@ class JwtConfig(BaseModel):
     algorithm: str = Field(alias="JWT_ALGORITHM", default="HS256")
 
 
+class S3Config(BaseModel):
+    endpoint_url: str = Field(alias="S3_ENDPOINT_URL", default="http://localhost:9000")
+    access_key: str = Field(alias="S3_ACCESS_KEY", default="minioadmin")
+    secret_key: str = Field(alias="S3_SECRET_KEY", default="minioadmin")
+    bucket_name: str = Field(alias="S3_BUCKET_NAME", default="match")
+
+
+class SessionConfig(BaseModel):
+    secret_key: str = Field(alias="SESSION_SECRET_KEY", default="changeme")
+
+
 class Config(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
     postgres: PostgresConfig = Field(default_factory=lambda: PostgresConfig(**env))
     jwt: JwtConfig = Field(default_factory=lambda: JwtConfig(**env))
+    s3: S3Config = Field(default_factory=lambda: S3Config(**env))
+    oauth: OAuth = Field(default_factory=lambda: OAUTH)
+    session: SessionConfig = Field(default_factory=lambda: SessionConfig(**env))

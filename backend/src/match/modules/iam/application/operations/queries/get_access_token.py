@@ -23,4 +23,4 @@ class GetAccessTokenHandler(RequestHandler[GetAccessToken, str]):
             message = f"User with id: '{user_id}' not found"
             raise ApplicationError(message=message, error_type=ErrorType.NOT_FOUND)
 
-        return self._token_context.create_access_token(id=user.id, role=user.role)
+        return self._token_context.create_access_token(id=user.id)

@@ -1,30 +1,61 @@
 from dataclasses import dataclass, field
 from uuid import uuid4
 
-from match import DomainEntity, UserID, UserRole
-from match.modules.iam.domain.user_events import PasswordChanged, RoleChanged, UserCreated
+from match import DomainEntity, UserID
+from match.modules.iam.domain.user_events import (
+    UserCreated,
+    UserFullnameChanged,
+    UserInterestsChanged,
+    UserLogoUrlChanged,
+)
 
 
 @dataclass(kw_only=True)
 class UserEntity(DomainEntity[UserID]):
     id: UserID = field(default_factory=lambda: UserID(uuid4()))
-    username: str
-    password_hash: str
-    role: UserRole = field(default_factory=lambda: UserRole.USER)
-
-    def change_password(self, new_password: str) -> None:
-        self.password_hash = new_password
-        event = PasswordChanged(id=self.id, new_password=new_password)
-        self.add_notification(event=event)
-
-    def change_role(self, new_role: UserRole) -> None:
-        self.role = new_role
-        event = RoleChanged(id=self.id, new_role=new_role)
-        self.add_notification(event=event)
+    oauth_account_id: str
+    logo_url: str | None = field(default=None)
+    email: str | None = field(default=None)
+    fullname: str | None = field(default=None)
+    interests: list[str] = field(default_factory=list)
 
     @staticmethod
-    def create(username: str, password_hash: str, role: UserRole) -> "UserEntity":
-        user = UserEntity(username=username, password_hash=password_hash, role=role)
-        event = UserCreated(id=user.id, username=username, role=role)
-        user.add_notification(event=event)
+    def create_user(
+        oauth_account_id: str,
+        logo_url: str | None = None,
+        email: str | None = None,
+        fullname: str | None = None,
+        interests: list[str] | None = None,
+    ) -> "UserEntity":
+        user = UserEntity(
+            email=email,
+            fullname=fullname,
+            logo_url=logo_url,
+            interests=interests or [],
+            oauth_account_id=oauth_account_id,
+        )
+        notification = UserCreated(
+            id=user.id,
+            email=email,
+            logo_url=logo_url,
+            fullname=fullname,
+            interests=interests or [],
+            oauth_account_id=oauth_account_id,
+        )
+        user.add_notification(event=notification)
         return user
+
+    def change_fullname(self, fullname: str | None) -> None:
+        self.fullname = fullname
+        notification = UserFullnameChanged(id=self.id, fullname=fullname)
+        self.add_notification(event=notification)
+
+    def change_interests(self, interests: list[str]) -> None:
+        self.interests = interests
+        notification = UserInterestsChanged(id=self.id, interests=interests)
+        self.add_notification(event=notification)
+
+    def change_logo_url(self, logo_url: str | None) -> None:
+        self.logo_url = logo_url
+        notification = UserLogoUrlChanged(id=self.id, logo_url=logo_url)
+        self.add_notification(event=notification)

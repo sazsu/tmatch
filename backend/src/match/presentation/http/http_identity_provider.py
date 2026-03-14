@@ -3,7 +3,7 @@ import re
 from fastapi import Request
 from jwt.exceptions import PyJWTError
 
-from match import IdenityProvder, UserID, UserRole
+from match import IdenityProvder, UserID
 from match.modules.iam.application.common.application_error import ApplicationError, ErrorType
 from match.modules.iam.application.ports.token_context import TokenContext
 
@@ -19,7 +19,7 @@ class HttpIdentityProvider(IdenityProvder):
                 message = "Unauthenticated: Missing access token"
                 raise ApplicationError(message=message, error_type=ErrorType.UNAUTHENTICATED)
 
-            user_id, _ = self._token_context.decode_access_token(token=token)
+            user_id = self._token_context.decode_access_token(token=token)
         except PyJWTError as e:
             message = "Unauthenticated: Invalid access token"
             raise ApplicationError(
@@ -27,22 +27,6 @@ class HttpIdentityProvider(IdenityProvder):
             ) from e
         else:
             return user_id
-
-    def get_current_user_role(self) -> UserRole:
-        try:
-            token = self.get_access_token()
-            if not token:
-                message = "Unauthenticated: Missing access token"
-                raise ApplicationError(message=message, error_type=ErrorType.UNAUTHENTICATED)
-
-            _, role = self._token_context.decode_access_token(token=token)
-        except PyJWTError as e:
-            message = "Unauthenticated: Invalid access token"
-            raise ApplicationError(
-                message=message, error_type=ErrorType.UNAUTHENTICATED
-            ) from e
-        else:
-            return role
 
     def require_authentication(self) -> None:
         token = self.get_access_token()

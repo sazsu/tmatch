@@ -1,25 +1,34 @@
 from dataclasses import dataclass
 
-from match import Notification, UserID, UserRole
+from match import Notification, UserID
 
 
 @dataclass(slots=True, frozen=True)
 class UserCreated(Notification):
     id: UserID
-    username: str
-    role: UserRole
+    email: str | None
+    fullname: str | None
+    logo_url: str | None
+    interests: list[str]
+    oauth_account_id: str
 
 
 @dataclass(slots=True, frozen=True)
-class PasswordChanged(Notification):
+class UserFullnameChanged(Notification):
     id: UserID
-    new_password: str
+    fullname: str | None
 
 
 @dataclass(slots=True, frozen=True)
-class RoleChanged(Notification):
+class UserInterestsChanged(Notification):
     id: UserID
-    new_role: UserRole
+    interests: list[str]
+
+
+@dataclass(slots=True, frozen=True)
+class UserLogoUrlChanged(Notification):
+    id: UserID
+    logo_url: str | None
 
 
 @dataclass(slots=True, frozen=True)
