@@ -29,6 +29,10 @@ from match.modules.iam.application.operations.queries.get_current_user import (
     GetCurrentUser,
     GetCurrentUserHandler,
 )
+from match.modules.iam.domain.user_events import UserCreated
+from match.modules.matching.application.operations.notification_handlers.on_user_created import (  # noqa: E501
+    UserCreatedHandler,
+)
 
 
 class HttpAppEventBusProvider(Provider):
@@ -41,6 +45,7 @@ class HttpAppEventBusProvider(Provider):
         registry.add_request_handler(GetCurrentUser, GetCurrentUserHandler)
         registry.add_request_handler(UpdateLogo, UpdateLogoHandler)
         registry.add_request_handler(DeleteLogo, DeleteLogoHandler)
+        registry.add_notification_handlers(UserCreated, UserCreatedHandler)
         return registry
 
     @provide(scope=Scope.REQUEST, provides=WithParents[DishkaResolver])
