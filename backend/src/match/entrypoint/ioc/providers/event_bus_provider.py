@@ -29,6 +29,10 @@ from match.modules.iam.application.operations.queries.get_current_user import (
     GetCurrentUser,
     GetCurrentUserHandler,
 )
+from match.modules.iam.domain.user_events import UserCreated
+from match.modules.matching.application.operations.notification_handlers.on_user_created import (  # noqa: E501
+    UserCreatedHandler,
+)
 from match.modules.messaging.application.operations.commands.create_chat import (
     CreateChat,
     CreateChatHandler,
@@ -69,6 +73,8 @@ class HttpAppEventBusProvider(Provider):
         registry.add_request_handler(GetAllMessages, GetAllMessagesHandler)
         registry.add_notification_handlers(MessageCreated, MessageCreatedSSEHandler)
 
+        # Notification
+        registry.add_notification_handlers(UserCreated, UserCreatedHandler)
         return registry
 
     @provide(scope=Scope.REQUEST, provides=WithParents[DishkaResolver])

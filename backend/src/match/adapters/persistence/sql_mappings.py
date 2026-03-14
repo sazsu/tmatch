@@ -5,10 +5,12 @@ from match.adapters.persistence.sql_tables import (
     MESSAGES_TABLE,
     METADATA,
     USERS_TABLE,
+    SWIPE_CARD_TABLE,
 )
-from match.modules.iam.domain.user_entity import UserEntity
 from match.modules.messaging.domain.chat_entity import ChatEntity
 from match.modules.messaging.domain.message_entity import MessageEntity
+from match.modules.iam.domain.user_entity import UserEntity
+from match.modules.matching.domain.swipe_card_entity import SwipeCardEntity
 
 REGISTRY = registry(metadata=METADATA)
 
@@ -43,5 +45,15 @@ def map_domain_entities() -> None:
             "chat_id": MESSAGES_TABLE.c.chat_id,
             "owner_id": MESSAGES_TABLE.c.owner_id,
             "content": MESSAGES_TABLE.c.content,
+        },
+    )
+    REGISTRY.map_imperatively(
+        SwipeCardEntity,
+        SWIPE_CARD_TABLE,
+        properties={
+            "user_id": SWIPE_CARD_TABLE.c.user_id,
+            "logo_url": SWIPE_CARD_TABLE.c.logo_url,
+            "fullname": SWIPE_CARD_TABLE.c.fullname,
+            "interests": SWIPE_CARD_TABLE.c.interests,
         },
     )
