@@ -38,7 +38,7 @@ services:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
 
   migrate-postgresql:
-    build: .
+    image: registry.prodcontest.com:443/team-16/tmatch/backend:${IMAGE_TAG:-latest}
     command: ["match", "upgrade-sql-migration"]
     environment:
       POSTGRES_HOST: ${POSTGRES_HOST:-}
