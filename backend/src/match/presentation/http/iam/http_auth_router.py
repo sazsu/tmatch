@@ -1,5 +1,5 @@
-from typing import Annotated
 from os import environ
+from typing import Annotated
 
 from authlib.integrations.starlette_client import OAuth
 from dishka.integrations.fastapi import FromDishka, inject
@@ -13,7 +13,6 @@ from match.modules.iam.application.operations.queries.get_access_token import Ge
 from match.presentation.http.http_responses import OkResponse
 from match.presentation.http.iam.http_responses import (
     GetAccessTokenResponse,
-    LoginUserResponse,
 )
 
 AUTH_ROUTER = APIRouter(prefix="/auth", tags=["IAM: Auth"])
@@ -49,8 +48,10 @@ async def login_by_github(request: Request, oauth: FromDishka[OAuth]) -> Redirec
 @AUTH_ROUTER.get("/google/callback", status_code=HTTP_307_TEMPORARY_REDIRECT)
 @inject
 async def get_google_callback(
-    request: Request, oauth: FromDishka[OAuth], sender: FromDishka[Sender], 
-) -> OkResponse[LoginUserResponse]:
+    request: Request,
+    oauth: FromDishka[OAuth],
+    sender: FromDishka[Sender],
+) -> RedirectResponse:
     token = await oauth.google.authorize_access_token(request)
     userinfo = await oauth.google.userinfo(token=token)
     command = LoginUser(oauth_account_id=userinfo.get("sub"), email=userinfo.get("email"))

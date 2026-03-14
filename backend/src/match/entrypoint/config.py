@@ -18,10 +18,10 @@ OAUTH.register(
     name="yandex",
     client_id=env.get("YANDEX_CLIENT_ID"),
     client_secret=env.get("YANDEX_CLIENT_SECRET"),
-    authorize_url='https://oauth.yandex.ru/authorize',
-    access_token_url='https://oauth.yandex.ru/token',
-    userinfo_endpoint='https://login.yandex.ru/info',
-    client_kwargs={'scope': 'login:email'},
+    authorize_url="https://oauth.yandex.ru/authorize",
+    access_token_url="https://oauth.yandex.ru/token",
+    userinfo_endpoint="https://login.yandex.ru/info",
+    client_kwargs={"scope": "login:email"},
 )
 
 
@@ -74,4 +74,3 @@ class Config(BaseModel):
     oauth: OAuth = Field(default_factory=lambda: OAUTH)
     session: SessionConfig = Field(default_factory=lambda: SessionConfig(**env))
     hosts: HostsConfig = Field(default_factory=lambda: HostsConfig(**env))
-
