@@ -115,7 +115,7 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
           <input ref={fileInputRef} type="file" accept="image/*" onChange={handleAvatarChange} style={{ display: 'none' }} />
         </div>
 
-        {/* Name + edit toggle */}
+        {/* Name */}
         <div className="profile-name-row">
           {editing ? (
             <input
@@ -126,11 +126,6 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
             />
           ) : (
             <h2 className="profile-name">{userProfile.name}</h2>
-          )}
-          {!editing && (
-            <button className="profile-edit-btn" onClick={handleEditOpen} title="Редактировать">
-              ✏️
-            </button>
           )}
         </div>
 
@@ -220,8 +215,13 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
           </>
         )}
 
-        {/* Logout (always visible) */}
-        <div className="profile-section">
+        {/* Edit / Logout (always visible) */}
+        <div className="profile-section profile-bottom-actions">
+          {!editing && (
+            <button className="profile-save-btn" onClick={handleEditOpen}>
+              Редактировать профиль
+            </button>
+          )}
           <button className="profile-logout-btn" onClick={onLogout}>
             Выйти из профиля
           </button>

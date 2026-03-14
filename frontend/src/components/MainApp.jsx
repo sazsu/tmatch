@@ -8,7 +8,14 @@ import { getChats, createChat } from '../services/api'
 import './MainApp.css'
 
 export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
-  const [activeTab, setActiveTab] = useState('matches')
+  const VALID_TABS = ['profile', 'matches', 'chat', 'stats', 'premium']
+  const savedTab = localStorage.getItem('activeTab')
+  const [activeTab, setActiveTab] = useState(VALID_TABS.includes(savedTab) ? savedTab : 'matches')
+
+  const handleTabChange = (tab) => {
+    localStorage.setItem('activeTab', tab)
+    setActiveTab(tab)
+  }
   const [matchedProfiles, setMatchedProfiles] = useState([])
   const [apiChats, setApiChats] = useState([])
   const [blockedIds, setBlockedIds] = useState([])
@@ -62,7 +69,7 @@ export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
             <button
               key={tab.id}
               className={`nav-tab ${activeTab === tab.id ? 'active' : ''} ${tab.id === 'premium' ? 'nav-tab--premium' : ''}`}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => handleTabChange(tab.id)}
             >
               {tab.label}
               {tab.id === 'chat' && totalChatCount > 0 && (

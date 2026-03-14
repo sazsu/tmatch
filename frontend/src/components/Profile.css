@@ -308,3 +308,10 @@
   text-align: center;
   margin-top: 4px;
 }
+
+/* ── Bottom actions block ── */
+.profile-bottom-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
