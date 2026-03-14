@@ -28,6 +28,7 @@ def map_domain_entities() -> None:
             "logo_url": USERS_TABLE.c.logo_url,
             "interests": USERS_TABLE.c.interests,
             "oauth_account_id": USERS_TABLE.c.oauth_account_id,
+            "city": USERS_TABLE.c.city,
         },
     )
     REGISTRY.map_imperatively(
@@ -60,5 +61,6 @@ def map_domain_entities() -> None:
             "logo_url": SWIPE_CARD_TABLE.c.logo_url,
             "fullname": SWIPE_CARD_TABLE.c.fullname,
             "interests": SWIPE_CARD_TABLE.c.interests,
+            "city": SWIPE_CARD_TABLE.c.city,
         },
     )

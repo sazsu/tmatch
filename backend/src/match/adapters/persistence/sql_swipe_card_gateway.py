@@ -30,6 +30,7 @@ class SqlSwipeCardGateway(SwipeCardGateway):
             logo_url=row.logo_url,
             fullname=row.fullname,
             interests=row.interests,
+            city=row.city,
             created_at=row.created_at,
             updated_at=row.updated_at,
         )
@@ -55,6 +56,7 @@ class DecoratedSqlSwipeCardGateway(SwipeCardGateway):
                 logo_url=presigned_urls.get(card.logo_url),
                 fullname=card.fullname,
                 interests=card.interests,
+                city=card.city,
                 created_at=card.created_at,
                 updated_at=card.updated_at,
             )

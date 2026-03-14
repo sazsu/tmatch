@@ -13,3 +13,4 @@ class SwipeCardCreated(Notification):
     logo_url: str | None
     fullname: str | None
     interests: list[str]
+    city: str | None

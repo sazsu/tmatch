@@ -15,6 +15,7 @@ class SwipeCardEntity(DomainEntity[SwipeCardID]):
     logo_url: str | None = field(default=None)
     fullname: str | None = field(default=None)
     interests: list[str] = field(default_factory=list)
+    city: str | None = field(default=None)
 
     @staticmethod
     def create(
@@ -24,6 +25,7 @@ class SwipeCardEntity(DomainEntity[SwipeCardID]):
         logo_url: str | None = None,
         fullname: str | None = None,
         interests: list[str] | None = None,
+        city: str | None = None,
     ) -> "SwipeCardEntity":
         swipe_card = SwipeCardEntity(
             age=age,
@@ -32,6 +34,7 @@ class SwipeCardEntity(DomainEntity[SwipeCardID]):
             logo_url=logo_url,
             fullname=fullname,
             interests=interests or [],
+            city=city,
         )
         event = SwipeCardCreated(
             id=swipe_card.id,
@@ -41,6 +44,7 @@ class SwipeCardEntity(DomainEntity[SwipeCardID]):
             logo_url=logo_url,
             fullname=fullname,
             interests=interests or [],
+            city=city,
         )
         swipe_card.add_notification(event=event)
         return swipe_card

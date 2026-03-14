@@ -4,6 +4,7 @@ from uuid import uuid4
 from match import DomainEntity, UserGender, UserID
 from match.modules.iam.domain.user_events import (
     UserAgeChanged,
+    UserCityChanged,
     UserCreated,
     UserFullnameChanged,
     UserInterestsChanged,
@@ -21,6 +22,7 @@ class UserEntity(DomainEntity[UserID]):
     age: int | None = field(default=None)
     fullname: str | None = field(default=None)
     interests: list[str] = field(default_factory=list)
+    city: str | None = field(default=None)
 
     @staticmethod
     def create_user(
@@ -31,6 +33,7 @@ class UserEntity(DomainEntity[UserID]):
         email: str | None = None,
         fullname: str | None = None,
         interests: list[str] | None = None,
+        city: str | None = None,
     ) -> "UserEntity":
         user = UserEntity(
             email=email,
@@ -40,6 +43,7 @@ class UserEntity(DomainEntity[UserID]):
             logo_url=logo_url,
             interests=interests or [],
             oauth_account_id=oauth_account_id,
+            city=city,
         )
         notification = UserCreated(
             id=user.id,
@@ -50,6 +54,7 @@ class UserEntity(DomainEntity[UserID]):
             fullname=fullname,
             interests=interests or [],
             oauth_account_id=oauth_account_id,
+            city=city,
         )
         user.add_notification(event=notification)
         return user
@@ -73,3 +78,8 @@ class UserEntity(DomainEntity[UserID]):
         self.age = age
         notification = UserAgeChanged(id=self.id, age=age)
         self.add_notification(event=notification)
+
+    def change_city(self, city: str | None) -> None:
+        self.city = city
+        notification = UserCityChanged(id=self.id, city=city)
+        self.add_notification(notification)

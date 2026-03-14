@@ -13,6 +13,7 @@ class UserCreated(Notification):
     logo_url: str | None
     interests: list[str]
     oauth_account_id: str
+    city: str | None
 
 
 @dataclass(slots=True, frozen=True)
@@ -37,6 +38,12 @@ class UserLogoUrlChanged(Notification):
 class UserAgeChanged(Notification):
     id: UserID
     age: int | None
+
+
+@dataclass(slots=True, frozen=True)
+class UserCityChanged(Notification):
+    id: UserID
+    city: str | None
 
 
 @dataclass(slots=True, frozen=True)

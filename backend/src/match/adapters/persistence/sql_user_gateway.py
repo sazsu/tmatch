@@ -30,6 +30,7 @@ class SqlUserGateway(UserGateway):
             logo_url=row.logo_url,
             fullname=row.fullname,
             interests=row.interests,
+            city=row.city,
             created_at=row.created_at,
             updated_at=row.updated_at,
         )
@@ -55,6 +56,7 @@ class DecoratedSqlUserGateway(UserGateway):
                 logo_url=logo_url,
                 fullname=user.fullname,
                 interests=user.interests,
+                city=user.city,
                 created_at=user.created_at,
                 updated_at=user.updated_at,
             )

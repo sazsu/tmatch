@@ -13,5 +13,6 @@ class User:
     email: str | None
     fullname: str | None
     interests: list[str]
+    city: str | None
     created_at: datetime
     updated_at: datetime

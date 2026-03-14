@@ -34,6 +34,7 @@ USERS_TABLE = Table(
     Column("email", String, nullable=True),
     Column("fullname", String, nullable=True),
     Column("interests", JSON, nullable=False),
+    Column("city", String, nullable=True),
     Column("created_at", DateTime(timezone=True), default=utc_now),
     Column("updated_at", DateTime(timezone=True), default=utc_now, onupdate=utc_now),
 )
@@ -68,6 +69,7 @@ SWIPE_CARD_TABLE = Table(
     Column("logo_url", String, nullable=True),
     Column("fullname", String, nullable=True),
     Column("interests", JSON, nullable=False),
+    Column("city", String, nullable=True),
     Column("created_at", DateTime(timezone=True), default=utc_now),
     Column("updated_at", DateTime(timezone=True), default=utc_now, onupdate=utc_now),
 )
