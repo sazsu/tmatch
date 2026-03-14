@@ -1,6 +1,16 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, UUID, Column, DateTime, MetaData, String, Table
+from sqlalchemy import (
+    JSON,
+    UUID,
+    Column,
+    DateTime,
+    ForeignKey,
+    MetaData,
+    String,
+    Table,
+    UniqueConstraint,
+)
 
 
 def utc_now() -> datetime:
@@ -20,4 +30,24 @@ USERS_TABLE = Table(
     Column("interests", JSON, nullable=False),
     Column("created_at", DateTime(timezone=True), default=utc_now),
     Column("updated_at", DateTime(timezone=True), default=utc_now, onupdate=utc_now),
+)
+
+CHATS_TABLE = Table(
+    "chats",
+    METADATA,
+    Column("id", UUID(as_uuid=True), primary_key=True),
+    Column("chat_owner", UUID(as_uuid=True), ForeignKey("users.id")),
+    Column("chat_member", UUID(as_uuid=True), ForeignKey("users.id")),
+    Column("created_at", DateTime(timezone=True), default=utc_now),
+    UniqueConstraint("chat_owner", "chat_member", name="unique_chat"),
+)
+
+MESSAGES_TABLE = Table(
+    "messages",
+    METADATA,
+    Column("id", UUID(as_uuid=True), primary_key=True),
+    Column("chat_id", UUID(as_uuid=True), ForeignKey("chats.id")),
+    Column("owner_id", UUID(as_uuid=True), ForeignKey("users.id")),
+    Column("content", String),
+    Column("created_at", DateTime(timezone=True), default=utc_now),
 )

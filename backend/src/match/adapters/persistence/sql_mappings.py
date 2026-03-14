@@ -1,7 +1,14 @@
 from sqlalchemy.orm import registry
 
-from match.adapters.persistence.sql_tables import METADATA, USERS_TABLE
+from match.adapters.persistence.sql_tables import (
+    CHATS_TABLE,
+    MESSAGES_TABLE,
+    METADATA,
+    USERS_TABLE,
+)
 from match.modules.iam.domain.user_entity import UserEntity
+from match.modules.messaging.domain.chat_entity import ChatEntity
+from match.modules.messaging.domain.message_entity import MessageEntity
 
 REGISTRY = registry(metadata=METADATA)
 
@@ -17,5 +24,24 @@ def map_domain_entities() -> None:
             "logo_url": USERS_TABLE.c.logo_url,
             "interests": USERS_TABLE.c.interests,
             "oauth_account_id": USERS_TABLE.c.oauth_account_id,
+        },
+    )
+    REGISTRY.map_imperatively(
+        ChatEntity,
+        CHATS_TABLE,
+        properties={
+            "id": CHATS_TABLE.c.id,
+            "chat_owner": CHATS_TABLE.c.chat_owner,
+            "chat_member": CHATS_TABLE.c.chat_member,
+        },
+    )
+    REGISTRY.map_imperatively(
+        MessageEntity,
+        MESSAGES_TABLE,
+        properties={
+            "id": MESSAGES_TABLE.c.id,
+            "chat_id": MESSAGES_TABLE.c.chat_id,
+            "owner_id": MESSAGES_TABLE.c.owner_id,
+            "content": MESSAGES_TABLE.c.content,
         },
     )

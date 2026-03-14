@@ -13,12 +13,17 @@ from types_aiobotocore_s3.client import S3Client
 
 from match import Commiter
 from match.adapters.persistence.s3_image_gateway import S3ImageGateway
+from match.adapters.persistence.sql_chat_gateway import SqlChatGateway
+from match.adapters.persistence.sql_chat_repository import SqlChatRepository
+from match.adapters.persistence.sql_message_gateway import SqlMessageGateway
+from match.adapters.persistence.sql_message_repository import SqlMessageRepository
 from match.adapters.persistence.sql_user_gateway import DecoratedSqlUserGateway, SqlUserGateway
 from match.adapters.persistence.sql_user_repository import SqlUserRepository
 from match.adapters.token_context import JwtTokenContext
 from match.entrypoint.config import Config
 from match.modules.iam.application.ports.user_gateway import UserGateway
 from match.presentation.http.http_identity_provider import HttpIdentityProvider
+from match.presentation.http.sse_streaming import SSEBroker
 
 
 class HttpAppInfrastructureProvider(Provider):
@@ -87,3 +92,23 @@ class HttpAppInfrastructureProvider(Provider):
         return DecoratedSqlUserGateway(user_gateway=user_gateway, image_gateway=image_gateway)
 
     commiter = alias(source=AsyncSession, provides=Commiter)
+
+    @provide(scope=Scope.APP, provides=SSEBroker)
+    def sse_broker(self) -> SSEBroker:
+        return SSEBroker()
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlChatRepository])
+    def chat_repository(self, session: AsyncSession) -> WithParents[SqlChatRepository]:
+        return SqlChatRepository(session=session)
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlMessageRepository])
+    def message_repository(self, session: AsyncSession) -> WithParents[SqlMessageRepository]:
+        return SqlMessageRepository(session=session)
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlChatGateway])
+    def chat_gateway(self, session: AsyncSession) -> WithParents[SqlChatGateway]:
+        return SqlChatGateway(session=session)
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlMessageGateway])
+    def message_gateway(self, session: AsyncSession) -> WithParents[SqlMessageGateway]:
+        return SqlMessageGateway(session=session)

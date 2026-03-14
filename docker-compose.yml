@@ -71,7 +71,7 @@ services:
       traefik.http.services.backend.loadbalancer.server.port: 8000
       traefik.http.routers.backend.tls.certresolver: "${TRAEFIK_CERT_RESOLVER:-le}"
       traefik.http.routers.backend.entrypoints: "${TRAEFIK_ENTRYPOINTS:-web,websecure}"
-      traefik.http.routers.backend.rule: "Host(`${TRAEFIK_HOST:-tmatch.tech}`) && PathPrefix(`/api`)"
+      traefik.http.routers.backend.rule: "Host(`${TRAEFIK_HOST:-mytmatch.ry}`) && PathPrefix(`/api`)"
   
   frontend:
     image: registry.prodcontest.com:443/team-16/tmatch/frontend:${IMAGE_TAG:-latest}
@@ -85,7 +85,7 @@ services:
       traefik.enable: true
       traefik.http.routers.frontend.tls: true
       traefik.http.services.frontend.loadbalancer.server.port: 3000
-      traefik.http.routers.frontend.rule: "Host(`${TRAEFIK_HOST:-tmatch.tech}`)"
+      traefik.http.routers.frontend.rule: "Host(`${TRAEFIK_HOST:-mytmatch.ru}`)"
       traefik.http.routers.frontend.tls.certresolver: "${TRAEFIK_CERT_RESOLVER:-le}"
       traefik.http.routers.frontend.entrypoints: "${TRAEFIK_ENTRYPOINTS:-web,websecure}"
 

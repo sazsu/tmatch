@@ -10,6 +10,9 @@ from match.entrypoint.ioc.providers.iam_handlers_provider import HttpIamHandlers
 from match.entrypoint.ioc.providers.infrastructure_provider import (
     HttpAppInfrastructureProvider,
 )
+from match.entrypoint.ioc.providers.messaging_handlers_provider import (
+    HttpMessagingHandlersProvider,
+)
 
 
 def build_fastapi_container(config: Config) -> AsyncContainer:
@@ -19,6 +22,7 @@ def build_fastapi_container(config: Config) -> AsyncContainer:
         HttpAppInfrastructureProvider(),
         HttpAppEventBusProvider(),
         HttpIamHandlersProvider(),
+        HttpMessagingHandlersProvider(),
         context={Config: config},
     )
     return container

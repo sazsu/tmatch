@@ -29,18 +29,46 @@ from match.modules.iam.application.operations.queries.get_current_user import (
     GetCurrentUser,
     GetCurrentUserHandler,
 )
+from match.modules.messaging.application.operations.commands.create_chat import (
+    CreateChat,
+    CreateChatHandler,
+)
+from match.modules.messaging.application.operations.commands.send_message import (
+    SendMessage,
+    SendMessageHandler,
+)
+from match.modules.messaging.application.operations.queries.get_all_chats import (
+    GetAllChats,
+    GetAllChatsHandler,
+)
+from match.modules.messaging.application.operations.queries.get_all_messages import (
+    GetAllMessages,
+    GetAllMessagesHandler,
+)
+from match.modules.messaging.domain.message_events import MessageCreated
+from match.presentation.http.sse_streaming import MessageCreatedSSEHandler
 
 
 class HttpAppEventBusProvider(Provider):
     @provide(scope=Scope.APP, provides=Registry)
     def provide_registry(self) -> Registry:
         registry = Registry()
+
+        # IAM
         registry.add_request_handler(LoginUser, LoginUserHandler)
         registry.add_request_handler(UpdateUser, UpdateUserHandler)
         registry.add_request_handler(GetAccessToken, GetAccessTokenHandler)
         registry.add_request_handler(GetCurrentUser, GetCurrentUserHandler)
         registry.add_request_handler(UpdateLogo, UpdateLogoHandler)
         registry.add_request_handler(DeleteLogo, DeleteLogoHandler)
+
+        # Messaging
+        registry.add_request_handler(CreateChat, CreateChatHandler)
+        registry.add_request_handler(SendMessage, SendMessageHandler)
+        registry.add_request_handler(GetAllChats, GetAllChatsHandler)
+        registry.add_request_handler(GetAllMessages, GetAllMessagesHandler)
+        registry.add_notification_handlers(MessageCreated, MessageCreatedSSEHandler)
+
         return registry
 
     @provide(scope=Scope.REQUEST, provides=WithParents[DishkaResolver])
