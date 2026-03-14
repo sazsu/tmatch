@@ -49,6 +49,10 @@ from match.modules.messaging.application.operations.queries.get_all_messages imp
     GetAllMessages,
     GetAllMessagesHandler,
 )
+from match.modules.matching.application.operations.queries.get_swipe_stack import (
+    GetSwipeStack,
+    GetSwipeStackHandler,
+)
 from match.modules.messaging.domain.message_events import MessageCreated
 from match.presentation.http.sse_streaming import MessageCreatedSSEHandler
 
@@ -75,6 +79,8 @@ class HttpAppEventBusProvider(Provider):
 
         # Notification
         registry.add_notification_handlers(UserCreated, UserCreatedHandler)
+        # Matching
+        registry.add_request_handler(GetSwipeStack, GetSwipeStackHandler)
         return registry
 
     @provide(scope=Scope.REQUEST, provides=WithParents[DishkaResolver])
