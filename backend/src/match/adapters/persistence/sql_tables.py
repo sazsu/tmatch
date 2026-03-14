@@ -16,6 +16,7 @@ from sqlalchemy import (
 def utc_now() -> datetime:
     return datetime.now(tz=timezone.utc)
 
+
 METADATA = MetaData()
 
 USERS_TABLE = Table(
@@ -54,7 +55,8 @@ MESSAGES_TABLE = Table(
 SWIPE_CARD_TABLE = Table(
     "swipe_cards",
     METADATA,
-    Column("user_id", UUID(as_uuid=True), primary_key=True),
+    Column("id", UUID(as_uuid=True), primary_key=True),
+    Column("user_id", UUID(as_uuid=True)),
     Column("logo_url", String, nullable=True),
     Column("fullname", String, nullable=True),
     Column("interests", JSON, nullable=False),

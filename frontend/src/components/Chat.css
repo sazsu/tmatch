@@ -71,17 +71,6 @@
   background: var(--gray-bg);
 }
 
-.online-dot {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 10px;
-  height: 10px;
-  background: var(--green);
-  border-radius: 50%;
-  border: 2px solid #fff;
-}
-
 .chat-item-info {
   flex: 1;
   min-width: 0;
@@ -121,11 +110,6 @@
   font-size: 16px;
   color: var(--dark);
   margin-right: 8px;
-}
-
-.online-status {
-  font-size: 12px;
-  color: var(--green);
 }
 
 .chat-action-btn {

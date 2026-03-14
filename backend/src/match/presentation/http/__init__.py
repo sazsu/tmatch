@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from match.presentation.http.http_healthcheck_router import HEALTHCHECK_ROUTER
 from match.presentation.http.iam.http_auth_router import AUTH_ROUTER
 from match.presentation.http.iam.http_users_router import USERS_ROUTER
-from match.presentation.http.matching.http_matches_router import MATCHES_ROUTER
+from match.presentation.http.matching.http_matching_router import MATCHES_ROUTER
 from match.presentation.http.messaging.http_chats_router import CHATS_ROUTER
 from match.presentation.http.messaging.http_messages_router import MESSAGES_ROUTER
 

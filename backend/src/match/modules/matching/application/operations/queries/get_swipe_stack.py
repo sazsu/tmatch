@@ -26,14 +26,7 @@ class GetSwipeStackHandler(RequestHandler[GetSwipeStack, list[SwipeCard]]):
 
     async def handle(self, request: GetSwipeStack) -> list[SwipeCard]:
         current_user_id = self._identity_provider.get_current_user_id()
-
         recommended_ids = await self._recommendations.get_recommended_user_ids(
-            for_user_id=current_user_id,
-            limit=request.limit,
+            for_user_id=current_user_id, limit=request.limit
         )
-
-        if not recommended_ids:
-            return []
-
-        cards = await self._swipe_card_gateway.get_by_user_ids(user_ids=recommended_ids)
-        return cards
+        return await self._swipe_card_gateway.get_by_user_ids(user_ids=recommended_ids)

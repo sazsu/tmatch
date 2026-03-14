@@ -3,6 +3,7 @@ import Profile from './Profile'
 import Matches from './Matches'
 import Chat from './Chat'
 import Stats from './Stats'
+import { mockMatches } from '../data/mockData'
 import './MainApp.css'
 
 export default function MainApp({ userProfile }) {
@@ -17,12 +18,15 @@ export default function MainApp({ userProfile }) {
   }
 
   const handleMatch = (profile) => {
-    setMatchedProfiles(prev => [...prev, {
-      ...profile,
-      online: Math.random() > 0.5,
-      lastMessage: '',
-      messages: [],
-    }])
+    setMatchedProfiles(prev => {
+      // Prevent adding the same profile twice
+      if (prev.some(p => p.id === profile.id)) return prev
+      return [...prev, {
+        ...profile,
+        lastMessage: '',
+        messages: [],
+      }]
+    })
     addAuditEvent({ type: 'match', profileId: profile.id, name: profile.name })
   }
 
@@ -56,8 +60,8 @@ export default function MainApp({ userProfile }) {
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.label}
-              {tab.id === 'chat' && matchedProfiles.length > 0 && (
-                <span className="tab-badge">{matchedProfiles.length}</span>
+              {tab.id === 'chat' && (mockMatches.length + matchedProfiles.length) > 0 && (
+                <span className="tab-badge">{mockMatches.length + matchedProfiles.length}</span>
               )}
             </button>
           ))}

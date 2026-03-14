@@ -1,7 +1,9 @@
 from dataclasses import dataclass, field
 from uuid import uuid4
 
-from match import DomainEntity, SwipeCardID, UserID
+from match import DomainEntity, UserID
+from match.modules.matching.domain.swipe_card_events import SwipeCardCreated
+from match.modules.matching.domain.swipe_card_id import SwipeCardID
 
 
 @dataclass(kw_only=True)
@@ -25,4 +27,12 @@ class SwipeCardEntity(DomainEntity[SwipeCardID]):
             fullname=fullname,
             interests=interests or [],
         )
+        event = SwipeCardCreated(
+            id=swipe_card.id,
+            user_id=user_id,
+            logo_url=logo_url,
+            fullname=fullname,
+            interests=interests or [],
+        )
+        swipe_card.add_notification(event=event)
         return swipe_card

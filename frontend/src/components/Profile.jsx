@@ -1,6 +1,39 @@
+import { useState } from 'react'
 import './Profile.css'
 
+function CustomSelect({ options, value, onChange }) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className={`custom-select ${open ? 'open' : ''}`}>
+      <button className="custom-select-trigger" onClick={() => setOpen(o => !o)}>
+        <span>{value}</span>
+        <span className="custom-select-arrow">▾</span>
+      </button>
+      {open && (
+        <>
+          <div className="custom-select-backdrop" onClick={() => setOpen(false)} />
+          <div className="custom-select-dropdown">
+            {options.map(opt => (
+              <div
+                key={opt}
+                className={`custom-select-option ${value === opt ? 'selected' : ''}`}
+                onClick={() => { onChange(opt); setOpen(false) }}
+              >
+                {value === opt && <span className="custom-select-check">✓</span>}
+                <span>{opt}</span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
 export default function Profile({ userProfile }) {
+  const [visibility, setVisibility] = useState('Все пользователи')
+
   if (!userProfile) return null
 
   return (
@@ -35,10 +68,11 @@ export default function Profile({ userProfile }) {
           <div className="safety-options">
             <div className="safety-item">
               <span>Кто может видеть мой профиль</span>
-              <select className="safety-select">
-                <option>Все пользователи</option>
-                <option>Только по совместимости</option>
-              </select>
+              <CustomSelect
+                options={['Все пользователи', 'Только по совместимости']}
+                value={visibility}
+                onChange={setVisibility}
+              />
             </div>
             <div className="safety-item">
               <span>Показывать город</span>

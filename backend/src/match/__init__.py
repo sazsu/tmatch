@@ -8,7 +8,6 @@ from match.shared.event_bus.resolver import Resolver
 from match.shared.event_bus.sender import Sender
 from match.shared.iam.user_id import UserID
 from match.shared.identity_provider import IdenityProvder
-from match.shared.matching.swipe_card_id import SwipeCardID
 
 __all__ = [
     "Commiter",
@@ -23,6 +22,5 @@ __all__ = [
     "RequestHandler",
     "Resolver",
     "Sender",
-    "SwipeCardID",
     "UserID",
 ]

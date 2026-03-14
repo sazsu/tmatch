@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { mockMatches } from '../data/mockData'
 import ReportModal from './ReportModal'
 import './Chat.css'
@@ -15,6 +15,19 @@ export default function Chat({ matches, onBlock, onReport }) {
     return initial
   })
   const [showReport, setShowReport] = useState(false)
+
+  // Initialize chatMessages for newly added matches
+  useEffect(() => {
+    setChatMessages(prev => {
+      const updated = { ...prev }
+      allMatches.forEach(m => {
+        if (!(m.id in updated)) {
+          updated[m.id] = m.messages || []
+        }
+      })
+      return updated
+    })
+  }, [matches])
 
   const selected = allMatches.find(m => m.id === selectedId)
 
@@ -71,7 +84,6 @@ export default function Chat({ matches, onBlock, onReport }) {
             >
               <div className="chat-item-avatar">
                 <img src={match.photo} alt={match.name} />
-                {match.online && <span className="online-dot" />}
               </div>
               <div className="chat-item-info">
                 <span className="chat-item-name">{match.name}</span>
@@ -90,7 +102,6 @@ export default function Chat({ matches, onBlock, onReport }) {
             <div className="chat-header">
               <div className="chat-header-info">
                 <strong>{selected.name}</strong>
-                {selected.online && <span className="online-status">онлайн</span>}
               </div>
               <div className="chat-header-actions">
                 <button className="chat-action-btn" onClick={() => setShowReport(true)}>

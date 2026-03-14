@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+from sqlalchemy.sql.operators import eq
 
-from match.modules.matching.domain import swipe_card_repository
 from match.modules.matching.domain.swipe_card_entity import SwipeCardEntity
 from match.modules.matching.domain.swipe_card_repository import SwipeCardRepository
 
@@ -11,4 +12,12 @@ class SqlSwipeCardRepository(SwipeCardRepository):
 
     async def add(self, swipe_card_entity: SwipeCardEntity) -> None:
         self._session.add(swipe_card_entity)
-        await self._session.flush()
+
+    async def find_by_id(self, id: int) -> SwipeCardEntity | None:
+        stmt = select(SwipeCardEntity).where(eq(SwipeCardEntity.id, id))  # type: ignore
+        result = (await self._session.execute(stmt)).scalar_one_or_none()
+        return result
+
+    def _load(self, swipe_card_entity: SwipeCardEntity) -> SwipeCardEntity:
+        object.__setattr__(swipe_card_entity, "notifications", [])
+        return swipe_card_entity

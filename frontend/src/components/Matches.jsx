@@ -21,7 +21,7 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
 
   const handleLike = () => {
     if (!currentProfile) return
-    setSwipeDirection('right')
+    setSwipeDirection('left')
     setLiked(prev => [...prev, currentProfile.id])
     addAuditEvent({ type: 'like', profileId: currentProfile.id, name: currentProfile.name })
 
@@ -41,7 +41,7 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
 
   const handleDislike = () => {
     if (!currentProfile) return
-    setSwipeDirection('left')
+    setSwipeDirection('right')
     setDisliked(prev => [...prev, currentProfile.id])
     addAuditEvent({ type: 'dislike', profileId: currentProfile.id, name: currentProfile.name })
 
@@ -67,9 +67,9 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
     if (!isDragging) return
     setIsDragging(false)
 
-    if (dragOffset > 100) {
+    if (dragOffset < -100) {
       handleLike()
-    } else if (dragOffset < -100) {
+    } else if (dragOffset > 100) {
       handleDislike()
     } else {
       setDragOffset(0)
@@ -104,7 +104,7 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
   const rotation = dragOffset * 0.05
   const cardStyle = swipeDirection
     ? {
-        transform: `translateX(${swipeDirection === 'right' ? 500 : -500}px) rotate(${swipeDirection === 'right' ? 15 : -15}deg)`,
+        transform: `translateX(${swipeDirection === 'left' ? -500 : 500}px) rotate(${swipeDirection === 'left' ? -15 : 15}deg)`,
         opacity: 0,
         transition: 'all 0.3s ease-out',
       }
@@ -126,8 +126,8 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {dragOffset > 50 && <div className="swipe-label swipe-like">ЛАЙК</div>}
-        {dragOffset < -50 && <div className="swipe-label swipe-nope">ПРОПУСК</div>}
+        {dragOffset < -50 && <div className="swipe-label swipe-like">ЛАЙК</div>}
+        {dragOffset > 50 && <div className="swipe-label swipe-nope">ПРОПУСК</div>}
 
         <div className="card-photo-section">
           {currentProfile.isNew && <span className="card-badge">НОВЫЙ</span>}

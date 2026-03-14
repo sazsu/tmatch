@@ -67,10 +67,9 @@ export const mockProfiles = [
 
 export const mockMatches = [
   {
-    id: 1,
+    id: 101,
     name: 'Катя',
     photo: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Katya&backgroundColor=b6e3f4',
-    online: true,
     lastMessage: 'Привет! Ты тоже...',
     messages: [
       { id: 1, from: 'them', text: 'Привет! Увидела, что мы оба любим японскую кухню', time: '18:42' },

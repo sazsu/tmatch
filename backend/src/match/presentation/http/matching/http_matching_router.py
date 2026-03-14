@@ -21,6 +21,5 @@ MATCHES_ROUTER = APIRouter(
 async def swipe_stack(
     sender: FromDishka[Sender], limit: Annotated[int, Query()] = 10
 ) -> OkResponse[list[SwipeCard]]:
-    query = GetSwipeStack(limit=limit)
-    cards = await sender.send(query)
+    cards = await sender.send(request=GetSwipeStack(limit=limit))
     return OkResponse(status=HTTP_200_OK, result=cards)

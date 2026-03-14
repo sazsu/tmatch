@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import logo from '../assets/logo.png'
 import './Welcome.css'
 
 export default function Welcome({ onLogin }) {
@@ -7,8 +8,10 @@ export default function Welcome({ onLogin }) {
   return (
     <div className="welcome">
       <div className="welcome-content">
-        <div className="welcome-logo">T</div>
-        <h1 className="welcome-title">Tmatch</h1>
+        <div className="welcome-logo">
+          <img src={logo} alt="Tmatch" className="welcome-logo-img" />
+        </div>
+        <h1 className="welcome-title">T-Match</h1>
         <p className="welcome-subtitle">Знакомства на основе реального образа жизни</p>
 
         {!showAuth ? (

@@ -30,7 +30,7 @@ from match.modules.iam.application.operations.queries.get_current_user import (
     GetCurrentUserHandler,
 )
 from match.modules.iam.domain.user_events import UserCreated
-from match.modules.matching.application.operations.notification_handlers.on_user_created import (  # noqa: E501
+from match.modules.matching.application.operations.notifications.create_swipe_card import (
     UserCreatedHandler,
 )
 from match.modules.messaging.application.operations.commands.create_chat import (

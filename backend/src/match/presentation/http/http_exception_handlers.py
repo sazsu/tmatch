@@ -9,11 +9,15 @@ from fastapi.responses import JSONResponse
 from starlette.status import HTTP_500_INTERNAL_SERVER_ERROR
 
 from match.modules.iam.application.common.application_error import ApplicationError as IamError
+from match.modules.matching.application.common.application_error import (
+    ApplicationError as MatchingError,
+)
 from match.modules.messaging.application.common.application_error import (
     ApplicationError as MessagingError,
 )
 from match.presentation.http.http_responses import ErrorData, ErrorResponse
 from match.presentation.http.iam.http_exception_handler import iam_error_handler
+from match.presentation.http.matching.http_exception_handler import matching_error_handler
 from match.presentation.http.messaging.http_exception_handler import messaging_error_handler
 
 
@@ -31,3 +35,4 @@ def setup_http_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(
         MessagingError, cast("ExceptionHandler", messaging_error_handler)
     )
+    app.add_exception_handler(MatchingError, cast("ExceptionHandler", matching_error_handler))

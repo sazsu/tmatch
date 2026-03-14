@@ -19,11 +19,11 @@ class SqlSwipeCardGateway(SwipeCardGateway):
     async def get_by_user_ids(self, user_ids: list[UserID]) -> list[SwipeCard]:
         stmt = select(SWIPE_CARD_TABLE).where(in_op(SWIPE_CARD_TABLE.c.user_id, user_ids))
         result = (await self._session.execute(stmt)).all()
-        cards = [self._load(row) for row in result]
-        return cards
+        return [self._load(row) for row in result]
 
     def _load(self, row: Row[Any]) -> SwipeCard:
         return SwipeCard(
+            id=row.id,
             user_id=row.user_id,
             logo_url=row.logo_url,
             fullname=row.fullname,
@@ -46,6 +46,7 @@ class DecoratedSqlSwipeCardGateway(SwipeCardGateway):
         presigned_urls = await self._image_gateway.get_presigned_urls_many(logo_urls)
         return [
             SwipeCard(
+                id=card.id,
                 user_id=card.user_id,
                 logo_url=presigned_urls.get(card.logo_url),
                 fullname=card.fullname,
