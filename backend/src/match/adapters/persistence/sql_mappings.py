@@ -93,7 +93,7 @@ def map_domain_entities() -> None:
         ComplaintEntity,
         COMPLAINTS_TABLE,
         properties={
-            "id": COMPLAINTS_TABLE.c.user_id,
+            "id": COMPLAINTS_TABLE.c.id,
             "filed_by": COMPLAINTS_TABLE.c.filed_by,
             "filed_against": COMPLAINTS_TABLE.c.filed_against,
             "reason": COMPLAINTS_TABLE.c.reason,
