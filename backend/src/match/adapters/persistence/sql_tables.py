@@ -19,6 +19,7 @@ from match.modules.matching.domain.swipe_direction import SwipeDirection
 from match.modules.moderation.domain.complaint_reason import ComplaintReason
 from match import UserGender
 from match.modules.matching.domain.swipe_direction import SwipeDirection
+from match.modules.moderation.domain.complaint_reason import ComplaintReason
 
 
 def utc_now() -> datetime:
@@ -134,4 +135,15 @@ MATCHES_TABLE = Table(
     ),
     Column("created_at", DateTime(timezone=True), default=utc_now),
     UniqueConstraint("card_id", "matched_card_id", name="unique_match"),
+
+COMPLAINTS_TABLE = Table(
+    "complaints_table",
+    METADATA,
+    Column("id", UUID(as_uuid=True), primary_key=True),
+    Column("filed_by", UUID(as_uuid=True), ForeignKey("users.id")),
+    Column("filed_against", UUID(as_uuid=True), ForeignKey("users.id")),
+    Column("reason", Enum(ComplaintReason)),
+    Column("message", String),
+    Column("created_at", DateTime(timezone=True), default=utc_now),
+    Column("updated_at", DateTime(timezone=True), default=utc_now, onupdate=utc_now),
 )

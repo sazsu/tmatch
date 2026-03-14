@@ -52,6 +52,7 @@ class FileComplaintHandler(RequestHandler[FileComplaint, ComplaintID]):
 
         for complaint_notification in complaint.raise_notifications():
             await self._publisher.publish(complaint_notification)
+            self._publisher.publish(complaint_notification)
 
         await self._commiter.commit()
         return complaint.id

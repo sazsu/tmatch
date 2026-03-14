@@ -26,6 +26,7 @@ from match.adapters.persistence.sql_match_gateway import (
     SqlMatchGateway,
 )
 from match.adapters.persistence.sql_match_repository import SqlMatchRepository
+from match.adapters.persistence.sql_complaint_repository import SqlComplaintRepository
 from match.adapters.persistence.sql_message_gateway import SqlMessageGateway
 from match.adapters.persistence.sql_message_repository import SqlMessageRepository
 from match.adapters.persistence.sql_swipe_card_gateway import (
@@ -223,3 +224,8 @@ class HttpAppInfrastructureProvider(Provider):
         return DecoratedSqlMatchGateway(
             match_gateway=match_gateway, image_gateway=image_gateway
         )
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlComplaintRepository])
+    def complaint_repository(
+        self, session: AsyncSession
+    ) -> WithParents[SqlComplaintRepository]:
+        return SqlComplaintRepository(session=session)
