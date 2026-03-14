@@ -10,5 +10,5 @@ class SqlSwipeCardRepository(SwipeCardRepository):
         self._session = session
 
     async def add(self, swipe_card_entity: SwipeCardEntity) -> None:
-        self._session.add(swipe_card_repository)
+        self._session.add(swipe_card_entity)
         await self._session.flush()
