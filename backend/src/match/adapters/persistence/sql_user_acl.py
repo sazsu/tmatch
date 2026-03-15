@@ -16,7 +16,7 @@ class SqlUserACL(UserACL):
 
     async def find_by_id(self, id: UserID) -> User | None:
         stmt = select(USERS_TABLE).where(eq(USERS_TABLE.c.id, id))
-        result = (await self._session.execute(stmt)).scalar_one_or_none()
+        result = (await self._session.execute(stmt)).first()
         return self._load(result) if result else None
 
     def _load(self, row: Row[Any]) -> User:
