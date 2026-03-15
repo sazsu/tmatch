@@ -10,10 +10,6 @@ from match.adapters.persistence.sql_tables import USERS_TABLE
 from match.modules.iam.application.models.user import User
 from match.modules.iam.application.ports.image_gateway import ImageGateway
 from match.modules.iam.application.ports.user_gateway import UserGateway
-from match.modules.moderation.application.models.user import User as ModerationUser
-from match.modules.moderation.application.ports.user_gateway import (
-    UserGateway as ModerationUserGateway,
-)
 
 
 class SqlUserGateway(UserGateway):
@@ -66,16 +62,3 @@ class DecoratedSqlUserGateway(UserGateway):
             )
 
         return user
-
-
-class SqlModerationUserGateway(ModerationUserGateway):
-    def __init__(self, session: AsyncSession) -> None:
-        self._session = session
-
-    async def find_by_id(self, id: UserID) -> ModerationUser | None:
-        stmt = select(USERS_TABLE).where(eq(USERS_TABLE.c.id, id))
-        result = (await self._session.execute(stmt)).scalar_one_or_none()
-        return self._load(result) if result else None
-
-    def _load(self, row: Row[Any]) -> ModerationUser:
-        return ModerationUser(id=row.id)

@@ -1,10 +1,6 @@
 from dataclasses import asdict
 from typing import TYPE_CHECKING, cast
 
-from match.presentation.http.moderation.http_exception_handler import (
-    moderation_exception_handler,
-)
-
 if TYPE_CHECKING:
     from starlette.types import ExceptionHandler
 
@@ -26,7 +22,7 @@ from match.presentation.http.http_responses import ErrorData, ErrorResponse
 from match.presentation.http.iam.http_exception_handler import iam_error_handler
 from match.presentation.http.matching.http_exception_handler import matching_error_handler
 from match.presentation.http.messaging.http_exception_handler import messaging_error_handler
-from match.presentation.http.moderation.http_exception_handlers import (
+from match.presentation.http.moderation.http_exception_handler import (
     moderation_exception_handler,
 )
 

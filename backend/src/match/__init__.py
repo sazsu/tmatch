@@ -9,11 +9,9 @@ from match.shared.event_bus.sender import Sender
 from match.shared.iam.user_gender import UserGender
 from match.shared.iam.user_id import UserID
 from match.shared.identity_provider import IdenityProvder
-from match.shared.moderation.complaint_id import ComplaintID
 
 __all__ = [
     "Commiter",
-    "ComplaintID",
     "DomainEntity",
     "HandleNext",
     "IdenityProvder",
