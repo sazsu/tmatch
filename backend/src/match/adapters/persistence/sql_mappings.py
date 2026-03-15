@@ -71,17 +71,6 @@ def map_domain_entities() -> None:
         },
     )
     REGISTRY.map_imperatively(
-        ComplaintEntity,
-        COMPLAINTS_TABLE,
-        properties={
-            "id": COMPLAINTS_TABLE.c.id,
-            "filed_by": COMPLAINTS_TABLE.c.filed_by,
-            "filed_against": COMPLAINTS_TABLE.c.filed_against,
-            "reason": COMPLAINTS_TABLE.c.reason,
-            "message": COMPLAINTS_TABLE.c.message,
-        },
-    )
-    REGISTRY.map_imperatively(
         SwipeEntity,
         SWIPES_TABLE,
         properties={
