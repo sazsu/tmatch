@@ -195,3 +195,32 @@
   margin-top: 8px;
   text-align: center;
 }
+
+/* ── Gender select ── */
+.gender-select {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gender-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.gender-option input[type="radio"] {
+  display: none;
+}
+
+.gender-option.selected {
+  border-color: #FFD700;
+  background: #fffbe6;
+  font-weight: 500;
+}

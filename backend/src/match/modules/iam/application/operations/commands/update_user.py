@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from match import Commiter, IdenityProvder, Publisher, Request, RequestHandler
+from match import Commiter, IdenityProvder, Publisher, Request, RequestHandler, UserGender
 from match.modules.iam.application.common.application_error import ApplicationError, ErrorType
 from match.modules.iam.domain.user_repository import UserRepository
 
@@ -11,6 +11,7 @@ class UpdateUser(Request[None]):
     age: int | None
     interests: list[str]
     city: str | None
+    gender: UserGender | None = None
 
 
 class UpdateUserHandler(RequestHandler[UpdateUser, None]):
@@ -37,6 +38,7 @@ class UpdateUserHandler(RequestHandler[UpdateUser, None]):
         user.change_interests(interests=request.interests)
         user.change_age(age=request.age)
         user.change_city(city=request.city)
+        user.change_gender(gender=request.gender)
 
         for user_notification in user.raise_notifications():
             await self._publisher.publish(notification=user_notification)

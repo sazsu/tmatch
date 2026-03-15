@@ -24,6 +24,7 @@ from match.adapters.persistence.sql_match_gateway import (
 from match.adapters.persistence.sql_match_repository import SqlMatchRepository
 from match.adapters.persistence.sql_message_gateway import SqlMessageGateway
 from match.adapters.persistence.sql_message_repository import SqlMessageRepository
+from match.adapters.persistence.sql_swipe_card_acl import SqlSwipeCardACL
 from match.adapters.persistence.sql_swipe_card_gateway import (
     DecoratedSqlSwipeCardGateway,
     SqlSwipeCardGateway,
@@ -145,6 +146,10 @@ class HttpAppInfrastructureProvider(Provider):
     @provide(scope=Scope.REQUEST, provides=WithParents[SqlUserACL])
     def user_acl(self, session: AsyncSession) -> WithParents[SqlUserACL]:
         return SqlUserACL(session=session)
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlSwipeCardACL])
+    def swipe_card_acl(self, session: AsyncSession) -> WithParents[SqlSwipeCardACL]:
+        return SqlSwipeCardACL(session=session)
 
     @provide(scope=Scope.APP, provides=SSEBroker)
     def sse_broker(self) -> SSEBroker:

@@ -118,7 +118,9 @@ export async function makeSwipe(cardId, direction) {
     method: 'POST',
     body: JSON.stringify({ card_id: cardId, direction }),
   })
-  return res && res.ok
+  if (!res || !res.ok) return { matched: false }
+  const data = await res.json()
+  return data.result ?? { matched: false }
 }
 
 export async function getAllViewed(limit = 100, offset = 0) {
@@ -147,6 +149,13 @@ export async function getMatches(limit = 100, offset = 0) {
   if (!res || !res.ok) return { items: [], total: 0 }
   const data = await res.json()
   return data.result ?? { items: [], total: 0 }
+}
+
+export async function getUserById(userId) {
+  const res = await fetchWithAuth(`${BASE_URL}/users/${userId}`)
+  if (!res || !res.ok) return null
+  const data = await res.json()
+  return data.result
 }
 
 export async function getChats() {
@@ -193,6 +202,41 @@ export async function fileComplaint(filedAgainst, reason, message = null) {
   if (!res || !res.ok) return null
   const data = await res.json()
   return data.result
+}
+
+// SSE подписка на события чата (реальное время)
+// Использует fetch вместо EventSource, т.к. нужен Authorization header
+export function subscribeToChat(chatId, onMessage) {
+  const token = getToken()
+  let active = true
+
+  fetch(`${BASE_URL}/chats/${chatId}/events`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  }).then(res => {
+    if (!res.ok || !res.body) return
+    const reader = res.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+
+    function read() {
+      if (!active) return
+      reader.read().then(({ done, value }) => {
+        if (done || !active) return
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split('\n')
+        buffer = lines.pop() ?? ''
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try { onMessage(JSON.parse(line.slice(6))) } catch {}
+          }
+        }
+        read()
+      }).catch(() => {})
+    }
+    read()
+  }).catch(() => {})
+
+  return { close: () => { active = false } }
 }
 
 export function loginWithYandex() {

@@ -11,6 +11,9 @@ from match.modules.iam.application.operations.queries.get_access_token import (
 from match.modules.iam.application.operations.queries.get_current_user import (
     GetCurrentUserHandler,
 )
+from match.modules.iam.application.operations.queries.get_user_by_id import (
+    GetUserByIdHandler,
+)
 from match.modules.iam.application.ports.token_context import TokenContext
 from match.modules.iam.application.ports.user_gateway import UserGateway
 
@@ -32,6 +35,16 @@ class HttpIamHandlersProvider(Provider):
         identity_provider: IdenityProvder,
     ) -> GetCurrentUserHandler:
         return GetCurrentUserHandler(
+            user_gateway=user_gateway, identity_provider=identity_provider
+        )
+
+    @provide(scope=Scope.REQUEST, provides=GetUserByIdHandler)
+    def provide_get_user_by_id_handler(
+        self,
+        user_gateway: UserGateway,
+        identity_provider: IdenityProvder,
+    ) -> GetUserByIdHandler:
+        return GetUserByIdHandler(
             user_gateway=user_gateway, identity_provider=identity_provider
         )
 

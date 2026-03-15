@@ -6,6 +6,7 @@ from match.modules.iam.domain.user_events import (
     UserAgeChanged,
     UserCityChanged,
     UserFullnameChanged,
+    UserGenderChanged,
     UserInterestsChanged,
     UserLogoUrlChanged,
 )
@@ -46,4 +47,9 @@ class UserEntity(DomainEntity[UserID]):
     def change_city(self, city: str | None) -> None:
         self.city = city
         notification = UserCityChanged(id=self.id, city=city)
+        self.add_notification(notification)
+
+    def change_gender(self, gender: UserGender | None) -> None:
+        self.gender = gender
+        notification = UserGenderChanged(id=self.id, gender=gender)
         self.add_notification(notification)

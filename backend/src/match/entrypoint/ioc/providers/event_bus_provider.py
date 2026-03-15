@@ -35,6 +35,7 @@ from match.modules.iam.domain.user_events import (
     UserCityChanged,
     UserCreated,
     UserFullnameChanged,
+    UserGenderChanged,
     UserInterestsChanged,
     UserLogoUrlChanged,
 )
@@ -50,6 +51,9 @@ from match.modules.matching.application.operations.notifications.change_card_cit
 )
 from match.modules.matching.application.operations.notifications.change_card_fullname import (
     ChangeCardFullname,
+)
+from match.modules.matching.application.operations.notifications.change_card_gender import (
+    ChangeCardGender,
 )
 from match.modules.matching.application.operations.notifications.change_card_interests import (
     ChangeCardInterests,
@@ -80,13 +84,13 @@ from match.modules.matching.application.operations.queries.get_viewed_cards impo
     GetViewedCards,
     GetViewedCardsHandler,
 )
-from match.modules.messaging.application.operations.commands.create_chat import (
-    CreateChat,
-    CreateChatHandler,
-)
+from match.modules.matching.domain.match_events import MatchCreated
 from match.modules.messaging.application.operations.commands.send_message import (
     SendMessage,
     SendMessageHandler,
+)
+from match.modules.messaging.application.operations.notifications.create_chat_on_match import (
+    CreateChatOnMatch,
 )
 from match.modules.messaging.application.operations.queries.get_all_chats import (
     GetAllChats,
@@ -119,17 +123,18 @@ class HttpAppEventBusProvider(Provider):
         registry.add_request_handler(DeleteLogo, DeleteLogoHandler)
 
         # Messaging
-        registry.add_request_handler(CreateChat, CreateChatHandler)
         registry.add_request_handler(SendMessage, SendMessageHandler)
         registry.add_request_handler(GetAllChats, GetAllChatsHandler)
         registry.add_request_handler(GetAllMessages, GetAllMessagesHandler)
         registry.add_notification_handlers(MessageCreated, MessageCreatedSSEHandler)
+        registry.add_notification_handlers(MatchCreated, CreateChatOnMatch)
 
         # Notification
         registry.add_notification_handlers(UserCreated, UserCreatedHandler)
         registry.add_notification_handlers(UserAgeChanged, ChangeCardAge)
         registry.add_notification_handlers(UserCityChanged, ChangeCardCity)
         registry.add_notification_handlers(UserFullnameChanged, ChangeCardFullname)
+        registry.add_notification_handlers(UserGenderChanged, ChangeCardGender)
         registry.add_notification_handlers(UserInterestsChanged, ChangeCardInterests)
         registry.add_notification_handlers(UserLogoUrlChanged, ChangeCardLogoUrl)
         # Moderation

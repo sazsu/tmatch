@@ -15,12 +15,12 @@ from match.modules.matching.domain.swipe_repository import SwipeRepository
 
 
 @dataclass(slots=True, frozen=True)
-class MakeSwipe(Request[None]):
+class MakeSwipe(Request[bool]):
     card_id: SwipeCardID
     direction: SwipeDirection
 
 
-class MakeSwipeHandler(RequestHandler[MakeSwipe, None]):
+class MakeSwipeHandler(RequestHandler[MakeSwipe, bool]):
     def __init__(
         self,
         commiter: Commiter,
@@ -37,7 +37,7 @@ class MakeSwipeHandler(RequestHandler[MakeSwipe, None]):
         self._swipe_card_repository = swipe_card_repository
         self._identity_provider = identity_provider
 
-    async def handle(self, request: MakeSwipe) -> None:
+    async def handle(self, request: MakeSwipe) -> bool:
         current_user_id = self._identity_provider.get_current_user_id()
         target_card = await self._swipe_card_repository.find_by_id(request.card_id)
         if target_card is None:
@@ -52,6 +52,7 @@ class MakeSwipeHandler(RequestHandler[MakeSwipe, None]):
         for notification in swipe.raise_notifications():
             await self._publisher.publish(notification=notification)
 
+        matched = False
         if request.direction == SwipeDirection.LIKE:
             my_card = await self._swipe_card_repository.find_by_user_id(current_user_id)
             if my_card is None:
@@ -67,3 +68,4 @@ class MakeSwipeHandler(RequestHandler[MakeSwipe, None]):
                     await self._publisher.publish(notification=notification)
 
         await self._commiter.commit()
+        return matched

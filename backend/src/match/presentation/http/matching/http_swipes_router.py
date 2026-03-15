@@ -20,6 +20,7 @@ from match.modules.matching.application.operations.queries.get_viewed_cards impo
 )
 from match.presentation.http.http_auth_scheme import OAUTH2_SCHEME
 from match.presentation.http.http_responses import OkResponse, PaginatedResult
+from match.presentation.http.matching.http_responses import MakeSwipeResponse
 
 SWIPES_ROUTER = APIRouter(
     prefix="/swipes", tags=["Swipes"], dependencies=[Depends(OAUTH2_SCHEME)]
@@ -48,9 +49,10 @@ async def get_viewed_cards(
 async def make_swipe(
     command: Annotated[MakeSwipe, Body()],
     sender: FromDishka[Sender],
-) -> OkResponse[None]:
-    await sender.send(request=command)
-    return OkResponse(status=HTTP_201_CREATED)
+) -> OkResponse[MakeSwipeResponse]:
+    matched = await sender.send(request=command)
+    response = MakeSwipeResponse(matched=matched)
+    return OkResponse(status=HTTP_201_CREATED, result=response)
 
 
 @SWIPES_ROUTER.get("/outgoing", status_code=HTTP_200_OK)

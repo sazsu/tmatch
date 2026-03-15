@@ -44,3 +44,9 @@ class SwipeCardAgeChanged(Notification):
 class SwipeCardCityChanged(Notification):
     id: SwipeCardID
     city: str | None
+
+
+@dataclass(slots=True, frozen=True)
+class SwipeCardGenderChanged(Notification):
+    id: SwipeCardID
+    gender: UserGender | None

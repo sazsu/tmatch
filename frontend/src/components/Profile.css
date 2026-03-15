@@ -315,3 +315,48 @@
   flex-direction: column;
   gap: 8px;
 }
+
+/* ── Gender select (edit mode) ── */
+.profile-gender-select {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.profile-gender-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.profile-gender-option input[type="radio"] {
+  display: none;
+}
+
+.profile-gender-option.selected {
+  border-color: #FFD700;
+  background: #fffbe6;
+  font-weight: 500;
+}
+
+.profile-gender-clear {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #999;
+  font-size: 14px;
+  padding: 4px 6px;
+  border-radius: 50%;
+  line-height: 1;
+}
+
+.profile-gender-clear:hover {
+  color: #333;
+}

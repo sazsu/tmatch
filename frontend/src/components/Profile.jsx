@@ -17,6 +17,7 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
   const [editName, setEditName] = useState(userProfile?.name || '')
   const [editAge, setEditAge] = useState(userProfile?.age || '')
   const [editCity, setEditCity] = useState(userProfile?.city || '')
+  const [editGender, setEditGender] = useState(userProfile?.gender || '')
   const [editInterests, setEditInterests] = useState(userProfile?.interests || [])
 
   if (!userProfile) return null
@@ -42,6 +43,7 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
     setEditName(userProfile.name || '')
     setEditAge(userProfile.age || '')
     setEditCity(userProfile.city || '')
+    setEditGender(userProfile.gender || '')
     setEditInterests(userProfile.interests || [])
     setSaveError(null)
     setEditing(true)
@@ -67,6 +69,7 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
       fullname: editName.trim(),
       age: editAge ? Number(editAge) : null,
       city: editCity.trim() || null,
+      gender: editGender || null,
       interests: editInterests,
     })
 
@@ -81,6 +84,7 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
       name: editName.trim(),
       age: editAge ? Number(editAge) : null,
       city: editCity.trim() || null,
+      gender: editGender || null,
       interests: editInterests,
     })
     setEditing(false)
@@ -182,6 +186,35 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
                     onChange={e => setEditCity(e.target.value)}
                     placeholder="—"
                   />
+                </div>
+              </div>
+            </div>
+
+            <div className="profile-section">
+              <div className="profile-edit-field">
+                <label className="profile-edit-label">Пол</label>
+                <div className="profile-gender-select">
+                  {[{ value: 'male', label: 'Мужской' }, { value: 'female', label: 'Женский' }].map(({ value, label }) => (
+                    <label key={value} className={`profile-gender-option ${editGender === value ? 'selected' : ''}`}>
+                      <input
+                        type="radio"
+                        name="gender"
+                        value={value}
+                        checked={editGender === value}
+                        onChange={() => setEditGender(value)}
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                  {editGender && (
+                    <button
+                      type="button"
+                      className="profile-gender-clear"
+                      onClick={() => setEditGender('')}
+                    >
+                      ✕
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

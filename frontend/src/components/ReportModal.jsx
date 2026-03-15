@@ -10,7 +10,7 @@ const reportReasons = [
   { label: 'Другое',                  value: 'other' },
 ]
 
-export default function ReportModal({ profileName, onReport, onBlock, onClose }) {
+export default function ReportModal({ profileName, onReport, onBlock = null, onClose }) {
   const [selectedValue, setSelectedValue] = useState('')
   const [customMessage, setCustomMessage] = useState('')
 
@@ -53,7 +53,7 @@ export default function ReportModal({ profileName, onReport, onBlock, onClose })
 
         <div className="modal-actions">
           <button className="btn-outline" onClick={onClose}>Отмена</button>
-          <button className="btn-block" onClick={onBlock}>Заблокировать</button>
+          {onBlock && <button className="btn-block" onClick={onBlock}>Заблокировать</button>}
           <button
             className="btn-yellow"
             disabled={!selectedValue || (selectedValue === 'other' && !customMessage)}

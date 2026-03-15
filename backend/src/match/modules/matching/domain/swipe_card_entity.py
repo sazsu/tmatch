@@ -6,6 +6,7 @@ from match.modules.matching.domain.swipe_card_events import (
     SwipeCardAgeChanged,
     SwipeCardCityChanged,
     SwipeCardFullnameChanged,
+    SwipeCardGenderChanged,
     SwipeCardInterestsChanged,
     SwipeCardLogoUrlChanged,
 )
@@ -46,4 +47,9 @@ class SwipeCardEntity(DomainEntity[SwipeCardID]):
     def change_city(self, city: str | None) -> None:
         self.city = city
         event = SwipeCardCityChanged(id=self.id, city=city)
+        self.add_notification(event=event)
+
+    def change_gender(self, gender: UserGender | None) -> None:
+        self.gender = gender
+        event = SwipeCardGenderChanged(id=self.id, gender=gender)
         self.add_notification(event=event)

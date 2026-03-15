@@ -12,6 +12,9 @@ from match.modules.matching.application.operations.notifications.change_card_cit
 from match.modules.matching.application.operations.notifications.change_card_fullname import (
     ChangeCardFullname,
 )
+from match.modules.matching.application.operations.notifications.change_card_gender import (
+    ChangeCardGender,
+)
 from match.modules.matching.application.operations.notifications.change_card_interests import (
     ChangeCardInterests,
 )
@@ -55,6 +58,7 @@ class HttpMatchingHandlersProvider(Provider):
         ChangeCardAge,
         ChangeCardCity,
         ChangeCardFullname,
+        ChangeCardGender,
         ChangeCardInterests,
         ChangeCardLogoUrl,
     )

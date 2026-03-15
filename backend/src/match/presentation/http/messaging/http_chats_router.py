@@ -7,19 +7,17 @@ if TYPE_CHECKING:
     import asyncio
 
 from dishka.integrations.fastapi import FromDishka, inject
-from fastapi import APIRouter, Body, Depends, Query
+from fastapi import APIRouter, Depends, Query
 from sse_starlette.sse import EventSourceResponse
-from starlette.status import HTTP_200_OK, HTTP_201_CREATED
+from starlette.status import HTTP_200_OK
 
-from match import Sender, UserID
+from match import Sender
 from match.modules.messaging.application.models.chat import Chat
 from match.modules.messaging.application.models.pagination import Pagination
-from match.modules.messaging.application.operations.commands.create_chat import CreateChat
 from match.modules.messaging.application.operations.queries.get_all_chats import GetAllChats
 from match.modules.messaging.domain.chat_id import ChatID
 from match.presentation.http.http_auth_scheme import OAUTH2_SCHEME
 from match.presentation.http.http_responses import OkResponse
-from match.presentation.http.messaging.http_responses import CreateChatResponse
 from match.presentation.http.sse_streaming import SSEBroker
 
 CHATS_ROUTER = APIRouter(
@@ -47,16 +45,6 @@ async def _build_chat_sse_stream(
             yield {"event": "message", "data": json.dumps(data, default=str)}
     finally:
         broker.unsubscribe(chat_id, queue)
-
-
-@CHATS_ROUTER.post("", status_code=HTTP_201_CREATED)
-@inject
-async def create_chat(
-    member_id: Annotated[UUID, Body(embed=True)],
-    sender: FromDishka[Sender],
-) -> OkResponse[CreateChatResponse]:
-    chat_id = await sender.send(CreateChat(member_id=UserID(member_id)))
-    return OkResponse(status=HTTP_201_CREATED, result=CreateChatResponse(chat_id=chat_id))
 
 
 @CHATS_ROUTER.get("", status_code=HTTP_200_OK)

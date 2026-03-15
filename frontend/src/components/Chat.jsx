@@ -1,140 +1,140 @@
 import { useState, useEffect, useRef } from 'react'
-import { getMessages, sendMessage as apiSendMessage } from '../services/api'
+import { getMessages, sendMessage as apiSendMessage, subscribeToChat } from '../services/api'
 import ReportModal from './ReportModal'
 import './Chat.css'
 
-export default function Chat({ matches, apiChats, currentUserId, onBlock, onReport }) {
-  const allMatches = matches || []
-  const allApiChats = apiChats || []
+export default function Chat({ chats, currentUserId, onBlock, onReport }) {
+  const allChats = chats || []
 
-  const [selectedMatchId, setSelectedMatchId] = useState(null)
   const [selectedChatId, setSelectedChatId] = useState(null)
-  const [messageInput, setMessageInput] = useState('')
-  const [chatMessages, setChatMessages] = useState({})
-  const [showReport, setShowReport] = useState(false)
+  const [messageInput, setMessageInput]     = useState('')
+  const [chatMessages, setChatMessages]     = useState({})
+  const [showReport, setShowReport]         = useState(false)
   const messagesEndRef = useRef(null)
+  const sseRef         = useRef(null)
 
+  // Автовыбор первого чата
   useEffect(() => {
-    if (allMatches.length > 0 && !selectedMatchId && !selectedChatId) {
-      setSelectedMatchId(allMatches[0].id)
+    if (allChats.length > 0 && !selectedChatId) {
+      setSelectedChatId(allChats[0].id)
     }
-  }, [allMatches])
+  }, [allChats])
 
+  // Загрузка сообщений + SSE при смене чата
   useEffect(() => {
-    if (selectedChatId) {
-      getMessages(selectedChatId).then(msgs => {
-        setChatMessages(prev => ({ ...prev, [selectedChatId]: msgs || [] }))
+    if (!selectedChatId) return
+
+    getMessages(selectedChatId).then(msgs => {
+      setChatMessages(prev => ({ ...prev, [selectedChatId]: msgs || [] }))
+    })
+
+    // Закрываем предыдущее SSE-соединение
+    if (sseRef.current) sseRef.current.close()
+
+    sseRef.current = subscribeToChat(selectedChatId, (msg) => {
+      setChatMessages(prev => {
+        const existing = prev[selectedChatId] || []
+        if (existing.some(m => String(m.id) === String(msg.id))) return prev
+        return { ...prev, [selectedChatId]: [...existing, msg] }
       })
+    })
+
+    return () => {
+      if (sseRef.current) { sseRef.current.close(); sseRef.current = null }
     }
   }, [selectedChatId])
 
+  // Скролл вниз при новых сообщениях
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [chatMessages, selectedMatchId, selectedChatId])
+  }, [chatMessages, selectedChatId])
 
-  const selectedMatch = selectedMatchId ? allMatches.find(m => m.id === selectedMatchId) : null
+  const selectedChat = allChats.find(c => String(c.id) === String(selectedChatId))
 
-  const sendMessageLocal = () => {
+  const sendMsg = () => {
     const text = messageInput.trim()
-    if (!text) return
+    if (!text || !selectedChatId) return
 
-    if (selectedChatId) {
-      apiSendMessage(selectedChatId, text).then(() => {
+    // Оптимистичное добавление
+    const optimistic = {
+      id:         `opt-${Date.now()}`,
+      owner_id:   currentUserId,
+      content:    text,
+      created_at: new Date().toISOString(),
+    }
+    setChatMessages(prev => ({
+      ...prev,
+      [selectedChatId]: [...(prev[selectedChatId] || []), optimistic],
+    }))
+    setMessageInput('')
+
+    apiSendMessage(selectedChatId, text)
+      .then(() => {
+        // Перезагружаем для получения реального id от сервера
         getMessages(selectedChatId).then(msgs => {
           setChatMessages(prev => ({ ...prev, [selectedChatId]: msgs || [] }))
         })
       })
-    } else if (selectedMatchId) {
-      setChatMessages(prev => ({
-        ...prev,
-        [selectedMatchId]: [
-          ...(prev[selectedMatchId] || []),
-          {
-            id: Date.now(),
-            owner_id: currentUserId,
-            content: text,
-            created_at: new Date().toISOString(),
-          },
-        ],
-      }))
-    }
-    setMessageInput('')
+      .catch(() => {})
   }
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
-      sendMessageLocal()
+      sendMsg()
     }
   }
 
-  const totalCount = allMatches.length + allApiChats.length
-
-  if (totalCount === 0) {
+  if (allChats.length === 0) {
     return (
       <div className="matches-empty">
         <div className="empty-icon">💬</div>
         <h2>Пока нет мэтчей</h2>
-        <p>Когда вы совпадете с кем-то, здесь появится чат</p>
+        <p>Когда вы совпадёте с кем-то, здесь появится чат</p>
       </div>
     )
   }
 
-  const activeKey = selectedChatId || selectedMatchId
-  const msgs = chatMessages[activeKey] || []
+  const msgs = chatMessages[selectedChatId] || []
 
   return (
     <div className="chat-container">
       <div className="chat-sidebar">
         <div className="chat-sidebar-header">
           <h2>Мои <span className="accent-text">мэтчи</span></h2>
-          <span className="match-count">МЭТЧИ: {totalCount}</span>
+          <span className="match-count">МЭТЧИ: {allChats.length}</span>
         </div>
 
         <div className="chat-list">
-          {allMatches.map(match => (
-            <div
-              key={match.id}
-              className={`chat-item ${selectedMatchId === match.id && !selectedChatId ? 'active' : ''}`}
-              onClick={() => { setSelectedMatchId(match.id); setSelectedChatId(null) }}
-            >
-              <div className="chat-item-avatar">
-                <img src={match.photo} alt={match.name} />
+          {allChats.map(chat => {
+            const photo = chat.partnerPhoto
+              || `https://api.dicebear.com/7.x/avataaars/svg?seed=${chat.partnerId}&backgroundColor=b6e3f4`
+            const lastMsg = (chatMessages[chat.id] || []).slice(-1)[0]?.content || 'Начните общение!'
+            return (
+              <div
+                key={chat.id}
+                className={`chat-item ${String(selectedChatId) === String(chat.id) ? 'active' : ''}`}
+                onClick={() => setSelectedChatId(chat.id)}
+              >
+                <div className="chat-item-avatar">
+                  <img src={photo} alt={chat.partnerName} />
+                </div>
+                <div className="chat-item-info">
+                  <span className="chat-item-name">{chat.partnerName}</span>
+                  <span className="chat-item-preview">{lastMsg}</span>
+                </div>
               </div>
-              <div className="chat-item-info">
-                <span className="chat-item-name">{match.name}</span>
-                <span className="chat-item-preview">
-                  {(chatMessages[match.id] || []).slice(-1)[0]?.content || 'Начните общение!'}
-                </span>
-              </div>
-            </div>
-          ))}
-          {allApiChats.map(chat => (
-            <div
-              key={chat.id}
-              className={`chat-item ${selectedChatId === chat.id ? 'active' : ''}`}
-              onClick={() => { setSelectedChatId(chat.id); setSelectedMatchId(null) }}
-            >
-              <div className="chat-item-avatar">
-                <div style={{ width: 40, height: 40, background: '#eee', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>💬</div>
-              </div>
-              <div className="chat-item-info">
-                <span className="chat-item-name">Чат</span>
-                <span className="chat-item-preview">
-                  {(chatMessages[chat.id] || []).slice(-1)[0]?.content || 'Открыть чат'}
-                </span>
-              </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
 
       <div className="chat-main">
-        {(selectedMatch || selectedChatId) ? (
+        {selectedChat ? (
           <>
             <div className="chat-header">
               <div className="chat-header-info">
-                <strong>{selectedMatch ? selectedMatch.name : 'Чат'}</strong>
+                <strong>{selectedChat.partnerName}</strong>
               </div>
               <div className="chat-header-actions">
                 <button className="chat-action-btn" onClick={() => setShowReport(true)}>
@@ -145,15 +145,15 @@ export default function Chat({ matches, apiChats, currentUserId, onBlock, onRepo
 
             <div className="chat-messages">
               {msgs.map((msg, idx) => {
-                const isMe = msg.owner_id === currentUserId || msg.from === 'me'
+                const isMe = String(msg.owner_id) === String(currentUserId)
                 return (
                   <div key={msg.id || idx} className={`message ${isMe ? 'message-me' : 'message-them'}`}>
                     <div className="message-bubble">
-                      <p>{msg.content || msg.text}</p>
+                      <p>{msg.content}</p>
                       <span className="message-time">
                         {msg.created_at
                           ? new Date(msg.created_at).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })
-                          : msg.time || ''}
+                          : ''}
                       </span>
                     </div>
                   </div>
@@ -171,7 +171,7 @@ export default function Chat({ matches, apiChats, currentUserId, onBlock, onRepo
                 onKeyDown={handleKeyDown}
                 className="chat-input"
               />
-              <button className="chat-send-btn" onClick={sendMessageLocal}>→</button>
+              <button className="chat-send-btn" onClick={sendMsg}>→</button>
             </div>
           </>
         ) : (
@@ -181,19 +181,17 @@ export default function Chat({ matches, apiChats, currentUserId, onBlock, onRepo
         )}
       </div>
 
-      {showReport && (selectedMatch || selectedChatId) && (
+      {showReport && selectedChat && (
         <ReportModal
-          profileName={selectedMatch ? selectedMatch.name : 'пользователь'}
+          profileName={selectedChat.partnerName}
           onReport={(reason, message) => {
-            if (selectedMatch) onReport(selectedMatch.id, reason, message)
+            onReport(selectedChat.partnerId, reason, message)
             setShowReport(false)
-            setSelectedMatchId(null)
             setSelectedChatId(null)
           }}
           onBlock={() => {
-            if (selectedMatch) onBlock(selectedMatch.id)
+            onBlock(selectedChat.partnerId)
             setShowReport(false)
-            setSelectedMatchId(null)
             setSelectedChatId(null)
           }}
           onClose={() => setShowReport(false)}

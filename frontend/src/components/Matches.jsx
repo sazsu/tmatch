@@ -15,7 +15,7 @@ function normalizeCard(card) {
   }
 }
 
-export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAuditEvent }) {
+export default function Matches({ onMatch, onReport, addAuditEvent }) {
   const [currentCard, setCurrentCard] = useState(null)
   const [loading, setLoading] = useState(true)
   const [transitioning, setTransitioning] = useState(false)
@@ -35,19 +35,12 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
       setEmpty(true)
       setCurrentCard(null)
     } else {
-      const card = normalizeCard(raw)
-      if (blockedIds.includes(card.id)) {
-        const raw2 = await getRandomCard()
-        setCurrentCard(raw2 ? normalizeCard(raw2) : null)
-        if (!raw2) setEmpty(true)
-      } else {
-        setCurrentCard(card)
-        setEmpty(false)
-      }
+      setCurrentCard(normalizeCard(raw))
+      setEmpty(false)
     }
     setLoading(false)
     setTransitioning(false)
-  }, [blockedIds])
+  }, [])
 
   useEffect(() => {
     loadNextCard()
@@ -55,7 +48,10 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
 
   const animateAndNext = async (dir, card, direction) => {
     setSwipeDirection(dir)
-    await makeSwipe(card.cardId, direction)
+    const result = await makeSwipe(card.cardId, direction)
+    if (result?.matched) {
+      onMatch(card)
+    }
     setTimeout(() => loadNextCard(), 300)
   }
 
@@ -166,12 +162,6 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
           profileName={currentCard.name}
           onReport={(reason, message) => {
             onReport(currentCard.id, reason, message)
-            onBlock(currentCard.id)
-            setShowReport(false)
-            loadNextCard()
-          }}
-          onBlock={() => {
-            onBlock(currentCard.id)
             setShowReport(false)
             loadNextCard()
           }}

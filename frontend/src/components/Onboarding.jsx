@@ -8,6 +8,7 @@ export default function Onboarding({ onComplete }) {
   const [name, setName] = useState('')
   const [age, setAge] = useState(25)
   const [city, setCity] = useState('Москва')
+  const [gender, setGender] = useState('')
   const [photo, setPhoto] = useState(null)
   const [photoPreview, setPhotoPreview] = useState(null)
   const [interests, setInterests] = useState([])
@@ -34,7 +35,7 @@ export default function Onboarding({ onComplete }) {
     setSaving(true)
     setError(null)
 
-    const saved = await updateUser({ fullname: name, age, city, interests })
+    const saved = await updateUser({ fullname: name, age, city, gender: gender || null, interests })
     if (!saved) {
       setError('Не удалось сохранить данные. Попробуйте ещё раз.')
       setSaving(false)
@@ -50,7 +51,7 @@ export default function Onboarding({ onComplete }) {
     }
 
     setSaving(false)
-    onComplete({ name, age, city, photo: photoUrl, interests, email: null, gender: null })
+    onComplete({ name, age, city, photo: photoUrl, interests, email: null, gender: gender || null })
   }
 
   const canProceedStep1 = name.trim().length > 0 && age > 0 && city.trim().length > 0
@@ -108,6 +109,24 @@ export default function Onboarding({ onComplete }) {
                 onChange={e => setCity(e.target.value)}
                 className="form-input"
               />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">ПОЛ</label>
+              <div className="gender-select">
+                {[{ value: 'male', label: 'Мужской' }, { value: 'female', label: 'Женский' }].map(({ value, label }) => (
+                  <label key={value} className={`gender-option ${gender === value ? 'selected' : ''}`}>
+                    <input
+                      type="radio"
+                      name="gender"
+                      value={value}
+                      checked={gender === value}
+                      onChange={() => setGender(value)}
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
             </div>
 
             <div className="step-buttons">
