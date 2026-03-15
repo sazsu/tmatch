@@ -53,7 +53,7 @@ class HttpAppInfrastructureProvider(Provider):
     def aiobotocore_session(self) -> AioSession:
         return get_session()
 
-    @provide(scope=Scope.REQUEST, provides=S3Client)
+    @provide(scope=Scope.APP, provides=S3Client)
     async def s3_client(
         self, config: Config, aiobotocore_session: AioSession
     ) -> AsyncIterable[S3Client]:
