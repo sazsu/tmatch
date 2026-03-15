@@ -5,6 +5,13 @@ from uuid import uuid4
 
 TResult = TypeVar("TResult")
 TError = TypeVar("TError")
+TItem = TypeVar("TItem")
+
+
+@dataclass(slots=True, frozen=True)
+class PaginatedResult(Generic[TItem]):
+    items: list[TItem]
+    total: int = field(default=0)
 
 
 @dataclass(slots=True, frozen=True)

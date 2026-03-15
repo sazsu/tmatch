@@ -1,17 +1,39 @@
 from dishka import Provider, Scope, provide_all
 
+from match.modules.matching.application.operations.commands.make_swipe import (
+    MakeSwipeHandler,
+)
 from match.modules.matching.application.operations.notifications.create_swipe_card import (
     UserCreatedHandler,
 )
-from match.modules.matching.application.operations.queries.get_swipe_stack import (
-    GetSwipeStackHandler,
+from match.modules.matching.application.operations.queries.get_incoming_likes import (
+    GetIncomingLikesHandler,
+)
+from match.modules.matching.application.operations.queries.get_matches import (
+    GetMatchesHandler,
+)
+from match.modules.matching.application.operations.queries.get_outgoing_likes import (
+    GetOutgoingLikesHandler,
+)
+from match.modules.matching.application.operations.queries.get_swipe_card import (
+    GetSwipeCardHandler,
+)
+from match.modules.matching.application.operations.queries.get_viewed_cards import (
+    GetViewedCardsHandler,
 )
 
 
 class HttpMatchingHandlersProvider(Provider):
     scope = Scope.REQUEST
+    command_handlers = provide_all(
+        MakeSwipeHandler,
+    )
     query_handlers = provide_all(
-        GetSwipeStackHandler,
+        GetSwipeCardHandler,
+        GetOutgoingLikesHandler,
+        GetIncomingLikesHandler,
+        GetMatchesHandler,
+        GetViewedCardsHandler,
     )
     notification_handlers = provide_all(
         UserCreatedHandler,

@@ -1,114 +1,91 @@
-import { useState, useRef, useEffect } from 'react'
-import { getSwipeStack } from '../services/api'
+import { useState, useRef, useEffect, useCallback } from 'react'
+import { getRandomCard, makeSwipe } from '../services/api'
 import ReportModal from './ReportModal'
 import './Matches.css'
 
 function normalizeCard(card) {
   return {
+    cardId: card.id,
     id: card.user_id || card.id,
     name: card.fullname || 'Пользователь',
     photo: card.logo_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${card.user_id}&backgroundColor=b6e3f4`,
+    age: card.age ?? null,
+    city: card.city ?? null,
     interests: card.interests || [],
-    compatibility: {
-      lifestyle: card.compatibility_score != null ? Math.round(card.compatibility_score * 100) : null,
-    },
-    explanation: card.explanation || null,
   }
 }
 
 export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAuditEvent }) {
-  const [profiles, setProfiles] = useState([])
+  const [currentCard, setCurrentCard] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [transitioning, setTransitioning] = useState(false)
   const [dragOffset, setDragOffset] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
   const [swipeDirection, setSwipeDirection] = useState(null)
   const [showReport, setShowReport] = useState(false)
-  const [liked, setLiked] = useState([])
-  const [disliked, setDisliked] = useState([])
+  const [empty, setEmpty] = useState(false)
   const startX = useRef(0)
 
-  useEffect(() => {
-    setLoading(true)
-    getSwipeStack(15).then(cards => {
-      setProfiles((cards || []).map(normalizeCard))
-      setLoading(false)
-    }).catch(() => setLoading(false))
-  }, [])
-
-  const availableProfiles = profiles.filter(
-    p => !blockedIds.includes(p.id) && !liked.includes(p.id) && !disliked.includes(p.id)
-  )
-
-  const currentProfile = availableProfiles[0]
-
-  const handleLike = () => {
-    if (!currentProfile) return
-    setSwipeDirection('left')
-    setLiked(prev => [...prev, currentProfile.id])
-    addAuditEvent({ type: 'like', profileId: currentProfile.id, name: currentProfile.name })
-
-    if (Math.random() > 0.5) {
-      setTimeout(() => {
-        onMatch(currentProfile)
-      }, 300)
+  const loadNextCard = useCallback(async () => {
+    setTransitioning(true)
+    setDragOffset(0)
+    setSwipeDirection(null)
+    const raw = await getRandomCard()
+    if (!raw) {
+      setEmpty(true)
+      setCurrentCard(null)
+    } else {
+      const card = normalizeCard(raw)
+      if (blockedIds.includes(card.id)) {
+        const raw2 = await getRandomCard()
+        setCurrentCard(raw2 ? normalizeCard(raw2) : null)
+        if (!raw2) setEmpty(true)
+      } else {
+        setCurrentCard(card)
+        setEmpty(false)
+      }
     }
+    setLoading(false)
+    setTransitioning(false)
+  }, [blockedIds])
 
-    setTimeout(() => {
-      setSwipeDirection(null)
-      setDragOffset(0)
-    }, 300)
+  useEffect(() => {
+    loadNextCard()
+  }, []) // eslint-disable-line
+
+  const animateAndNext = async (dir, card, direction) => {
+    setSwipeDirection(dir)
+    await makeSwipe(card.cardId, direction)
+    setTimeout(() => loadNextCard(), 300)
   }
 
-  const handleDislike = () => {
-    if (!currentProfile) return
-    setSwipeDirection('right')
-    setDisliked(prev => [...prev, currentProfile.id])
-    addAuditEvent({ type: 'dislike', profileId: currentProfile.id, name: currentProfile.name })
-
-    setTimeout(() => {
-      setSwipeDirection(null)
-      setDragOffset(0)
-    }, 300)
+  const handleLike = async () => {
+    if (!currentCard || transitioning) return
+    const card = currentCard
+    setCurrentCard(null)
+    addAuditEvent({ type: 'like', profileId: card.id, name: card.name })
+    await animateAndNext('left', card, 'LIKE')
   }
 
-  const handleMouseDown = (e) => {
-    setIsDragging(true)
-    startX.current = e.clientX
+  const handleDislike = async () => {
+    if (!currentCard || transitioning) return
+    const card = currentCard
+    setCurrentCard(null)
+    addAuditEvent({ type: 'dislike', profileId: card.id, name: card.name })
+    await animateAndNext('right', card, 'DISLIKE')
   }
 
-  const handleMouseMove = (e) => {
-    if (!isDragging) return
-    const diff = e.clientX - startX.current
-    setDragOffset(diff)
-  }
-
+  const handleMouseDown = (e) => { setIsDragging(true); startX.current = e.clientX }
+  const handleMouseMove = (e) => { if (isDragging) setDragOffset(e.clientX - startX.current) }
   const handleMouseUp = () => {
     if (!isDragging) return
     setIsDragging(false)
-
-    if (dragOffset < -100) {
-      handleLike()
-    } else if (dragOffset > 100) {
-      handleDislike()
-    } else {
-      setDragOffset(0)
-    }
+    if (dragOffset < -100) handleLike()
+    else if (dragOffset > 100) handleDislike()
+    else setDragOffset(0)
   }
-
-  const handleTouchStart = (e) => {
-    setIsDragging(true)
-    startX.current = e.touches[0].clientX
-  }
-
-  const handleTouchMove = (e) => {
-    if (!isDragging) return
-    const diff = e.touches[0].clientX - startX.current
-    setDragOffset(diff)
-  }
-
-  const handleTouchEnd = () => {
-    handleMouseUp()
-  }
+  const handleTouchStart = (e) => { setIsDragging(true); startX.current = e.touches[0].clientX }
+  const handleTouchMove = (e) => { if (isDragging) setDragOffset(e.touches[0].clientX - startX.current) }
 
   if (loading) {
     return (
@@ -120,12 +97,12 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
     )
   }
 
-  if (!currentProfile) {
+  if (empty || !currentCard) {
     return (
       <div className="matches-empty">
         <div className="empty-icon">✨</div>
         <h2>Анкеты закончились</h2>
-        <p>Новые рекомендации появятся завтра</p>
+        <p>Новые рекомендации появятся позже</p>
       </div>
     )
   }
@@ -153,40 +130,24 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
         onMouseLeave={() => isDragging && handleMouseUp()}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
+        onTouchEnd={handleMouseUp}
       >
         {dragOffset < -50 && <div className="swipe-label swipe-like">ЛАЙК</div>}
         {dragOffset > 50 && <div className="swipe-label swipe-nope">ПРОПУСК</div>}
 
         <div className="card-photo-section">
-          <img src={currentProfile.photo} alt={currentProfile.name} className="card-photo" />
+          <img src={currentCard.photo} alt={currentCard.name} className="card-photo" />
         </div>
 
         <div className="card-info">
-          <h2 className="card-name">{currentProfile.name}</h2>
-
-          {currentProfile.compatibility.lifestyle != null && (
-            <div className="compatibility-bars">
-              <div className="compat-row">
-                <span className="compat-label">Совместимость</span>
-                <div className="compat-bar">
-                  <div className="compat-fill" style={{ width: `${currentProfile.compatibility.lifestyle}%` }} />
-                </div>
-                <span className="compat-value">{currentProfile.compatibility.lifestyle}%</span>
-              </div>
-            </div>
-          )}
-
-          {currentProfile.explanation && (
-            <div className="explanation-box">
-              <p className="explanation-title">ПОЧЕМУ ВЫ СОВПАДАЕТЕ</p>
-              <p className="explanation-text">{currentProfile.explanation}</p>
-            </div>
-          )}
-
-          {currentProfile.interests.length > 0 && (
+          <h2 className="card-name">
+            {currentCard.name}
+            {currentCard.age && <span className="card-age">, {currentCard.age}</span>}
+          </h2>
+          {currentCard.city && <p className="card-city">📍 {currentCard.city}</p>}
+          {currentCard.interests.length > 0 && (
             <div className="card-interests">
-              {currentProfile.interests.map(i => (
+              {currentCard.interests.map(i => (
                 <span key={i} className="card-interest-tag">{i}</span>
               ))}
             </div>
@@ -195,31 +156,24 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
       </div>
 
       <div className="action-buttons">
-        <button className="action-btn dislike-btn" onClick={handleDislike}>
-          ✕ Пропустить
-        </button>
-        <button className="action-btn like-btn" onClick={handleLike}>
-          ♥ Интересно
-        </button>
-        <button
-          className="action-btn report-btn"
-          onClick={() => setShowReport(true)}
-        >
-          ⚑
-        </button>
+        <button className="action-btn dislike-btn" onClick={handleDislike}>✕ Пропустить</button>
+        <button className="action-btn like-btn" onClick={handleLike}>♥ Интересно</button>
+        <button className="action-btn report-btn" onClick={() => setShowReport(true)}>⚑</button>
       </div>
 
       {showReport && (
         <ReportModal
-          profileName={currentProfile.name}
+          profileName={currentCard.name}
           onReport={(reason) => {
-            onReport(currentProfile.id, reason)
-            onBlock(currentProfile.id)
+            onReport(currentCard.id, reason)
+            onBlock(currentCard.id)
             setShowReport(false)
+            loadNextCard()
           }}
           onBlock={() => {
-            onBlock(currentProfile.id)
+            onBlock(currentCard.id)
             setShowReport(false)
+            loadNextCard()
           }}
           onClose={() => setShowReport(false)}
         />

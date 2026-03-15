@@ -12,10 +12,14 @@ from starlette.requests import Request
 from types_aiobotocore_s3.client import S3Client
 
 from match import Commiter
-from match.adapters.matching.recommendation_service import FakeRecommendationService
 from match.adapters.persistence.s3_image_gateway import S3ImageGateway
 from match.adapters.persistence.sql_chat_gateway import SqlChatGateway
 from match.adapters.persistence.sql_chat_repository import SqlChatRepository
+from match.adapters.persistence.sql_match_gateway import (
+    DecoratedSqlMatchGateway,
+    SqlMatchGateway,
+)
+from match.adapters.persistence.sql_match_repository import SqlMatchRepository
 from match.adapters.persistence.sql_message_gateway import SqlMessageGateway
 from match.adapters.persistence.sql_message_repository import SqlMessageRepository
 from match.adapters.persistence.sql_swipe_card_gateway import (
@@ -23,12 +27,19 @@ from match.adapters.persistence.sql_swipe_card_gateway import (
     SqlSwipeCardGateway,
 )
 from match.adapters.persistence.sql_swipe_card_repository import SqlSwipeCardRepository
+from match.adapters.persistence.sql_swipe_gateway import (
+    DecoratedSqlSwipeGateway,
+    SqlSwipeGateway,
+)
+from match.adapters.persistence.sql_swipe_repository import SqlSwipeRepository
 from match.adapters.persistence.sql_user_gateway import DecoratedSqlUserGateway, SqlUserGateway
 from match.adapters.persistence.sql_user_repository import SqlUserRepository
 from match.adapters.token_context import JwtTokenContext
 from match.entrypoint.config import Config
 from match.modules.iam.application.ports.user_gateway import UserGateway
+from match.modules.matching.application.ports.match_gateway import MatchGateway
 from match.modules.matching.application.ports.swipe_card_gateway import SwipeCardGateway
+from match.modules.matching.application.ports.swipe_gateway import SwipeGateway
 from match.presentation.http.http_identity_provider import HttpIdentityProvider
 from match.presentation.http.sse_streaming import SSEBroker
 
@@ -102,19 +113,12 @@ class HttpAppInfrastructureProvider(Provider):
     def swipe_card_gateway(self, session: AsyncSession) -> WithParents[SqlSwipeCardGateway]:
         return SqlSwipeCardGateway(session=session)
 
-    @provide(scope=Scope.APP, provides=WithParents[FakeRecommendationService])
-    def recommendation_service(self) -> WithParents[FakeRecommendationService]:
-        return FakeRecommendationService()
-
     @decorate
     def decorate_swipe_card_gateway(
-        self,
-        swipe_card_gateway: SwipeCardGateway,
-        image_gateway: S3ImageGateway,
+        self, swipe_card_gateway: SwipeCardGateway, image_gateway: S3ImageGateway
     ) -> SwipeCardGateway:
         return DecoratedSqlSwipeCardGateway(
-            swipe_card_gateway=swipe_card_gateway,
-            image_gateway=image_gateway,
+            swipe_card_gateway=swipe_card_gateway, image_gateway=image_gateway
         )
 
     @decorate
@@ -144,3 +148,35 @@ class HttpAppInfrastructureProvider(Provider):
     @provide(scope=Scope.REQUEST, provides=WithParents[SqlMessageGateway])
     def message_gateway(self, session: AsyncSession) -> WithParents[SqlMessageGateway]:
         return SqlMessageGateway(session=session)
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlSwipeRepository])
+    def swipe_repository(self, session: AsyncSession) -> WithParents[SqlSwipeRepository]:
+        return SqlSwipeRepository(session=session)
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlMatchRepository])
+    def match_repository(self, session: AsyncSession) -> WithParents[SqlMatchRepository]:
+        return SqlMatchRepository(session=session)
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlSwipeGateway])
+    def swipe_gateway(self, session: AsyncSession) -> WithParents[SqlSwipeGateway]:
+        return SqlSwipeGateway(session=session)
+
+    @decorate
+    def decorate_swipe_gateway(
+        self, swipe_gateway: SwipeGateway, image_gateway: S3ImageGateway
+    ) -> SwipeGateway:
+        return DecoratedSqlSwipeGateway(
+            swipe_gateway=swipe_gateway, image_gateway=image_gateway
+        )
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlMatchGateway])
+    def match_gateway(self, session: AsyncSession) -> WithParents[SqlMatchGateway]:
+        return SqlMatchGateway(session=session)
+
+    @decorate
+    def decorate_match_gateway(
+        self, match_gateway: MatchGateway, image_gateway: S3ImageGateway
+    ) -> MatchGateway:
+        return DecoratedSqlMatchGateway(
+            match_gateway=match_gateway, image_gateway=image_gateway
+        )

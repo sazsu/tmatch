@@ -1,4 +1,3 @@
-import asyncio
 from uuid import uuid4
 
 from types_aiobotocore_s3.client import S3Client
@@ -21,9 +20,3 @@ class S3ImageGateway(ImageGateway):
             ClientMethod="get_object",
             Params={"Bucket": self._bucket_name, "Key": image_key},
         )
-
-    async def get_presigned_urls_many(self, image_keys: list[str]) -> dict[str, str]:
-        urls = await asyncio.gather(
-            *[self.get_presigned_url(image_key) for image_key in image_keys]
-        )
-        return dict(zip(image_keys, urls, strict=True))

@@ -3,9 +3,7 @@ from typing import Any
 from sqlalchemy import Row
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy.sql.operators import in_op
 
-from match import UserID
 from match.adapters.persistence.sql_tables import SWIPE_CARD_TABLE
 from match.modules.iam.application.ports.image_gateway import ImageGateway
 from match.modules.matching.application.models.swipe_card import SwipeCard
@@ -16,10 +14,10 @@ class SqlSwipeCardGateway(SwipeCardGateway):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def get_by_user_ids(self, user_ids: list[UserID]) -> list[SwipeCard]:
-        stmt = select(SWIPE_CARD_TABLE).where(in_op(SWIPE_CARD_TABLE.c.user_id, user_ids))
-        result = (await self._session.execute(stmt)).all()
-        return [self._load(row) for row in result]
+    async def find_random(self) -> SwipeCard | None:
+        stmt = select(SWIPE_CARD_TABLE).order_by("RANDOM()").limit(1)
+        result = (await self._session.execute(stmt)).first()
+        return self._load(result) if result else None
 
     def _load(self, row: Row[Any]) -> SwipeCard:
         return SwipeCard(
@@ -43,24 +41,20 @@ class DecoratedSqlSwipeCardGateway(SwipeCardGateway):
         self._swipe_card_gateway = swipe_card_gateway
         self._image_gateway = image_gateway
 
-    async def get_by_user_ids(self, user_ids: list[UserID]) -> list[SwipeCard]:
-        cards = await self._swipe_card_gateway.get_by_user_ids(user_ids)
-        logo_urls = [card.logo_url for card in cards if card.logo_url is not None]
-        presigned_urls = await self._image_gateway.get_presigned_urls_many(logo_urls)
-        return [
-            SwipeCard(
-                id=card.id,
-                age=card.age,
-                gender=card.gender,
-                user_id=card.user_id,
-                logo_url=presigned_urls.get(card.logo_url),
-                fullname=card.fullname,
-                interests=card.interests,
-                city=card.city,
-                created_at=card.created_at,
-                updated_at=card.updated_at,
-            )
-            if card.logo_url
-            else card
-            for card in cards
-        ]
+    async def find_random(self) -> SwipeCard | None:
+        card = await self._swipe_card_gateway.find_random()
+        if card is None or card.logo_url is None:
+            return card
+        presigned_url = await self._image_gateway.get_presigned_url(card.logo_url)
+        return SwipeCard(
+            id=card.id,
+            age=card.age,
+            gender=card.gender,
+            user_id=card.user_id,
+            logo_url=presigned_url,
+            fullname=card.fullname,
+            interests=card.interests,
+            city=card.city,
+            created_at=card.created_at,
+            updated_at=card.updated_at,
+        )

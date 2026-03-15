@@ -106,11 +106,47 @@ export async function uploadLogo(file) {
   return true  // result is always null from backend — caller should fetch /users/me for presigned URL
 }
 
-export async function getSwipeStack(limit = 10) {
-  const res = await fetchWithAuth(`${BASE_URL}/matches/swipe-stack?limit=${limit}`)
-  if (!res || !res.ok) return []
+export async function getRandomCard() {
+  const res = await fetchWithAuth(`${BASE_URL}/cards/random`)
+  if (!res || !res.ok) return null
   const data = await res.json()
-  return data.result || []
+  return data.result ?? null
+}
+
+export async function makeSwipe(cardId, direction) {
+  const res = await fetchWithAuth(`${BASE_URL}/swipes`, {
+    method: 'POST',
+    body: JSON.stringify({ card_id: cardId, direction }),
+  })
+  return res && res.ok
+}
+
+export async function getAllViewed(limit = 100, offset = 0) {
+  const res = await fetchWithAuth(`${BASE_URL}/swipes?limit=${limit}&offset=${offset}`)
+  if (!res || !res.ok) return { items: [], total: 0 }
+  const data = await res.json()
+  return data.result ?? { items: [], total: 0 }
+}
+
+export async function getOutgoingLikes(limit = 100, offset = 0) {
+  const res = await fetchWithAuth(`${BASE_URL}/swipes/outgoing?limit=${limit}&offset=${offset}`)
+  if (!res || !res.ok) return { items: [], total: 0 }
+  const data = await res.json()
+  return data.result ?? { items: [], total: 0 }
+}
+
+export async function getIncomingLikes(limit = 100, offset = 0) {
+  const res = await fetchWithAuth(`${BASE_URL}/swipes/incoming?limit=${limit}&offset=${offset}`)
+  if (!res || !res.ok) return { items: [], total: 0 }
+  const data = await res.json()
+  return data.result ?? { items: [], total: 0 }
+}
+
+export async function getMatches(limit = 100, offset = 0) {
+  const res = await fetchWithAuth(`${BASE_URL}/matches?limit=${limit}&offset=${offset}`)
+  if (!res || !res.ok) return { items: [], total: 0 }
+  const data = await res.json()
+  return data.result ?? { items: [], total: 0 }
 }
 
 export async function getChats() {

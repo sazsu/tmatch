@@ -2,13 +2,17 @@ from sqlalchemy.orm import registry
 
 from match.adapters.persistence.sql_tables import (
     CHATS_TABLE,
+    MATCHES_TABLE,
     MESSAGES_TABLE,
     METADATA,
     SWIPE_CARD_TABLE,
+    SWIPES_TABLE,
     USERS_TABLE,
 )
 from match.modules.iam.domain.user_entity import UserEntity
+from match.modules.matching.domain.match_entity import MatchEntity
 from match.modules.matching.domain.swipe_card_entity import SwipeCardEntity
+from match.modules.matching.domain.swipe_entity import SwipeEntity
 from match.modules.messaging.domain.chat_entity import ChatEntity
 from match.modules.messaging.domain.message_entity import MessageEntity
 
@@ -62,5 +66,24 @@ def map_domain_entities() -> None:
             "fullname": SWIPE_CARD_TABLE.c.fullname,
             "interests": SWIPE_CARD_TABLE.c.interests,
             "city": SWIPE_CARD_TABLE.c.city,
+        },
+    )
+    REGISTRY.map_imperatively(
+        SwipeEntity,
+        SWIPES_TABLE,
+        properties={
+            "id": SWIPES_TABLE.c.id,
+            "swiper_id": SWIPES_TABLE.c.swiper_id,
+            "card_id": SWIPES_TABLE.c.card_id,
+            "direction": SWIPES_TABLE.c.direction,
+        },
+    )
+    REGISTRY.map_imperatively(
+        MatchEntity,
+        MATCHES_TABLE,
+        properties={
+            "id": MATCHES_TABLE.c.id,
+            "card_id": MATCHES_TABLE.c.card_id,
+            "matched_card_id": MATCHES_TABLE.c.matched_card_id,
         },
     )

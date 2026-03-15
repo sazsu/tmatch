@@ -1,44 +1,116 @@
+import { useState, useEffect } from 'react'
+import { getAllViewed, getOutgoingLikes, getIncomingLikes, getMatches } from '../services/api'
 import './Stats.css'
 
-export default function Stats({ auditLog, matchCount }) {
-  const likes = auditLog.filter(e => e.type === 'like').length
-  const dislikes = auditLog.filter(e => e.type === 'dislike').length
-  const blocks = auditLog.filter(e => e.type === 'block').length
-  const reports = auditLog.filter(e => e.type === 'report').length
+function ProfileCardGrid({ card }) {
+  const photo = card.logo_url
+    || `https://api.dicebear.com/7.x/avataaars/svg?seed=${card.user_id}&backgroundColor=b6e3f4`
+  return (
+    <div className="grid-card">
+      <img src={photo} alt={card.fullname} className="grid-card-photo" />
+      <div className="grid-card-overlay">
+        <span className="grid-card-name">
+          {card.fullname || 'Пользователь'}
+          {card.age ? `, ${card.age}` : ''}
+        </span>
+        {card.city && <span className="grid-card-city">{card.city}</span>}
+        {card.interests && card.interests.length > 0 && (
+          <div className="grid-card-interests">
+            {card.interests.slice(0, 3).map((interest, i) => (
+              <span key={i} className="grid-card-interest-tag">{interest}</span>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function DetailView({ title, items, loading, onBack }) {
+  return (
+    <div className="detail-view">
+      <div className="detail-header">
+        <button className="detail-back" onClick={onBack}>
+          ← Назад
+        </button>
+        <h2 className="detail-title">{title}</h2>
+        {!loading && <span className="detail-count">{items.length}</span>}
+      </div>
+
+      {loading ? (
+        <div className="detail-loading">Загрузка...</div>
+      ) : items.length === 0 ? (
+        <div className="detail-empty">
+          <div className="empty-icon">🔍</div>
+          <p>Пока ничего нет</p>
+        </div>
+      ) : (
+        <div className="cards-grid">
+          {items.map(card => (
+            <ProfileCardGrid key={card.id} card={card} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function Stats({ auditLog }) {
+  const [viewed,   setViewed]   = useState({ items: [], total: 0, loading: true })
+  const [outgoing, setOutgoing] = useState({ items: [], total: 0, loading: true })
+  const [incoming, setIncoming] = useState({ items: [], total: 0, loading: true })
+  const [matches,  setMatches]  = useState({ items: [], total: 0, loading: true })
+  const [activeView, setActiveView] = useState(null) // null | 'viewed' | 'outgoing' | 'incoming' | 'matches'
+
+  useEffect(() => {
+    getAllViewed()    .then(d => setViewed(  { items: d.items, total: d.total, loading: false })).catch(() => setViewed(  s => ({ ...s, loading: false })))
+    getOutgoingLikes().then(d => setOutgoing({ items: d.items, total: d.total, loading: false })).catch(() => setOutgoing(s => ({ ...s, loading: false })))
+    getIncomingLikes().then(d => setIncoming({ items: d.items, total: d.total, loading: false })).catch(() => setIncoming(s => ({ ...s, loading: false })))
+    getMatches()     .then(d => setMatches(  { items: d.items, total: d.total, loading: false })).catch(() => setMatches(  s => ({ ...s, loading: false })))
+  }, [])
+
+  const views = {
+    viewed:   { title: 'Просмотренные анкеты', ...viewed },
+    outgoing: { title: 'Я лайкнул',            ...outgoing },
+    incoming: { title: 'Меня лайкнули',         ...incoming },
+    matches:  { title: 'Мэтчи',                 ...matches },
+  }
+
+  if (activeView) {
+    const v = views[activeView]
+    return (
+      <DetailView
+        title={v.title}
+        items={v.items}
+        loading={v.loading}
+        onBack={() => setActiveView(null)}
+      />
+    )
+  }
+
+  const blocks = [
+    { key: 'viewed',   value: viewed.loading   ? '…' : viewed.total,   label: 'Просмотрено',    color: '' },
+    { key: 'outgoing', value: outgoing.loading  ? '…' : outgoing.total, label: 'Я лайкнул',      color: 'stat-green' },
+    { key: 'incoming', value: incoming.loading  ? '…' : incoming.total, label: 'Меня лайкнули',  color: 'stat-pink' },
+    { key: 'matches',  value: matches.loading   ? '…' : matches.total,  label: 'Мэтчей',         color: 'stat-yellow' },
+  ]
 
   return (
     <div className="stats-page">
       <h2 className="stats-title">Статистика</h2>
 
       <div className="stats-grid">
-        <div className="stat-card">
-          <span className="stat-value">{likes + dislikes}</span>
-          <span className="stat-label">Просмотрено анкет</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-value stat-green">{likes}</span>
-          <span className="stat-label">Лайков</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-value">{matchCount}</span>
-          <span className="stat-label">Мэтчей</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-value stat-yellow">{likes > 0 ? Math.round((matchCount / likes) * 100) : 0}%</span>
-          <span className="stat-label">Конверсия в мэтч</span>
-        </div>
-      </div>
-
-      <div className="safety-stats">
-        <h3>Безопасность</h3>
-        <div className="safety-row">
-          <span>Заблокировано профилей</span>
-          <span className="safety-value">{blocks}</span>
-        </div>
-        <div className="safety-row">
-          <span>Отправлено жалоб</span>
-          <span className="safety-value">{reports}</span>
-        </div>
+        {blocks.map(b => (
+          <div
+            key={b.key}
+            className="stat-card stat-card--clickable"
+            onClick={() => setActiveView(b.key)}
+          >
+            <span className={`stat-value ${b.color}`}>{b.value}</span>
+            <span className="stat-label">{b.label}</span>
+            <span className="stat-arrow">→</span>
+          </div>
+        ))}
       </div>
 
       {auditLog.length > 0 && (
@@ -51,15 +123,11 @@ export default function Stats({ auditLog, matchCount }) {
                   {event.type === 'like' && '♥'}
                   {event.type === 'dislike' && '✕'}
                   {event.type === 'match' && '✓'}
-                  {event.type === 'block' && '⊘'}
-                  {event.type === 'report' && '⚑'}
                 </span>
                 <span className="audit-desc">
                   {event.type === 'like' && `Лайк: ${event.name}`}
                   {event.type === 'dislike' && `Пропуск: ${event.name}`}
                   {event.type === 'match' && `Мэтч: ${event.name}`}
-                  {event.type === 'block' && `Блокировка профиля #${event.profileId}`}
-                  {event.type === 'report' && `Жалоба: ${event.reason}`}
                 </span>
                 <span className="audit-time">
                   {new Date(event.timestamp).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })}

@@ -33,9 +33,9 @@ from match.modules.iam.domain.user_events import UserCreated
 from match.modules.matching.application.operations.notifications.create_swipe_card import (
     UserCreatedHandler,
 )
-from match.modules.matching.application.operations.queries.get_swipe_stack import (
-    GetSwipeStack,
-    GetSwipeStackHandler,
+from match.modules.matching.application.operations.queries.get_swipe_card import (
+    GetSwipeCard,
+    GetSwipeCardHandler,
 )
 from match.modules.messaging.application.operations.commands.create_chat import (
     CreateChat,
@@ -80,7 +80,7 @@ class HttpAppEventBusProvider(Provider):
         # Notification
         registry.add_notification_handlers(UserCreated, UserCreatedHandler)
         # Matching
-        registry.add_request_handler(GetSwipeStack, GetSwipeStackHandler)
+        registry.add_request_handler(GetSwipeCard, GetSwipeCardHandler)
         return registry
 
     @provide(scope=Scope.REQUEST, provides=WithParents[DishkaResolver])
