@@ -162,6 +162,11 @@
   display: flex;
   gap: 12px;
   margin-top: 24px;
+  justify-content: space-between;
+}
+
+.step-buttons .btn-yellow:only-child {
+  margin-left: auto;
 }
 
 .btn-outline {
@@ -201,6 +206,7 @@
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  justify-content: center;
 }
 
 .gender-option {

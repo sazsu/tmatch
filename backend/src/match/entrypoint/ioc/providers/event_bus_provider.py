@@ -30,6 +30,10 @@ from match.modules.iam.application.operations.queries.get_current_user import (
     GetCurrentUser,
     GetCurrentUserHandler,
 )
+from match.modules.iam.application.operations.queries.get_user_by_id import (
+    GetUserById,
+    GetUserByIdHandler,
+)
 from match.modules.iam.domain.user_events import (
     UserAgeChanged,
     UserCityChanged,
@@ -119,6 +123,7 @@ class HttpAppEventBusProvider(Provider):
         registry.add_request_handler(UpdateUser, UpdateUserHandler)
         registry.add_request_handler(GetAccessToken, GetAccessTokenHandler)
         registry.add_request_handler(GetCurrentUser, GetCurrentUserHandler)
+        registry.add_request_handler(GetUserById, GetUserByIdHandler)
         registry.add_request_handler(UpdateLogo, UpdateLogoHandler)
         registry.add_request_handler(DeleteLogo, DeleteLogoHandler)
 

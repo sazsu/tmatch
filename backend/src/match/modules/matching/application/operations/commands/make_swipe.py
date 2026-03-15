@@ -47,7 +47,7 @@ class MakeSwipeHandler(RequestHandler[MakeSwipe, bool]):
         swipe = SwipeEntity.create(
             swiper_id=current_user_id, card_id=request.card_id, direction=request.direction
         )
-        await self._swipe_repository.add(swipe=swipe)
+        await self._swipe_repository.add(swipe=swipe)  # raises ApplicationError(ALREADY_EXISTS) → 409
 
         for notification in swipe.raise_notifications():
             await self._publisher.publish(notification=notification)

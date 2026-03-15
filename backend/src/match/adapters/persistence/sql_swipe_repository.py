@@ -1,9 +1,11 @@
 from sqlalchemy import exists, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.operators import eq
 
 from match import UserID
 from match.adapters.persistence.sql_tables import SWIPES_TABLE
+from match.modules.matching.application.common.application_error import ApplicationError, ErrorType
 from match.modules.matching.domain.swipe_card_id import SwipeCardID
 from match.modules.matching.domain.swipe_direction import SwipeDirection
 from match.modules.matching.domain.swipe_entity import SwipeEntity
@@ -17,6 +19,11 @@ class SqlSwipeRepository(SwipeRepository):
 
     async def add(self, swipe: SwipeEntity) -> None:
         self._session.add(swipe)
+        try:
+            await self._session.flush()
+        except IntegrityError as e:
+            message = f"Swipe ({swipe.swiper_id}, {swipe.card_id}) already exists"
+            raise ApplicationError(message=message, error_type=ErrorType.ALREADY_EXISTS) from e
 
     async def find_by_id(self, swipe_id: SwipeID) -> SwipeEntity | None:
         stmt = select(SwipeEntity).where(eq(SwipeEntity.id, swipe_id))  # type: ignore
