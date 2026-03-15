@@ -60,7 +60,7 @@ export default function Matches({ onMatch, onReport, addAuditEvent }) {
     const card = currentCard
     setCurrentCard(null)
     addAuditEvent({ type: 'like', profileId: card.id, name: card.name })
-    await animateAndNext('left', card, 'like')
+    await animateAndNext('right', card, 'like')
   }
 
   const handleDislike = async () => {
@@ -68,7 +68,7 @@ export default function Matches({ onMatch, onReport, addAuditEvent }) {
     const card = currentCard
     setCurrentCard(null)
     addAuditEvent({ type: 'dislike', profileId: card.id, name: card.name })
-    await animateAndNext('right', card, 'dislike')
+    await animateAndNext('left', card, 'dislike')
   }
 
   const handleMouseDown = (e) => { setIsDragging(true); startX.current = e.clientX }
@@ -76,8 +76,8 @@ export default function Matches({ onMatch, onReport, addAuditEvent }) {
   const handleMouseUp = () => {
     if (!isDragging) return
     setIsDragging(false)
-    if (dragOffset < -100) handleLike()
-    else if (dragOffset > 100) handleDislike()
+    if (dragOffset > 100) handleLike()
+    else if (dragOffset < -100) handleDislike()
     else setDragOffset(0)
   }
   const handleTouchStart = (e) => { setIsDragging(true); startX.current = e.touches[0].clientX }
@@ -128,8 +128,8 @@ export default function Matches({ onMatch, onReport, addAuditEvent }) {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleMouseUp}
       >
-        {dragOffset < -50 && <div className="swipe-label swipe-like">ЛАЙК</div>}
-        {dragOffset > 50 && <div className="swipe-label swipe-nope">ПРОПУСК</div>}
+        {dragOffset > 50 && <div className="swipe-label swipe-like">ЛАЙК</div>}
+        {dragOffset < -50 && <div className="swipe-label swipe-nope">ПРОПУСК</div>}
 
         <div className="card-photo-section">
           <img src={currentCard.photo} alt={currentCard.name} className="card-photo" />

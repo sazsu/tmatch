@@ -3,7 +3,7 @@ import Profile from './Profile'
 import Matches from './Matches'
 import Chat from './Chat'
 import Stats from './Stats'
-import { getChats, createChat, fileComplaint, getUserById } from '../services/api'
+import { getChats, fileComplaint, getUserById } from '../services/api'
 import './MainApp.css'
 
 export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
@@ -71,9 +71,7 @@ export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
 
   const handleMatch = (profile) => {
     addAuditEvent({ type: 'match', profileId: profile.id, name: profile.name })
-    createChat(profile.id)
-      .then(() => { loadChats(); loadMatchProfiles() })
-      .catch(() => {})
+    loadChats()
   }
 
   const handleBlock = (profileId) => {

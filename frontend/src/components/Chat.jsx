@@ -34,7 +34,15 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
     sseRef.current = subscribeToChat(selectedChatId, (msg) => {
       setChatMessages(prev => {
         const existing = prev[selectedChatId] || []
+        // деdup по реальному id
         if (existing.some(m => String(m.id) === String(msg.id))) return prev
+        // если есть оптимистичный плейсхолдер — заменяем его вместо добавления нового
+        const optIdx = existing.findIndex(m => String(m.id).startsWith('opt-'))
+        if (optIdx !== -1) {
+          const updated = [...existing]
+          updated[optIdx] = msg
+          return { ...prev, [selectedChatId]: updated }
+        }
         return { ...prev, [selectedChatId]: [...existing, msg] }
       })
     })
@@ -69,13 +77,15 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
     setMessageInput('')
 
     apiSendMessage(selectedChatId, text)
-      .then(() => {
-        // Перезагружаем для получения реального id от сервера
-        getMessages(selectedChatId).then(msgs => {
-          setChatMessages(prev => ({ ...prev, [selectedChatId]: msgs || [] }))
-        })
+      .catch(() => {
+        // при ошибке убираем оптимистичный плейсхолдер
+        setChatMessages(prev => ({
+          ...prev,
+          [selectedChatId]: (prev[selectedChatId] || []).filter(
+            m => !String(m.id).startsWith('opt-')
+          ),
+        }))
       })
-      .catch(() => {})
   }
 
   const handleKeyDown = (e) => {
