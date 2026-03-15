@@ -31,7 +31,8 @@ function DetailView({ title, items, loading, onBack }) {
     <div className="detail-view">
       <div className="detail-header">
         <button className="detail-back" onClick={onBack}>
-          ← Назад
+          <span className="detail-back-arrow">←</span>
+          <span className="detail-back-label">Назад</span>
         </button>
         <h2 className="detail-title">{title}</h2>
         {!loading && <span className="detail-count">{items.length}</span>}
@@ -55,12 +56,36 @@ function DetailView({ title, items, loading, onBack }) {
   )
 }
 
+const BLOCK_META = {
+  viewed:   { icon: '👁',  label: 'Просмотрено',   sub: 'анкет',    variant: 'default' },
+  outgoing: { icon: '💚',  label: 'Я лайкнул',      sub: 'профилей', variant: 'green'   },
+  incoming: { icon: '🔥',  label: 'Меня лайкнули',  sub: 'человек',  variant: 'pink'    },
+  matches:  { icon: '💛',  label: 'Мэтчей',         sub: 'совпадений', variant: 'hero'  },
+}
+
+function StatCard({ metaKey, value, onClick }) {
+  const m = BLOCK_META[metaKey]
+  return (
+    <div className={`stat-card stat-card--${m.variant}`} onClick={onClick}>
+      <div className="stat-card-top">
+        <span className="stat-icon">{m.icon}</span>
+        <span className="stat-chevron">›</span>
+      </div>
+      <div className="stat-number">{value}</div>
+      <div className="stat-bottom">
+        <span className="stat-label">{m.label}</span>
+        <span className="stat-sub">{m.sub}</span>
+      </div>
+    </div>
+  )
+}
+
 export default function Stats({ auditLog }) {
   const [viewed,   setViewed]   = useState({ items: [], total: 0, loading: true })
   const [outgoing, setOutgoing] = useState({ items: [], total: 0, loading: true })
   const [incoming, setIncoming] = useState({ items: [], total: 0, loading: true })
   const [matches,  setMatches]  = useState({ items: [], total: 0, loading: true })
-  const [activeView, setActiveView] = useState(null) // null | 'viewed' | 'outgoing' | 'incoming' | 'matches'
+  const [activeView, setActiveView] = useState(null)
 
   useEffect(() => {
     getAllViewed()    .then(d => setViewed(  { items: d.items, total: d.total, loading: false })).catch(() => setViewed(  s => ({ ...s, loading: false })))
@@ -88,34 +113,33 @@ export default function Stats({ auditLog }) {
     )
   }
 
-  const blocks = [
-    { key: 'viewed',   value: viewed.loading   ? '…' : viewed.total,   label: 'Просмотрено',    color: '' },
-    { key: 'outgoing', value: outgoing.loading  ? '…' : outgoing.total, label: 'Я лайкнул',      color: 'stat-green' },
-    { key: 'incoming', value: incoming.loading  ? '…' : incoming.total, label: 'Меня лайкнули',  color: 'stat-pink' },
-    { key: 'matches',  value: matches.loading   ? '…' : matches.total,  label: 'Мэтчей',         color: 'stat-yellow' },
-  ]
+  const val = {
+    viewed:   viewed.loading   ? '—' : viewed.total,
+    outgoing: outgoing.loading ? '—' : outgoing.total,
+    incoming: incoming.loading ? '—' : incoming.total,
+    matches:  matches.loading  ? '—' : matches.total,
+  }
 
   return (
     <div className="stats-page">
-      <h2 className="stats-title">Статистика</h2>
+      <div className="stats-header">
+        <h2 className="stats-title">Статистика</h2>
+        <span className="stats-period">За всё время</span>
+      </div>
 
-      <div className="stats-grid">
-        {blocks.map(b => (
-          <div
-            key={b.key}
-            className="stat-card stat-card--clickable"
-            onClick={() => setActiveView(b.key)}
-          >
-            <span className={`stat-value ${b.color}`}>{b.value}</span>
-            <span className="stat-label">{b.label}</span>
-            <span className="stat-arrow">→</span>
-          </div>
-        ))}
+      {/* Hero — Мэтчи */}
+      <StatCard metaKey="matches" value={val.matches} onClick={() => setActiveView('matches')} />
+
+      {/* 3 карточки */}
+      <div className="stats-row">
+        <StatCard metaKey="viewed"   value={val.viewed}   onClick={() => setActiveView('viewed')} />
+        <StatCard metaKey="outgoing" value={val.outgoing} onClick={() => setActiveView('outgoing')} />
+        <StatCard metaKey="incoming" value={val.incoming} onClick={() => setActiveView('incoming')} />
       </div>
 
       {auditLog.length > 0 && (
         <div className="audit-section">
-          <h3>Аудит-лог</h3>
+          <h3 className="audit-title">Последние действия</h3>
           <div className="audit-list">
             {auditLog.slice().reverse().map((event, i) => (
               <div key={i} className="audit-item">

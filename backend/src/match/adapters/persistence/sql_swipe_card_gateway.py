@@ -2,6 +2,7 @@ from typing import Any
 
 from sqlalchemy import Row
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import func
 from sqlalchemy.future import select
 
 from match.adapters.persistence.sql_tables import SWIPE_CARD_TABLE
@@ -15,7 +16,7 @@ class SqlSwipeCardGateway(SwipeCardGateway):
         self._session = session
 
     async def find_random(self) -> SwipeCard | None:
-        stmt = select(SWIPE_CARD_TABLE).order_by("RANDOM()").limit(1)
+        stmt = select(SWIPE_CARD_TABLE).order_by(func.random()).limit(1)
         result = (await self._session.execute(stmt)).first()
         return self._load(result) if result else None
 

@@ -33,9 +33,29 @@ from match.modules.iam.domain.user_events import UserCreated
 from match.modules.matching.application.operations.notifications.create_swipe_card import (
     UserCreatedHandler,
 )
+from match.modules.matching.application.operations.commands.make_swipe import (
+    MakeSwipe,
+    MakeSwipeHandler,
+)
+from match.modules.matching.application.operations.queries.get_incoming_likes import (
+    GetIncomingLikes,
+    GetIncomingLikesHandler,
+)
+from match.modules.matching.application.operations.queries.get_matches import (
+    GetMatches,
+    GetMatchesHandler,
+)
+from match.modules.matching.application.operations.queries.get_outgoing_likes import (
+    GetOutgoingLikes,
+    GetOutgoingLikesHandler,
+)
 from match.modules.matching.application.operations.queries.get_swipe_card import (
     GetSwipeCard,
     GetSwipeCardHandler,
+)
+from match.modules.matching.application.operations.queries.get_viewed_cards import (
+    GetViewedCards,
+    GetViewedCardsHandler,
 )
 from match.modules.messaging.application.operations.commands.create_chat import (
     CreateChat,
@@ -81,6 +101,11 @@ class HttpAppEventBusProvider(Provider):
         registry.add_notification_handlers(UserCreated, UserCreatedHandler)
         # Matching
         registry.add_request_handler(GetSwipeCard, GetSwipeCardHandler)
+        registry.add_request_handler(MakeSwipe, MakeSwipeHandler)
+        registry.add_request_handler(GetViewedCards, GetViewedCardsHandler)
+        registry.add_request_handler(GetOutgoingLikes, GetOutgoingLikesHandler)
+        registry.add_request_handler(GetIncomingLikes, GetIncomingLikesHandler)
+        registry.add_request_handler(GetMatches, GetMatchesHandler)
         return registry
 
     @provide(scope=Scope.REQUEST, provides=WithParents[DishkaResolver])

@@ -1,75 +1,174 @@
 .stats-page {
-  max-width: 600px;
+  max-width: 480px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Header ── */
+.stats-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 4px;
 }
 
 .stats-title {
   font-size: 24px;
-  font-weight: 600;
-  color: var(--dark);
-  margin-bottom: 24px;
-}
-
-/* ── Stat blocks grid ── */
-.stats-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 28px;
-}
-
-.stat-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 20px 16px 16px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.stat-card--clickable {
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.stat-card--clickable:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-}
-
-.stat-card--clickable:active {
-  transform: translateY(0);
-}
-
-.stat-value {
-  display: block;
-  font-size: 32px;
   font-weight: 700;
   color: var(--dark);
-  margin-bottom: 4px;
+  margin: 0;
 }
 
-.stat-value.stat-green  { color: var(--green); }
-.stat-value.stat-yellow { color: #d4a010; }
-.stat-value.stat-pink   { color: #e91e8c; }
-
-.stat-label {
+.stats-period {
   font-size: 13px;
   color: var(--gray-text);
-  margin-bottom: 8px;
 }
 
-.stat-arrow {
-  font-size: 14px;
-  color: var(--gray-text);
-  margin-top: auto;
+/* ── Stat card base ── */
+.stat-card {
+  border-radius: 20px;
+  padding: 20px 20px 18px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  user-select: none;
+}
+
+.stat-card:active {
+  transform: scale(0.98);
+}
+
+.stat-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stat-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.stat-chevron {
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1;
+  opacity: 0.5;
+}
+
+.stat-number {
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.stat-bottom {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.stat-label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stat-sub {
+  font-size: 13px;
+  opacity: 0.55;
+}
+
+/* ── Hero (Мэтчи) — жёлтый ── */
+.stat-card--hero {
+  background: #FFD93D;
+  box-shadow: 0 4px 24px rgba(255, 217, 61, 0.45);
+}
+
+.stat-card--hero:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 32px rgba(255, 217, 61, 0.55);
+}
+
+.stat-card--hero .stat-number,
+.stat-card--hero .stat-label,
+.stat-card--hero .stat-sub,
+.stat-card--hero .stat-chevron {
+  color: #111;
+}
+
+/* ── Default (Просмотрено) ── */
+.stat-card--default {
+  background: #fff;
+  box-shadow: 0 2px 14px rgba(0,0,0,0.06);
+}
+
+.stat-card--default:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+
+.stat-card--default .stat-number { color: #111; }
+.stat-card--default .stat-label  { color: #111; }
+.stat-card--default .stat-chevron { color: #111; }
+
+/* ── Green (Я лайкнул) ── */
+.stat-card--green {
+  background: #E8F5E9;
+  box-shadow: 0 2px 14px rgba(0,0,0,0.04);
+}
+
+.stat-card--green:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(76,175,80,0.15);
+}
+
+.stat-card--green .stat-number { color: #2E7D32; }
+.stat-card--green .stat-label  { color: #2E7D32; }
+.stat-card--green .stat-chevron { color: #2E7D32; }
+
+/* ── Pink (Меня лайкнули) ── */
+.stat-card--pink {
+  background: #FCE4EC;
+  box-shadow: 0 2px 14px rgba(0,0,0,0.04);
+}
+
+.stat-card--pink:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(233,30,140,0.12);
+}
+
+.stat-card--pink .stat-number { color: #AD1457; }
+.stat-card--pink .stat-label  { color: #AD1457; }
+.stat-card--pink .stat-chevron { color: #AD1457; }
+
+/* ── 3-column row ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stats-row .stat-number {
+  font-size: 28px;
+}
+
+.stats-row .stat-label {
+  font-size: 12px;
+}
+
+.stats-row .stat-sub {
+  display: none;
 }
 
 /* ── Detail sub-page ── */
 .detail-view {
-  max-width: 600px;
+  max-width: 480px;
   margin: 0 auto;
   animation: slideInRight 0.22s ease-out;
 }
@@ -82,38 +181,52 @@
 .detail-header {
   display: flex;
   align-items: center;
-  gap: 12px;
   margin-bottom: 20px;
 }
 
 .detail-back {
-  background: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFD93D;
   border: none;
-  font-size: 15px;
-  color: var(--gray-text);
+  border-radius: 20px;
+  padding: 7px 14px;
   cursor: pointer;
-  padding: 4px 0;
   flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #111;
+  transition: opacity 0.15s;
 }
 
-.detail-back:hover {
-  color: var(--dark);
+.detail-back:hover { opacity: 0.85; }
+
+.detail-back-arrow {
+  font-size: 16px;
+  color: #111;
+  line-height: 1;
 }
+
+.detail-back-label { color: #111; }
 
 .detail-title {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--dark);
   flex: 1;
   margin: 0;
+  text-align: center;
 }
 
 .detail-count {
-  font-size: 13px;
-  color: var(--gray-text);
-  background: var(--gray-bg);
+  background: #FFD93D;
+  color: #111;
+  font-size: 14px;
+  font-weight: 700;
   border-radius: 20px;
-  padding: 2px 10px;
+  padding: 7px 14px;
+  flex-shrink: 0;
 }
 
 .detail-loading,
@@ -138,7 +251,7 @@
 
 .grid-card {
   position: relative;
-  border-radius: 12px;
+  border-radius: 16px;
   overflow: hidden;
   aspect-ratio: 3/4;
   background: var(--gray-bg);
@@ -195,16 +308,16 @@
 /* ── Audit log ── */
 .audit-section {
   background: #fff;
-  border-radius: 12px;
+  border-radius: 20px;
   padding: 20px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 14px rgba(0,0,0,0.05);
 }
 
-.audit-section h3 {
-  font-size: 14px;
-  font-weight: 600;
+.audit-title {
+  font-size: 15px;
+  font-weight: 700;
   color: var(--dark);
-  margin-bottom: 12px;
+  margin: 0 0 14px;
 }
 
 .audit-list {
@@ -219,28 +332,28 @@
   gap: 10px;
   padding: 8px 12px;
   background: var(--gray-bg);
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 13px;
 }
 
 .audit-type {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 13px;
   flex-shrink: 0;
 }
 
 .audit-like    { background: #e8f5e9; color: var(--green); }
 .audit-dislike { background: var(--gray-input); color: var(--gray-text); }
-.audit-match   { background: var(--yellow-light); color: #d4a010; }
+.audit-match   { background: #FFF9C4; color: #C8A000; }
 
 .audit-desc { flex: 1; color: var(--dark); }
 .audit-time { color: var(--gray-text); font-size: 12px; }
 
-/* ── Swipe card city/age (used in Matches.jsx) ── */
+/* ── Swipe card (used in Matches.jsx) ── */
 .card-age  { font-size: 22px; font-weight: 400; color: var(--dark); }
 .card-city { font-size: 13px; color: var(--gray-text); margin: 2px 0 8px; }
