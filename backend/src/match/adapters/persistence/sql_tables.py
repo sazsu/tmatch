@@ -18,6 +18,7 @@ from match import UserGender
 from match.modules.matching.domain.swipe_direction import SwipeDirection
 from match.modules.moderation.domain.complaint_reason import ComplaintReason
 from match import UserGender
+from match.modules.matching.domain.swipe_direction import SwipeDirection
 
 
 def utc_now() -> datetime:
@@ -110,4 +111,27 @@ COMPLAINTS_TABLE = Table(
     Column("message", String),
     Column("created_at", DateTime(timezone=True), default=utc_now),
     Column("updated_at", DateTime(timezone=True), default=utc_now, onupdate=utc_now),
+)
+
+SWIPES_TABLE = Table(
+    "swipes",
+    METADATA,
+    Column("id", UUID(as_uuid=True), primary_key=True),
+    Column("swiper_id", UUID(as_uuid=True), ForeignKey("users.id"), nullable=False),
+    Column("card_id", UUID(as_uuid=True), ForeignKey("swipe_cards.id"), nullable=False),
+    Column("direction", Enum(SwipeDirection), nullable=False),
+    Column("created_at", DateTime(timezone=True), default=utc_now),
+    UniqueConstraint("swiper_id", "card_id", name="unique_swipe"),
+)
+
+MATCHES_TABLE = Table(
+    "matches",
+    METADATA,
+    Column("id", UUID(as_uuid=True), primary_key=True),
+    Column("card_id", UUID(as_uuid=True), ForeignKey("swipe_cards.id"), nullable=False),
+    Column(
+        "matched_card_id", UUID(as_uuid=True), ForeignKey("swipe_cards.id"), nullable=False
+    ),
+    Column("created_at", DateTime(timezone=True), default=utc_now),
+    UniqueConstraint("card_id", "matched_card_id", name="unique_match"),
 )

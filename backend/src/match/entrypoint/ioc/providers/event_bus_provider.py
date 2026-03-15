@@ -56,7 +56,6 @@ from match.modules.matching.application.operations.queries.get_swipe_card import
 from match.modules.matching.application.operations.queries.get_viewed_cards import (
     GetViewedCards,
     GetViewedCardsHandler,
-)
 from match.modules.messaging.application.operations.commands.create_chat import (
     CreateChat,
     CreateChatHandler,

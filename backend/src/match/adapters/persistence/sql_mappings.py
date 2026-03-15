@@ -4,6 +4,7 @@ from match.adapters.persistence.sql_tables import (
     CHATS_TABLE,
     MATCHES_TABLE,
     COMPLAINTS_TABLE,
+    MATCHES_TABLE,
     MESSAGES_TABLE,
     METADATA,
     SWIPE_CARD_TABLE,
@@ -98,5 +99,24 @@ def map_domain_entities() -> None:
             "filed_against": COMPLAINTS_TABLE.c.filed_against,
             "reason": COMPLAINTS_TABLE.c.reason,
             "message": COMPLAINTS_TABLE.c.message,
+        }
+    )
+    REGISTRY.map_imperatively(
+        SwipeEntity,
+        SWIPES_TABLE,
+        properties={
+            "id": SWIPES_TABLE.c.id,
+            "swiper_id": SWIPES_TABLE.c.swiper_id,
+            "card_id": SWIPES_TABLE.c.card_id,
+            "direction": SWIPES_TABLE.c.direction,
+        },
+    )
+    REGISTRY.map_imperatively(
+        MatchEntity,
+        MATCHES_TABLE,
+        properties={
+            "id": MATCHES_TABLE.c.id,
+            "card_id": MATCHES_TABLE.c.card_id,
+            "matched_card_id": MATCHES_TABLE.c.matched_card_id,
         },
     )
