@@ -23,6 +23,18 @@ services:
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
   
+  migrate-postgresql:
+    build: .
+    command: ["match", "upgrade-sql-migration"]
+    environment:
+      POSTGRES_HOST: ${POSTGRES_HOST:-}
+      POSTGRES_PORT: ${POSTGRES_PORT:-}
+      POSTGRES_USER: ${POSTGRES_USER:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: ${POSTGRES_DATABASE:-}
+    networks:
+      - "traefik-network"
+  
   backend:
     build: .
     restart: unless-stopped
