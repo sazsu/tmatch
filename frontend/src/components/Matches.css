@@ -33,13 +33,13 @@
 }
 
 .swipe-like {
-  left: 24px;
+  right: 24px;
   background: rgba(76, 175, 80, 0.9);
   color: white;
 }
 
 .swipe-nope {
-  right: 24px;
+  left: 24px;
   background: rgba(229, 57, 53, 0.9);
   color: white;
 }
