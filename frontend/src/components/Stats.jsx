@@ -57,10 +57,10 @@ function DetailView({ title, items, loading, onBack }) {
 }
 
 const BLOCK_META = {
-  viewed:   { icon: '👁',  label: 'Просмотрено',   sub: 'анкет',    variant: 'default' },
-  outgoing: { icon: '💚',  label: 'Я лайкнул',      sub: 'профилей', variant: 'green'   },
-  incoming: { icon: '🔥',  label: 'Меня лайкнули',  sub: 'человек',  variant: 'pink'    },
-  matches:  { icon: '💛',  label: 'Мэтчей',         sub: 'совпадений', variant: 'hero'  },
+  viewed:   { icon: null, label: 'Просмотрено',   sub: 'анкет',      variant: 'default' },
+  outgoing: { icon: null, label: 'Я лайкнул',      sub: 'профилей',   variant: 'green'   },
+  incoming: { icon: null, label: 'Меня лайкнули',  sub: 'человек',    variant: 'pink'    },
+  matches:  { icon: null, label: 'Мэтчей',         sub: 'совпадений', variant: 'hero'    },
 }
 
 function StatCard({ metaKey, value, onClick }) {
@@ -68,7 +68,6 @@ function StatCard({ metaKey, value, onClick }) {
   return (
     <div className={`stat-card stat-card--${m.variant}`} onClick={onClick}>
       <div className="stat-card-top">
-        <span className="stat-icon">{m.icon}</span>
         <span className="stat-chevron">›</span>
       </div>
       <div className="stat-number">{value}</div>

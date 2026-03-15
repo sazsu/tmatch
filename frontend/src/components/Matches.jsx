@@ -64,7 +64,7 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
     const card = currentCard
     setCurrentCard(null)
     addAuditEvent({ type: 'like', profileId: card.id, name: card.name })
-    await animateAndNext('left', card, 'LIKE')
+    await animateAndNext('left', card, 'like')
   }
 
   const handleDislike = async () => {
@@ -72,7 +72,7 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
     const card = currentCard
     setCurrentCard(null)
     addAuditEvent({ type: 'dislike', profileId: card.id, name: card.name })
-    await animateAndNext('right', card, 'DISLIKE')
+    await animateAndNext('right', card, 'dislike')
   }
 
   const handleMouseDown = (e) => { setIsDragging(true); startX.current = e.clientX }
