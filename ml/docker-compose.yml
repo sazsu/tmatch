@@ -14,7 +14,7 @@ services:
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
     ports:
-      - "127.0.0.1:80:80/tcp"
+      - "127.0.0.1:81:80/tcp"
     networks:
       - traefik-network
     healthcheck:
@@ -38,7 +38,7 @@ services:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/healthy"]
       interval: 10s
     labels:
-      - traefik.enable=true
-      - traefik.http.routers.suggestions.rule=PathPrefix(`/`)
-      - traefik.http.routers.suggestions.entrypoints=web
-      - traefik.http.services.suggestions.loadbalancer.server.port=8000
+      traefik.enable: true
+      traefik.http.routers.ml-backend.rule: PathPrefix(`/`)
+      traefik.http.routers.ml-backend.entrypoints: web
+      traefik.http.services.ml-backend.loadbalancer.server.port: 8000
