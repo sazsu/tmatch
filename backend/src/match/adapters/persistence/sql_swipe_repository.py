@@ -5,7 +5,10 @@ from sqlalchemy.sql.operators import eq
 
 from match import UserID
 from match.adapters.persistence.sql_tables import SWIPES_TABLE
-from match.modules.matching.application.common.application_error import ApplicationError, ErrorType
+from match.modules.matching.application.common.application_error import (
+    ApplicationError,
+    ErrorType,
+)
 from match.modules.matching.domain.swipe_card_id import SwipeCardID
 from match.modules.matching.domain.swipe_direction import SwipeDirection
 from match.modules.matching.domain.swipe_entity import SwipeEntity

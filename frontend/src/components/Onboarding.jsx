@@ -15,12 +15,19 @@ export default function Onboarding({ onComplete }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
 
+  const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
+
   const handlePhotoChange = (e) => {
     const file = e.target.files[0]
-    if (file) {
-      setPhoto(file)
-      setPhotoPreview(URL.createObjectURL(file))
+    if (!file) return
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setError('Допустимые форматы: JPEG, PNG, WebP')
+      e.target.value = ''
+      return
     }
+    setError(null)
+    setPhoto(file)
+    setPhotoPreview(URL.createObjectURL(file))
   }
 
   const toggleInterest = (interest) => {

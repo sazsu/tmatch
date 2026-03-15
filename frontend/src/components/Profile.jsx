@@ -23,11 +23,19 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
   if (!userProfile) return null
 
   // ── Avatar upload ────────────────────────────────────────────────────────
+  const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
+
   const handleAvatarChange = async (e) => {
     const file = e.target.files[0]
     if (!file) return
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setSaveError('Допустимые форматы: JPEG, PNG, WebP')
+      e.target.value = ''
+      return
+    }
     setPhoto(URL.createObjectURL(file))  // сразу показываем превью
     setUploading(true)
+    setSaveError(null)
     const ok = await uploadLogo(file)
     if (ok) {
       // backend возвращает result: null, presigned URL только через GET /users/me

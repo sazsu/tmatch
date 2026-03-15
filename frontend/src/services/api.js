@@ -78,9 +78,42 @@ export async function updateUser(payload) {
   return true
 }
 
+// Сжимает изображение через Canvas: ресайз до maxWidth и JPEG quality
+function compressImage(file, maxWidth = 1024, quality = 0.82) {
+  return new Promise((resolve) => {
+    const img = new Image()
+    const url = URL.createObjectURL(file)
+    img.onload = () => {
+      URL.revokeObjectURL(url)
+      let { width, height } = img
+      if (width > maxWidth) {
+        height = Math.round((height * maxWidth) / width)
+        width = maxWidth
+      }
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height)
+      canvas.toBlob(
+        (blob) => resolve(blob ?? file),
+        'image/jpeg',
+        quality,
+      )
+    }
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file) }
+    img.src = url
+  })
+}
+
+const ALLOWED_MIME = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp'])
+
 export async function uploadLogo(file) {
+  if (!ALLOWED_MIME.has(file.type)) {
+    throw new Error('Допустимые форматы: JPEG, PNG, WebP')
+  }
+  const compressed = await compressImage(file)
   const formData = new FormData()
-  formData.append('file', file)
+  formData.append('file', compressed, 'photo.jpg')
 
   let token = getToken()
   const makeReq = (t) => fetch(`${BASE_URL}/users/me/logo`, {
