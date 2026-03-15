@@ -84,7 +84,7 @@ SWIPES_TABLE = Table(
     Column("card_id", UUID(as_uuid=True), ForeignKey("swipe_cards.id"), nullable=False),
     Column("direction", Enum(SwipeDirection), nullable=False),
     Column("created_at", DateTime(timezone=True), default=utc_now),
-    UniqueConstraint("swiper_id", "card_id", name="unique_swipe"),
+    # UniqueConstraint("swiper_id", "card_id", name="unique_swipe"), # noqa
 )
 
 
