@@ -10,9 +10,12 @@ from match.adapters.persistence.sql_tables import USERS_TABLE
 from match.modules.iam.application.models.user import User
 from match.modules.iam.application.ports.image_gateway import ImageGateway
 from match.modules.iam.application.ports.user_gateway import UserGateway
+from match.modules.moderation.application.ports.user_gateway import (
+    UserGateway as ComplaintUserGateway,
+)
 
 
-class SqlUserGateway(UserGateway):
+class SqlUserGateway(UserGateway, ComplaintUserGateway):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
