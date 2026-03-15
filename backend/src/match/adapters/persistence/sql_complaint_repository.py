@@ -10,4 +10,3 @@ class SqlComplaintRepository(ComplaintRepository):
 
     async def add(self, complaint: ComplaintEntity) -> None:
         self._session.add(complaint)
-        await self._session.flush()

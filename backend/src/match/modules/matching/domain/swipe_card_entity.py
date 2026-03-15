@@ -2,7 +2,13 @@ from dataclasses import dataclass, field
 from uuid import uuid4
 
 from match import DomainEntity, UserGender, UserID
-from match.modules.matching.domain.swipe_card_events import SwipeCardCreated
+from match.modules.matching.domain.swipe_card_events import (
+    SwipeCardAgeChanged,
+    SwipeCardCityChanged,
+    SwipeCardFullnameChanged,
+    SwipeCardInterestsChanged,
+    SwipeCardLogoUrlChanged,
+)
 from match.modules.matching.domain.swipe_card_id import SwipeCardID
 
 
@@ -17,34 +23,27 @@ class SwipeCardEntity(DomainEntity[SwipeCardID]):
     interests: list[str] = field(default_factory=list)
     city: str | None = field(default=None)
 
-    @staticmethod
-    def create(
-        user_id: UserID,
-        gender: UserGender | None = None,
-        age: int | None = None,
-        logo_url: str | None = None,
-        fullname: str | None = None,
-        interests: list[str] | None = None,
-        city: str | None = None,
-    ) -> "SwipeCardEntity":
-        swipe_card = SwipeCardEntity(
-            age=age,
-            gender=gender,
-            user_id=user_id,
-            logo_url=logo_url,
-            fullname=fullname,
-            interests=interests or [],
-            city=city,
-        )
-        event = SwipeCardCreated(
-            id=swipe_card.id,
-            age=age,
-            gender=gender,
-            user_id=user_id,
-            logo_url=logo_url,
-            fullname=fullname,
-            interests=interests or [],
-            city=city,
-        )
-        swipe_card.add_notification(event=event)
-        return swipe_card
+    def change_fullname(self, fullname: str | None) -> None:
+        self.fullname = fullname
+        event = SwipeCardFullnameChanged(id=self.id, fullname=fullname)
+        self.add_notification(event=event)
+
+    def change_interests(self, interests: list[str]) -> None:
+        self.interests = interests
+        event = SwipeCardInterestsChanged(id=self.id, interests=interests)
+        self.add_notification(event=event)
+
+    def change_logo_url(self, logo_url: str | None) -> None:
+        self.logo_url = logo_url
+        event = SwipeCardLogoUrlChanged(id=self.id, logo_url=logo_url)
+        self.add_notification(event=event)
+
+    def change_age(self, age: int | None) -> None:
+        self.age = age
+        event = SwipeCardAgeChanged(id=self.id, age=age)
+        self.add_notification(event=event)
+
+    def change_city(self, city: str | None) -> None:
+        self.city = city
+        event = SwipeCardCityChanged(id=self.id, city=city)
+        self.add_notification(event=event)

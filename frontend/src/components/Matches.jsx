@@ -164,8 +164,8 @@ export default function Matches({ onMatch, onBlock, onReport, blockedIds, addAud
       {showReport && (
         <ReportModal
           profileName={currentCard.name}
-          onReport={(reason) => {
-            onReport(currentCard.id, reason)
+          onReport={(reason, message) => {
+            onReport(currentCard.id, reason, message)
             onBlock(currentCard.id)
             setShowReport(false)
             loadNextCard()

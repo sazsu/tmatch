@@ -2,6 +2,7 @@ from dishka import Provider, Scope, WithParents, provide
 from dishka.async_container import AsyncContainer
 
 from match import Resolver
+from match.adapters.telegram import ComplaintNotifier
 from match.entrypoint.event_bus.dispatcher import Dispatcher
 from match.entrypoint.event_bus.registry import Registry
 from match.entrypoint.event_bus.resolver import DishkaResolver
@@ -29,10 +30,32 @@ from match.modules.iam.application.operations.queries.get_current_user import (
     GetCurrentUser,
     GetCurrentUserHandler,
 )
-from match.modules.iam.domain.user_events import UserCreated
+from match.modules.iam.domain.user_events import (
+    UserAgeChanged,
+    UserCityChanged,
+    UserCreated,
+    UserFullnameChanged,
+    UserInterestsChanged,
+    UserLogoUrlChanged,
+)
 from match.modules.matching.application.operations.commands.make_swipe import (
     MakeSwipe,
     MakeSwipeHandler,
+)
+from match.modules.matching.application.operations.notifications.change_card_age import (
+    ChangeCardAge,
+)
+from match.modules.matching.application.operations.notifications.change_card_city import (
+    ChangeCardCity,
+)
+from match.modules.matching.application.operations.notifications.change_card_fullname import (
+    ChangeCardFullname,
+)
+from match.modules.matching.application.operations.notifications.change_card_interests import (
+    ChangeCardInterests,
+)
+from match.modules.matching.application.operations.notifications.change_card_logo_url import (
+    ChangeCardLogoUrl,
 )
 from match.modules.matching.application.operations.notifications.create_swipe_card import (
     UserCreatedHandler,
@@ -74,6 +97,11 @@ from match.modules.messaging.application.operations.queries.get_all_messages imp
     GetAllMessagesHandler,
 )
 from match.modules.messaging.domain.message_events import MessageCreated
+from match.modules.moderation.application.operations.file_complaint import (
+    FileComplaint,
+    FileComplaintHandler,
+)
+from match.modules.moderation.domain.complaint_events import ComplaintCreated
 from match.presentation.http.sse_streaming import MessageCreatedSSEHandler
 
 
@@ -99,6 +127,14 @@ class HttpAppEventBusProvider(Provider):
 
         # Notification
         registry.add_notification_handlers(UserCreated, UserCreatedHandler)
+        registry.add_notification_handlers(UserAgeChanged, ChangeCardAge)
+        registry.add_notification_handlers(UserCityChanged, ChangeCardCity)
+        registry.add_notification_handlers(UserFullnameChanged, ChangeCardFullname)
+        registry.add_notification_handlers(UserInterestsChanged, ChangeCardInterests)
+        registry.add_notification_handlers(UserLogoUrlChanged, ChangeCardLogoUrl)
+        # Moderation
+        registry.add_request_handler(FileComplaint, FileComplaintHandler)
+        registry.add_notification_handlers(ComplaintCreated, ComplaintNotifier)
         # Matching
         registry.add_request_handler(GetSwipeCard, GetSwipeCardHandler)
         registry.add_request_handler(MakeSwipe, MakeSwipeHandler)

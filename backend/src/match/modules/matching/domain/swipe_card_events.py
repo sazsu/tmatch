@@ -14,3 +14,33 @@ class SwipeCardCreated(Notification):
     fullname: str | None
     interests: list[str]
     city: str | None
+
+
+@dataclass(slots=True, frozen=True)
+class SwipeCardFullnameChanged(Notification):
+    id: SwipeCardID
+    fullname: str | None
+
+
+@dataclass(slots=True, frozen=True)
+class SwipeCardInterestsChanged(Notification):
+    id: SwipeCardID
+    interests: list[str]
+
+
+@dataclass(slots=True, frozen=True)
+class SwipeCardLogoUrlChanged(Notification):
+    id: SwipeCardID
+    logo_url: str | None
+
+
+@dataclass(slots=True, frozen=True)
+class SwipeCardAgeChanged(Notification):
+    id: SwipeCardID
+    age: int | None
+
+
+@dataclass(slots=True, frozen=True)
+class SwipeCardCityChanged(Notification):
+    id: SwipeCardID
+    city: str | None

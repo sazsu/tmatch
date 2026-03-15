@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from match import Commiter, Publisher, Request, RequestHandler
 from match.modules.iam.application.ports.token_context import TokenContext
-from match.modules.iam.domain.user_entity import UserEntity
+from match.modules.iam.domain.user_factory import create_user
 from match.modules.iam.domain.user_repository import UserRepository
 
 
@@ -32,9 +32,7 @@ class LoginUserHandler(RequestHandler[LoginUser, tuple[str, str]]):
             refresh_token = self._token_context.create_refresh_token(id=user.id)
             return access_token, refresh_token
 
-        user = UserEntity.create_user(
-            oauth_account_id=request.oauth_account_id, email=request.email
-        )
+        user = create_user(oauth_account_id=request.oauth_account_id, email=request.email)
         await self._user_repository.add(user=user)
         for notification in user.raise_notifications():
             await self._publisher.publish(notification=notification)

@@ -4,7 +4,7 @@ import Matches from './Matches'
 import Chat from './Chat'
 import Stats from './Stats'
 import Subscription from './Subscription'
-import { getChats, createChat } from '../services/api'
+import { getChats, createChat, fileComplaint } from '../services/api'
 import './MainApp.css'
 
 export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
@@ -45,9 +45,14 @@ export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
     addAuditEvent({ type: 'block', profileId })
   }
 
-  const handleReport = (profileId, reason) => {
+  const handleReport = async (profileId, reason, message = null) => {
     setReportedIds(prev => [...prev, profileId])
     addAuditEvent({ type: 'report', profileId, reason })
+    try {
+      await fileComplaint(profileId, reason, message)
+    } catch {
+      // жалоба зафиксирована локально, ошибка сети не блокирует UI
+    }
   }
 
   const tabs = [

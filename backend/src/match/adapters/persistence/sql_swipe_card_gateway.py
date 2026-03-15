@@ -4,6 +4,7 @@ from sqlalchemy import Row, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
+from match import UserID
 from match.adapters.persistence.sql_tables import SWIPE_CARD_TABLE
 from match.modules.iam.application.ports.image_gateway import ImageGateway
 from match.modules.matching.application.models.swipe_card import SwipeCard
@@ -14,8 +15,13 @@ class SqlSwipeCardGateway(SwipeCardGateway):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def find_random(self) -> SwipeCard | None:
-        stmt = select(SWIPE_CARD_TABLE).order_by(func.random()).limit(1)
+    async def find_random(self, exclude_user_id: UserID) -> SwipeCard | None:
+        stmt = (
+            select(SWIPE_CARD_TABLE)
+            .where(SWIPE_CARD_TABLE.c.user_id != exclude_user_id)
+            .order_by(func.random())
+            .limit(1)
+        )
         result = (await self._session.execute(stmt)).first()
         return self._load(result) if result else None
 
@@ -41,8 +47,8 @@ class DecoratedSqlSwipeCardGateway(SwipeCardGateway):
         self._swipe_card_gateway = swipe_card_gateway
         self._image_gateway = image_gateway
 
-    async def find_random(self) -> SwipeCard | None:
-        card = await self._swipe_card_gateway.find_random()
+    async def find_random(self, exclude_user_id: UserID) -> SwipeCard | None:
+        card = await self._swipe_card_gateway.find_random(exclude_user_id)
         if card is None or card.logo_url is None:
             return card
         presigned_url = await self._image_gateway.get_presigned_url(card.logo_url)

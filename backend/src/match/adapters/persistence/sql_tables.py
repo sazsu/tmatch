@@ -84,9 +84,8 @@ SWIPES_TABLE = Table(
     Column("card_id", UUID(as_uuid=True), ForeignKey("swipe_cards.id"), nullable=False),
     Column("direction", Enum(SwipeDirection), nullable=False),
     Column("created_at", DateTime(timezone=True), default=utc_now),
-    # UniqueConstraint("swiper_id", "card_id", name="unique_swipe"), # noqa
+    UniqueConstraint("swiper_id", "card_id", name="unique_swipe"),
 )
-
 
 MATCHES_TABLE = Table(
     "matches",
@@ -101,7 +100,7 @@ MATCHES_TABLE = Table(
 )
 
 COMPLAINTS_TABLE = Table(
-    "complaints_table",
+    "complaints",
     METADATA,
     Column("id", UUID(as_uuid=True), primary_key=True),
     Column("filed_by", UUID(as_uuid=True), ForeignKey("users.id")),

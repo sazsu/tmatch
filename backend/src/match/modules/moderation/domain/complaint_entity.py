@@ -1,8 +1,9 @@
 from dataclasses import dataclass, field
 from uuid import uuid4
 
-from match import ComplaintID, DomainEntity, UserID
+from match import DomainEntity, UserID
 from match.modules.moderation.domain.complaint_events import ComplaintCreated
+from match.modules.moderation.domain.complaint_id import ComplaintID
 from match.modules.moderation.domain.complaint_reason import ComplaintReason
 
 
@@ -32,6 +33,8 @@ class ComplaintEntity(DomainEntity[ComplaintID]):
             id=complaint.id,
             filed_by=complaint.filed_by,
             filed_against=complaint.filed_against,
+            reason=complaint.reason,
+            message=complaint.message,
         )
         complaint.add_notification(notification)
         return complaint

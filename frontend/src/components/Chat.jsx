@@ -184,8 +184,8 @@ export default function Chat({ matches, apiChats, currentUserId, onBlock, onRepo
       {showReport && (selectedMatch || selectedChatId) && (
         <ReportModal
           profileName={selectedMatch ? selectedMatch.name : 'пользователь'}
-          onReport={(reason) => {
-            if (selectedMatch) onReport(selectedMatch.id, reason)
+          onReport={(reason, message) => {
+            if (selectedMatch) onReport(selectedMatch.id, reason, message)
             setShowReport(false)
             setSelectedMatchId(null)
             setSelectedChatId(null)

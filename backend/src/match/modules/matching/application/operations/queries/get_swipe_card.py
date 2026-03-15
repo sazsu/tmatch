@@ -24,7 +24,10 @@ class GetSwipeCardHandler(RequestHandler[GetSwipeCard, SwipeCard]):
 
     async def handle(self, request: GetSwipeCard) -> SwipeCard:
         self._identity_provider.require_authentication()
-        swipe_card = await self._swipe_card_gateway.find_random()
+        current_user_id = self._identity_provider.get_current_user_id()
+        swipe_card = await self._swipe_card_gateway.find_random(
+            exclude_user_id=current_user_id
+        )
         if swipe_card is None:
             message = "Not found: No more cards to show"
             raise ApplicationError(message=message, error_type=ErrorType.NOT_FOUND)

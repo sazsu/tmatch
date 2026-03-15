@@ -3,6 +3,21 @@ from dishka import Provider, Scope, provide_all
 from match.modules.matching.application.operations.commands.make_swipe import (
     MakeSwipeHandler,
 )
+from match.modules.matching.application.operations.notifications.change_card_age import (
+    ChangeCardAge,
+)
+from match.modules.matching.application.operations.notifications.change_card_city import (
+    ChangeCardCity,
+)
+from match.modules.matching.application.operations.notifications.change_card_fullname import (
+    ChangeCardFullname,
+)
+from match.modules.matching.application.operations.notifications.change_card_interests import (
+    ChangeCardInterests,
+)
+from match.modules.matching.application.operations.notifications.change_card_logo_url import (
+    ChangeCardLogoUrl,
+)
 from match.modules.matching.application.operations.notifications.create_swipe_card import (
     UserCreatedHandler,
 )
@@ -37,4 +52,9 @@ class HttpMatchingHandlersProvider(Provider):
     )
     notification_handlers = provide_all(
         UserCreatedHandler,
+        ChangeCardAge,
+        ChangeCardCity,
+        ChangeCardFullname,
+        ChangeCardInterests,
+        ChangeCardLogoUrl,
     )

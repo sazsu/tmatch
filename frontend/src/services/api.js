@@ -183,6 +183,18 @@ export async function sendMessage(chatId, content) {
   return data.result
 }
 
+export async function fileComplaint(filedAgainst, reason, message = null) {
+  const body = { filed_against: filedAgainst, reason }
+  if (message) body.message = message
+  const res = await fetchWithAuth(`${BASE_URL}/complaints`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+  if (!res || !res.ok) return null
+  const data = await res.json()
+  return data.result
+}
+
 export function loginWithYandex() {
   window.location.href = '/api/v1/auth/yandex/login'
 }

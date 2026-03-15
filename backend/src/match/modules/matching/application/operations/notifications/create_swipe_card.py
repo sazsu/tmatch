@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from match import Commiter, Notification, NotificationHandler, Publisher, UserID
-from match.modules.matching.domain.swipe_card_entity import SwipeCardEntity
+from match.modules.matching.domain.swipe_card_factory import create_swipe_card
 from match.modules.matching.domain.swipe_card_repository import SwipeCardRepository
 
 
@@ -26,7 +26,7 @@ class UserCreatedHandler(NotificationHandler[UserCreated]):
         self._swipe_card_repository = swipe_card_repository
 
     async def handle(self, notification: UserCreated) -> None:
-        swipe_card = SwipeCardEntity.create(
+        swipe_card = create_swipe_card(
             user_id=notification.id,
             age=notification.age,
             fullname=notification.fullname,

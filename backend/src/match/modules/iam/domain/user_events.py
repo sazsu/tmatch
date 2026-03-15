@@ -44,8 +44,3 @@ class UserAgeChanged(Notification):
 class UserCityChanged(Notification):
     id: UserID
     city: str | None
-
-
-@dataclass(slots=True, frozen=True)
-class UserDeleted(Notification):
-    id: UserID

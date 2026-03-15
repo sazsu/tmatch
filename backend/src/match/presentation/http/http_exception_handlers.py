@@ -26,6 +26,9 @@ from match.presentation.http.http_responses import ErrorData, ErrorResponse
 from match.presentation.http.iam.http_exception_handler import iam_error_handler
 from match.presentation.http.matching.http_exception_handler import matching_error_handler
 from match.presentation.http.messaging.http_exception_handler import messaging_error_handler
+from match.presentation.http.moderation.http_exception_handlers import (
+    moderation_exception_handler,
+)
 
 
 async def unexpected_error_handler(request: Request, exc: Exception) -> JSONResponse:

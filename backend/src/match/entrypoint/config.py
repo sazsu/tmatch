@@ -65,6 +65,11 @@ class HostsConfig(BaseModel):
     backend_url: str = Field(alias="BACKEND_URL", default="http://localhost:8000")
 
 
+class TelegramConfig(BaseModel):
+    token: str = Field(alias="TELEGRAM_TOKEN", default="secret")
+    chat_id: str = Field(alias="TELEGRAM_CHAT_ID", default="-421897791")
+
+
 class Config(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
@@ -74,3 +79,4 @@ class Config(BaseModel):
     oauth: OAuth = Field(default_factory=lambda: OAUTH)
     session: SessionConfig = Field(default_factory=lambda: SessionConfig(**env))
     hosts: HostsConfig = Field(default_factory=lambda: HostsConfig(**env))
+    telegram: TelegramConfig = Field(default_factory=lambda: TelegramConfig(**env))

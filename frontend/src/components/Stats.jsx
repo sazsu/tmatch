@@ -123,7 +123,6 @@ export default function Stats({ auditLog }) {
     <div className="stats-page">
       <div className="stats-header">
         <h2 className="stats-title">Статистика</h2>
-        <span className="stats-period">За всё время</span>
       </div>
 
       {/* Hero — Мэтчи */}

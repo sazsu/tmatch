@@ -1,6 +1,7 @@
 from collections.abc import AsyncIterable
 
 from aiobotocore.session import AioSession, get_session  # type: ignore
+from aiogram import Bot
 from dishka import Provider, Scope, WithParents, alias, decorate, provide
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -33,11 +34,8 @@ from match.adapters.persistence.sql_swipe_gateway import (
     SqlSwipeGateway,
 )
 from match.adapters.persistence.sql_swipe_repository import SqlSwipeRepository
-from match.adapters.persistence.sql_user_gateway import (
-    DecoratedSqlUserGateway,
-    SqlModerationUserGateway,
-    SqlUserGateway,
-)
+from match.adapters.persistence.sql_user_acl import SqlUserACL
+from match.adapters.persistence.sql_user_gateway import DecoratedSqlUserGateway, SqlUserGateway
 from match.adapters.persistence.sql_user_repository import SqlUserRepository
 from match.adapters.token_context import JwtTokenContext
 from match.entrypoint.config import Config
@@ -134,6 +132,20 @@ class HttpAppInfrastructureProvider(Provider):
 
     commiter = alias(source=AsyncSession, provides=Commiter)
 
+    @provide(scope=Scope.APP, provides=Bot)
+    def telegram_bot(self, config: Config) -> Bot:
+        return Bot(token=config.telegram.token)
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlComplaintRepository])
+    def complaint_repository(
+        self, session: AsyncSession
+    ) -> WithParents[SqlComplaintRepository]:
+        return SqlComplaintRepository(session=session)
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlUserACL])
+    def user_acl(self, session: AsyncSession) -> WithParents[SqlUserACL]:
+        return SqlUserACL(session=session)
+
     @provide(scope=Scope.APP, provides=SSEBroker)
     def sse_broker(self) -> SSEBroker:
         return SSEBroker()
@@ -185,15 +197,3 @@ class HttpAppInfrastructureProvider(Provider):
         return DecoratedSqlMatchGateway(
             match_gateway=match_gateway, image_gateway=image_gateway
         )
-
-    @provide(scope=Scope.REQUEST, provides=WithParents[SqlComplaintRepository])
-    def complaint_repository(
-        self, session: AsyncSession
-    ) -> WithParents[SqlComplaintRepository]:
-        return SqlComplaintRepository(session=session)
-
-    @provide(scope=Scope.REQUEST, provides=WithParents[SqlModerationUserGateway])
-    def moderation_user_gateway(
-        self, session: AsyncSession
-    ) -> WithParents[SqlModerationUserGateway]:
-        return SqlModerationUserGateway(session=session)

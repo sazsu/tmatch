@@ -1,23 +1,24 @@
 import { useState } from 'react'
 import './ReportModal.css'
 
+// value соответствует ComplaintReason enum на бэкенде
 const reportReasons = [
-  'Неприемлемое фото',
-  'Оскорбительное поведение',
-  'Спам или мошенничество',
-  'Фейковый профиль',
-  'Другое',
+  { label: 'Неприемлемое фото',       value: 'inappropriate_photo' },
+  { label: 'Оскорбительное поведение', value: 'offensive_behavior' },
+  { label: 'Спам или мошенничество',  value: 'spam' },
+  { label: 'Фейковый профиль',        value: 'fake_profile' },
+  { label: 'Другое',                  value: 'other' },
 ]
 
 export default function ReportModal({ profileName, onReport, onBlock, onClose }) {
-  const [selectedReason, setSelectedReason] = useState('')
-  const [customReason, setCustomReason] = useState('')
+  const [selectedValue, setSelectedValue] = useState('')
+  const [customMessage, setCustomMessage] = useState('')
 
   const handleSubmit = () => {
-    const reason = selectedReason === 'Другое' ? customReason : selectedReason
-    if (reason) {
-      onReport(reason)
-    }
+    if (!selectedValue) return
+    // для reason=other бэкенд требует message
+    const message = selectedValue === 'other' ? customMessage : null
+    onReport(selectedValue, message)
   }
 
   return (
@@ -27,26 +28,26 @@ export default function ReportModal({ profileName, onReport, onBlock, onClose })
         <p className="modal-subtitle">Выберите причину жалобы</p>
 
         <div className="report-reasons">
-          {reportReasons.map(reason => (
-            <label key={reason} className="report-reason">
+          {reportReasons.map(({ label, value }) => (
+            <label key={value} className="report-reason">
               <input
                 type="radio"
                 name="reason"
-                value={reason}
-                checked={selectedReason === reason}
-                onChange={() => setSelectedReason(reason)}
+                value={value}
+                checked={selectedValue === value}
+                onChange={() => setSelectedValue(value)}
               />
-              <span>{reason}</span>
+              <span>{label}</span>
             </label>
           ))}
         </div>
 
-        {selectedReason === 'Другое' && (
+        {selectedValue === 'other' && (
           <textarea
             className="report-textarea"
             placeholder="Опишите причину..."
-            value={customReason}
-            onChange={e => setCustomReason(e.target.value)}
+            value={customMessage}
+            onChange={e => setCustomMessage(e.target.value)}
           />
         )}
 
@@ -55,7 +56,7 @@ export default function ReportModal({ profileName, onReport, onBlock, onClose })
           <button className="btn-block" onClick={onBlock}>Заблокировать</button>
           <button
             className="btn-yellow"
-            disabled={!selectedReason || (selectedReason === 'Другое' && !customReason)}
+            disabled={!selectedValue || (selectedValue === 'other' && !customMessage)}
             onClick={handleSubmit}
           >
             Отправить жалобу
