@@ -69,6 +69,10 @@ services:
     restart: unless-stopped
     command: ["match", "start-uvicorn-server"]
     environment:
+      KAFKA_HOST: ${KAFKA_HOST:-}
+      KAFKA_PORT: ${KAFKA_PORT:-}
+      KAFKA_USERNAME: ${KAFKA_USERNAME:-}
+      KAFKA_PASSWORD: ${KAFKA_PASSWORD:-}
       FRONTEND_URL: ${FRONTEND_URL:-}
       BACKEND_URL: ${BACKEND_URL:-}
       POSTGRES_HOST: ${POSTGRES_HOST:-}

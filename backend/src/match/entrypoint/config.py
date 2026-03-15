@@ -70,6 +70,13 @@ class TelegramConfig(BaseModel):
     chat_id: str = Field(alias="TELEGRAM_CHAT_ID", default="-421897791")
 
 
+class KafkaConfig(BaseModel):
+    host: str = Field(alias="KAFKA_HOST")
+    port: str = Field(alias="KAFKA_PORT")
+    password: str = Field(alias="KAFKA_PASSWORD")
+    username: str = Field(alias="KAFKA_USERNAME")
+
+
 class Config(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
@@ -80,3 +87,4 @@ class Config(BaseModel):
     session: SessionConfig = Field(default_factory=lambda: SessionConfig(**env))
     hosts: HostsConfig = Field(default_factory=lambda: HostsConfig(**env))
     telegram: TelegramConfig = Field(default_factory=lambda: TelegramConfig(**env))
+    kafka: KafkaConfig = Field(default_factory=lambda: KafkaConfig(**env))

@@ -2,6 +2,7 @@ from dishka import Provider, Scope, WithParents, provide
 from dishka.async_container import AsyncContainer
 
 from match import Resolver
+from match.adapters.kafka.publishing_handler import KafkaPublishingHandler
 from match.adapters.telegram import ComplaintNotifier
 from match.entrypoint.event_bus.dispatcher import Dispatcher
 from match.entrypoint.event_bus.registry import Registry
@@ -89,6 +90,7 @@ from match.modules.matching.application.operations.queries.get_viewed_cards impo
     GetViewedCardsHandler,
 )
 from match.modules.matching.domain.match_events import MatchCreated
+from match.modules.matching.domain.swipe_events import SwipeCreated
 from match.modules.messaging.application.operations.commands.send_message import (
     SendMessage,
     SendMessageHandler,
@@ -114,6 +116,7 @@ from match.modules.transactions.application.operations.create_batch_transactions
     CreateBatchTransactionHandler,
     CreateBatchTransactions,
 )
+from match.modules.transactions.domain.transaction_events import TransactionCreated
 from match.presentation.http.sse_streaming import MessageCreatedSSEHandler
 
 
@@ -137,6 +140,7 @@ class HttpAppEventBusProvider(Provider):
         registry.add_request_handler(GetAllMessages, GetAllMessagesHandler)
         registry.add_notification_handlers(MessageCreated, MessageCreatedSSEHandler)
         registry.add_notification_handlers(MatchCreated, CreateChatOnMatch)
+        registry.add_notification_handlers(TransactionCreated)
 
         # Notification
         registry.add_notification_handlers(UserCreated, UserCreatedHandler)
@@ -146,6 +150,9 @@ class HttpAppEventBusProvider(Provider):
         registry.add_notification_handlers(UserGenderChanged, ChangeCardGender)
         registry.add_notification_handlers(UserInterestsChanged, ChangeCardInterests)
         registry.add_notification_handlers(UserLogoUrlChanged, ChangeCardLogoUrl)
+        registry.add_notification_handlers(TransactionCreated, KafkaPublishingHandler)
+        registry.add_notification_handlers(SwipeCreated, KafkaPublishingHandler)
+
         # Transactions
         registry.add_request_handler(CreateBatchTransactions, CreateBatchTransactionHandler)
         # Moderation

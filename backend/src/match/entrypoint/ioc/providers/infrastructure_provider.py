@@ -3,6 +3,8 @@ from collections.abc import AsyncIterable
 from aiobotocore.session import AioSession, get_session  # type: ignore
 from aiogram import Bot
 from dishka import Provider, Scope, WithParents, alias, decorate, provide
+from faststream.kafka import KafkaBroker
+from faststream.security import SASLScram512
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -13,6 +15,8 @@ from starlette.requests import Request
 from types_aiobotocore_s3.client import S3Client
 
 from match import Commiter
+from match.adapters.kafka.publishing_handler import KafkaPublishingHandler
+from match.adapters.kafka.topics_registry import NotificationTopicsRegistry
 from match.adapters.persistence.s3_image_gateway import S3ImageGateway
 from match.adapters.persistence.sql_chat_gateway import SqlChatGateway
 from match.adapters.persistence.sql_chat_repository import SqlChatRepository
@@ -45,11 +49,38 @@ from match.modules.iam.application.ports.user_gateway import UserGateway
 from match.modules.matching.application.ports.match_gateway import MatchGateway
 from match.modules.matching.application.ports.swipe_card_gateway import SwipeCardGateway
 from match.modules.matching.application.ports.swipe_gateway import SwipeGateway
+from match.modules.matching.domain.swipe_events import SwipeCreated
+from match.modules.transactions.domain.transaction_events import TransactionCreated
 from match.presentation.http.http_identity_provider import HttpIdentityProvider
 from match.presentation.http.sse_streaming import SSEBroker
 
 
 class HttpAppInfrastructureProvider(Provider):
+    @provide(scope=Scope.APP, provides=NotificationTopicsRegistry)
+    def provide_notification_topics_registry(self) -> NotificationTopicsRegistry:
+        registry = NotificationTopicsRegistry()
+        registry.add_notification_topics(TransactionCreated, "transaction.created")
+        registry.add_notification_topics(SwipeCreated, "swipe.created")
+        return registry
+
+    @provide(scope=Scope.APP, provides=KafkaBroker)
+    async def kafka_broker(self, config: Config) -> AsyncIterable[KafkaBroker]:
+        broker = KafkaBroker(
+            f"{config.kafka.host}:{config.kafka.port}",
+            security=SASLScram512(
+                username=config.kafka.username, password=config.kafka.password
+            ),
+        )
+        await broker.connect()
+        yield broker
+        await broker.stop()
+
+    @provide(scope=Scope.APP, provides=KafkaPublishingHandler)
+    def kafka_publishing_handler(
+        self, broker: KafkaBroker, topics_registry: NotificationTopicsRegistry
+    ) -> KafkaPublishingHandler:
+        return KafkaPublishingHandler(broker=broker, topics_registry=topics_registry)
+
     @provide(scope=Scope.APP, provides=AioSession)
     def aiobotocore_session(self) -> AioSession:
         return get_session()

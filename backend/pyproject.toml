@@ -23,6 +23,7 @@ dependencies = [
     "types-aiobotocore-s3>=3.2.1",
     "types-authlib>=1.6.9.20260303",
     "uvicorn>=0.41.0",
+    "faststream[kafka]>=0.6.7",
 ]
 
 [dependency-groups]
