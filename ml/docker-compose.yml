@@ -16,9 +16,29 @@ services:
     ports:
       - "127.0.0.1:80:80/tcp"
     networks:
-      - "traefik-network"
+      - traefik-network
     healthcheck:
       test: ["CMD", "traefik", "healthcheck", "--ping"]
       interval: 10s
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
+
+  backend:
+    build: .
+    command: ["suggestions", "start-uvicorn-server"]
+    restart: unless-stopped
+    environment:
+      KAFKA_HOST: ${KAFKA_HOST:-}
+      KAFKA_PORT: ${KAFKA_PORT:-}
+      KAFKA_USERNAME: ${KAFKA_USERNAME:-}
+      KAFKA_PASSWORD: ${KAFKA_PASSWORD:-}
+    networks:
+      - traefik-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/healthy"]
+      interval: 10s
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.suggestions.rule=PathPrefix(`/`)
+      - traefik.http.routers.suggestions.entrypoints=web
+      - traefik.http.services.suggestions.loadbalancer.server.port=8000
