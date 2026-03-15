@@ -49,15 +49,22 @@ services:
     networks:
       - "traefik-network"
   
-  ml-backend:
+  ml-worker:
     image: registry.prodcontest.com:443/team-16/tmatch/ml:${IMAGE_TAG:-latest}
-    command: ["suggestions", "start-uvicorn-server"]
+    command: ["suggestions", "start-faststream-server"]
     restart: unless-stopped
     environment:
       KAFKA_HOST: ${KAFKA_HOST:-}
       KAFKA_PORT: ${KAFKA_PORT:-}
       KAFKA_USERNAME: ${KAFKA_USERNAME:-}
       KAFKA_PASSWORD: ${KAFKA_PASSWORD:-}
+    networks:
+      - traefik-network
+  
+  ml-backend:
+    image: registry.prodcontest.com:443/team-16/tmatch/ml:${IMAGE_TAG:-latest}
+    command: ["suggestions", "start-uvicorn-server"]
+    restart: unless-stopped
     networks:
       - traefik-network
     healthcheck:

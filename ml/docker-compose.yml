@@ -22,16 +22,23 @@ services:
       interval: 10s
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
-
-  backend:
+  
+  worker:
     build: .
-    command: ["suggestions", "start-uvicorn-server"]
+    command: ["suggestions", "start-faststream-server"]
     restart: unless-stopped
     environment:
       KAFKA_HOST: ${KAFKA_HOST:-}
       KAFKA_PORT: ${KAFKA_PORT:-}
       KAFKA_USERNAME: ${KAFKA_USERNAME:-}
       KAFKA_PASSWORD: ${KAFKA_PASSWORD:-}
+    networks:
+      - traefik-network
+
+  backend:
+    build: .
+    command: ["suggestions", "start-uvicorn-server"]
+    restart: unless-stopped
     networks:
       - traefik-network
     healthcheck:

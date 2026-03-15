@@ -14,5 +14,4 @@ class KafkaPublishingHandler(NotificationHandler[Notification]):
     async def handle(self, notification: Notification) -> None:
         topics = self._topics_registry.get_notification_topics(type(notification))
         for topic in topics:
-            print(f"Publishing {notification} to {topic}")
             await self._broker.publish(notification, topic=topic)
