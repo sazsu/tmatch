@@ -110,3 +110,16 @@ COMPLAINTS_TABLE = Table(
     Column("created_at", DateTime(timezone=True), default=utc_now),
     Column("updated_at", DateTime(timezone=True), default=utc_now, onupdate=utc_now),
 )
+
+TRANSACTIONS_TABLE = Table(
+    "transactions",
+    METADATA,
+    Column("id", UUID(as_uuid=True), primary_key=True),
+    Column("user_id", UUID(as_uuid=True), ForeignKey("users.id"), nullable=False),
+    Column("party_rk", String, nullable=False),
+    Column("transaction_rk", String, unique=True, nullable=False),
+    Column("real_transaction_datetime", DateTime(timezone=True), nullable=False),
+    Column("merchant_type_code", String, nullable=False),
+    Column("merchant", String, nullable=False),
+    Column("category", String, nullable=False),
+)

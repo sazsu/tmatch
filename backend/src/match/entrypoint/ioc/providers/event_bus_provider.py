@@ -110,6 +110,10 @@ from match.modules.moderation.application.operations.file_complaint import (
     FileComplaintHandler,
 )
 from match.modules.moderation.domain.complaint_events import ComplaintCreated
+from match.modules.transactions.application.operations.create_batch_transactions import (
+    CreateBatchTransactionHandler,
+    CreateBatchTransactions,
+)
 from match.presentation.http.sse_streaming import MessageCreatedSSEHandler
 
 
@@ -142,6 +146,8 @@ class HttpAppEventBusProvider(Provider):
         registry.add_notification_handlers(UserGenderChanged, ChangeCardGender)
         registry.add_notification_handlers(UserInterestsChanged, ChangeCardInterests)
         registry.add_notification_handlers(UserLogoUrlChanged, ChangeCardLogoUrl)
+        # Transactions
+        registry.add_request_handler(CreateBatchTransactions, CreateBatchTransactionHandler)
         # Moderation
         registry.add_request_handler(FileComplaint, FileComplaintHandler)
         registry.add_notification_handlers(ComplaintCreated, ComplaintNotifier)

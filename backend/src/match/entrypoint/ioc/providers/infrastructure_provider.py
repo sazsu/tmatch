@@ -35,6 +35,7 @@ from match.adapters.persistence.sql_swipe_gateway import (
     SqlSwipeGateway,
 )
 from match.adapters.persistence.sql_swipe_repository import SqlSwipeRepository
+from match.adapters.persistence.sql_transaction_repository import SqlTransactionRepository
 from match.adapters.persistence.sql_user_acl import SqlUserACL
 from match.adapters.persistence.sql_user_gateway import DecoratedSqlUserGateway, SqlUserGateway
 from match.adapters.persistence.sql_user_repository import SqlUserRepository
@@ -190,6 +191,12 @@ class HttpAppInfrastructureProvider(Provider):
         return DecoratedSqlSwipeGateway(
             swipe_gateway=swipe_gateway, image_gateway=image_gateway
         )
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlTransactionRepository])
+    def transaction_repository(
+        self, session: AsyncSession
+    ) -> WithParents[SqlTransactionRepository]:
+        return SqlTransactionRepository(session=session)
 
     @provide(scope=Scope.REQUEST, provides=WithParents[SqlMatchGateway])
     def match_gateway(self, session: AsyncSession) -> WithParents[SqlMatchGateway]:

@@ -8,6 +8,7 @@ from match.adapters.persistence.sql_tables import (
     METADATA,
     SWIPE_CARD_TABLE,
     SWIPES_TABLE,
+    TRANSACTIONS_TABLE,
     USERS_TABLE,
 )
 from match.modules.iam.domain.user_entity import UserEntity
@@ -17,6 +18,7 @@ from match.modules.matching.domain.swipe_entity import SwipeEntity
 from match.modules.messaging.domain.chat_entity import ChatEntity
 from match.modules.messaging.domain.message_entity import MessageEntity
 from match.modules.moderation.domain.complaint_entity import ComplaintEntity
+from match.modules.transactions.domain.transaction_entity import TransactionEntity
 
 REGISTRY = registry(metadata=METADATA)
 
@@ -98,5 +100,19 @@ def map_domain_entities() -> None:
             "filed_against": COMPLAINTS_TABLE.c.filed_against,
             "reason": COMPLAINTS_TABLE.c.reason,
             "message": COMPLAINTS_TABLE.c.message,
+        },
+    )
+    REGISTRY.map_imperatively(
+        TransactionEntity,
+        TRANSACTIONS_TABLE,
+        properties={
+            "id": TRANSACTIONS_TABLE.c.id,
+            "user_id": TRANSACTIONS_TABLE.c.user_id,
+            "party_rk": TRANSACTIONS_TABLE.c.party_rk,
+            "transaction_rk": TRANSACTIONS_TABLE.c.transaction_rk,
+            "real_transaction_datetime": TRANSACTIONS_TABLE.c.real_transaction_datetime,
+            "merchant_type_code": TRANSACTIONS_TABLE.c.merchant_type_code,
+            "merchant": TRANSACTIONS_TABLE.c.merchant,
+            "category": TRANSACTIONS_TABLE.c.category,
         },
     )

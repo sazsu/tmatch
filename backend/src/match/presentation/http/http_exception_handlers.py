@@ -18,12 +18,18 @@ from match.modules.messaging.application.common.application_error import (
 from match.modules.moderation.application.common.application_error import (
     ApplicationError as ModerationError,
 )
+from match.modules.transactions.application.common.application_error import (
+    ApplicationError as TransactionsError,
+)
 from match.presentation.http.http_responses import ErrorData, ErrorResponse
 from match.presentation.http.iam.http_exception_handler import iam_error_handler
 from match.presentation.http.matching.http_exception_handler import matching_error_handler
 from match.presentation.http.messaging.http_exception_handler import messaging_error_handler
 from match.presentation.http.moderation.http_exception_handler import (
     moderation_exception_handler,
+)
+from match.presentation.http.transactions.http_exception_handler import (
+    transactions_error_handler,
 )
 
 
@@ -45,3 +51,7 @@ def setup_http_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(
         ModerationError, cast("ExceptionHandler", moderation_exception_handler)
     )
+    app.add_exception_handler(
+        TransactionsError, cast("ExceptionHandler", transactions_error_handler)
+    )
+    app.add_exception_handler(Exception, cast("ExceptionHandler", unexpected_error_handler))
