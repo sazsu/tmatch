@@ -16,7 +16,7 @@ from match.shared.moderation.complaint_id import ComplaintID
 class FileComplaint(Request[ComplaintID]):
     filed_against: UserID
     reason: ComplaintReason
-    message: str
+    message: str | None = None
 
 
 class FileComplaintHandler(RequestHandler[FileComplaint, ComplaintID]):
@@ -35,6 +35,10 @@ class FileComplaintHandler(RequestHandler[FileComplaint, ComplaintID]):
         self._identity_provider = identity_provider
 
     async def handle(self, request: FileComplaint) -> ComplaintID:
+        if request.reason == ComplaintReason.OTHER and request.message is None:
+            message = "Message is required when reason is 'other'"
+            raise ApplicationError(message=message, error_type=ErrorType.VALIDATION_ERROR)
+
         current_user_id = self._identity_provider.get_current_user_id()
 
         filed_against_user = await self._user_gateway.find_by_id(request.filed_against)
@@ -44,7 +48,7 @@ class FileComplaintHandler(RequestHandler[FileComplaint, ComplaintID]):
 
         complaint = ComplaintEntity.create(
             filed_by=current_user_id,
-            filed_against=request.filed_against,
+            filed_against=filed_against_user.id,
             reason=request.reason,
             message=request.message,
         )
@@ -52,7 +56,6 @@ class FileComplaintHandler(RequestHandler[FileComplaint, ComplaintID]):
 
         for complaint_notification in complaint.raise_notifications():
             await self._publisher.publish(complaint_notification)
-            self._publisher.publish(complaint_notification)
 
         await self._commiter.commit()
         return complaint.id

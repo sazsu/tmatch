@@ -5,7 +5,9 @@ from enum import Enum, auto
 class ErrorType(str, Enum):
     APPLICATION_ERROR = auto()
     NOT_FOUND = auto()
+    UNAUTHENTICATED = auto()
     ALREADY_EXISTS = auto()
+    VALIDATION_ERROR = auto()
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)

@@ -1,9 +1,9 @@
-from enum import Enum, auto
+from enum import Enum
 
 
 class ComplaintReason(str, Enum):
-    INAPPROPRIATE_PHOTO = auto()
-    OFFENSIVE_BEHAVIOR = auto()
-    SPAM = auto()
-    FAKE_PROFILE = auto()
-    OTHER = auto()
+    INAPPROPRIATE_PHOTO = "inappropriate_photo"
+    OFFENSIVE_BEHAVIOR = "offensive_behavior"
+    SPAM = "spam"
+    FAKE_PROFILE = "fake_profile"
+    OTHER = "other"
