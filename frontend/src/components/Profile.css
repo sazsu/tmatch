@@ -341,8 +341,8 @@
 }
 
 .profile-gender-option.selected {
-  border-color: #FFD700;
-  background: #fffbe6;
+  border-color: var(--yellow);
+  background: var(--yellow-light);
   font-weight: 500;
 }
 
@@ -359,4 +359,20 @@
 
 .profile-gender-clear:hover {
   color: #333;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .profile-card {
+    padding: 20px 16px;
+  }
+
+  .profile-edit-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-info-value {
+    max-width: 55%;
+    font-size: 13px;
+  }
 }

@@ -88,3 +88,38 @@
   background: var(--yellow);
   color: var(--dark);
 }
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .top-nav {
+    padding: 0 12px;
+    height: 52px;
+  }
+
+  .nav-brand {
+    font-size: 17px;
+    margin-right: 12px;
+  }
+
+  .nav-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    gap: 2px;
+  }
+
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-tab {
+    padding: 6px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .main-content {
+    padding: 12px;
+  }
+}

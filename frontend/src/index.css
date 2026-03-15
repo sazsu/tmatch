@@ -11,6 +11,7 @@ body {
   min-height: 100vh;
   font-size: 16px;
   line-height: 1.5;
+  overflow-x: hidden;
 }
 
 :root {
@@ -38,4 +39,36 @@ button {
 
 input, textarea {
   font-family: inherit;
+}
+
+/* ── Global utility buttons ─────────────────────────────────────────────── */
+.btn-yellow {
+  background: var(--yellow);
+  color: var(--dark);
+  border: none;
+  padding: 14px 48px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-yellow:hover {
+  background: var(--yellow-hover);
+}
+
+.btn-outline {
+  padding: 12px 24px;
+  border: 1px solid var(--gray-border);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14px;
+  color: var(--dark);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.btn-outline:hover {
+  border-color: var(--gray-text);
 }

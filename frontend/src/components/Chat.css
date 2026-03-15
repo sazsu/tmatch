@@ -222,3 +222,72 @@
   justify-content: center;
   color: var(--gray-text);
 }
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .chat-container {
+    flex-direction: column;
+    height: auto;
+    min-height: calc(100vh - 76px);
+  }
+
+  .chat-sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--gray-border);
+    max-height: 140px;
+  }
+
+  .chat-list {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .chat-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chat-item {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    flex-shrink: 0;
+    width: 80px;
+    padding: 8px;
+    gap: 4px;
+  }
+
+  .chat-item-avatar img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .chat-item-name {
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 72px;
+  }
+
+  .chat-item-preview {
+    display: none;
+  }
+
+  .chat-main {
+    min-height: 0;
+    flex: 1;
+  }
+
+  .chat-messages {
+    max-height: calc(100vh - 76px - 140px - 56px - 69px);
+  }
+
+  .message-bubble {
+    max-width: 85%;
+  }
+}

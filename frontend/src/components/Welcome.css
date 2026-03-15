@@ -42,22 +42,6 @@
   font-size: 16px;
 }
 
-.btn-yellow {
-  background: var(--yellow);
-  color: var(--dark);
-  border: none;
-  padding: 14px 48px;
-  border-radius: 12px;
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.btn-yellow:hover {
-  background: var(--yellow-hover);
-}
-
 .auth-buttons {
   display: flex;
   flex-direction: column;

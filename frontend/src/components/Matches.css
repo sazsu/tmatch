@@ -235,3 +235,18 @@
 .matches-empty p {
   color: var(--gray-text);
 }
+
+.card-age  { font-size: 22px; font-weight: 400; color: var(--dark); }
+.card-city { font-size: 13px; color: var(--gray-text); margin: 2px 0 8px; }
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .swipe-card {
+    max-width: 100%;
+  }
+
+  .action-btn {
+    padding: 12px 18px;
+    font-size: 14px;
+  }
+}
