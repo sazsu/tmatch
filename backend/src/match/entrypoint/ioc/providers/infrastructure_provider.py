@@ -38,7 +38,11 @@ from match.adapters.persistence.sql_swipe_gateway import (
     SqlSwipeGateway,
 )
 from match.adapters.persistence.sql_swipe_repository import SqlSwipeRepository
-from match.adapters.persistence.sql_user_gateway import DecoratedSqlUserGateway, SqlUserGateway
+from match.adapters.persistence.sql_user_gateway import (
+    DecoratedSqlUserGateway,
+    SqlModerationUserGateway,
+    SqlUserGateway,
+)
 from match.adapters.persistence.sql_user_repository import SqlUserRepository
 from match.adapters.token_context import JwtTokenContext
 from match.entrypoint.config import Config
@@ -224,3 +228,9 @@ class HttpAppInfrastructureProvider(Provider):
         return DecoratedSqlMatchGateway(
             match_gateway=match_gateway, image_gateway=image_gateway
         )
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[SqlModerationUserGateway])
+    def moderation_user_gateway(
+        self, session: AsyncSession
+    ) -> WithParents[SqlModerationUserGateway]:
+        return SqlModerationUserGateway(session=session)

@@ -1,6 +1,10 @@
 from dataclasses import asdict
 from typing import TYPE_CHECKING, cast
 
+from match.presentation.http.moderation.http_exception_handler import (
+    moderation_exception_handler,
+)
+
 if TYPE_CHECKING:
     from starlette.types import ExceptionHandler
 
@@ -14,6 +18,9 @@ from match.modules.matching.application.common.application_error import (
 )
 from match.modules.messaging.application.common.application_error import (
     ApplicationError as MessagingError,
+)
+from match.modules.moderation.application.common.application_error import (
+    ApplicationError as ModerationError,
 )
 from match.presentation.http.http_responses import ErrorData, ErrorResponse
 from match.presentation.http.iam.http_exception_handler import iam_error_handler
@@ -36,3 +43,6 @@ def setup_http_error_handlers(app: FastAPI) -> None:
         MessagingError, cast("ExceptionHandler", messaging_error_handler)
     )
     app.add_exception_handler(MatchingError, cast("ExceptionHandler", matching_error_handler))
+    app.add_exception_handler(
+        ModerationError, cast("ExceptionHandler", moderation_exception_handler)
+    )
