@@ -135,30 +135,6 @@ export default function Stats({ auditLog }) {
         <StatCard metaKey="incoming" value={val.incoming} onClick={() => setActiveView('incoming')} />
       </div>
 
-      {auditLog.length > 0 && (
-        <div className="audit-section">
-          <h3 className="audit-title">Последние действия</h3>
-          <div className="audit-list">
-            {auditLog.slice().reverse().map((event, i) => (
-              <div key={i} className="audit-item">
-                <span className={`audit-type audit-${event.type}`}>
-                  {event.type === 'like' && '♥'}
-                  {event.type === 'dislike' && '✕'}
-                  {event.type === 'match' && '✓'}
-                </span>
-                <span className="audit-desc">
-                  {event.type === 'like' && `Лайк: ${event.name}`}
-                  {event.type === 'dislike' && `Пропуск: ${event.name}`}
-                  {event.type === 'match' && `Мэтч: ${event.name}`}
-                </span>
-                <span className="audit-time">
-                  {new Date(event.timestamp).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   )
 }

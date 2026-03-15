@@ -8,7 +8,7 @@ import { getChats, createChat, fileComplaint } from '../services/api'
 import './MainApp.css'
 
 export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
-  const VALID_TABS = ['profile', 'matches', 'chat', 'stats', 'premium']
+  const VALID_TABS = ['profile', 'matches', 'chat', 'stats']
   const savedTab = localStorage.getItem('activeTab')
   const [activeTab, setActiveTab] = useState(VALID_TABS.includes(savedTab) ? savedTab : 'matches')
 
@@ -60,7 +60,6 @@ export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
     { id: 'matches', label: 'Мэтчи' },
     { id: 'chat', label: 'Чат' },
     { id: 'stats', label: 'Статистика' },
-    { id: 'premium', label: 'Premium' },
   ]
 
   const totalChatCount = apiChats.length + matchedProfiles.length
@@ -73,7 +72,7 @@ export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
           {tabs.map(tab => (
             <button
               key={tab.id}
-              className={`nav-tab ${activeTab === tab.id ? 'active' : ''} ${tab.id === 'premium' ? 'nav-tab--premium' : ''}`}
+              className={`nav-tab ${activeTab === tab.id ? 'active' : ''}`}
               onClick={() => handleTabChange(tab.id)}
             >
               {tab.label}
@@ -110,9 +109,7 @@ export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
         {activeTab === 'stats' && (
           <Stats auditLog={auditLog} matchCount={matchedProfiles.length} />
         )}
-        {activeTab === 'premium' && (
-          <Subscription />
-        )}
+
       </main>
     </div>
   )
