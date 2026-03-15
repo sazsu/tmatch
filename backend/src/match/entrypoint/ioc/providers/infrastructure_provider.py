@@ -15,11 +15,6 @@ from match import Commiter
 from match.adapters.persistence.s3_image_gateway import S3ImageGateway
 from match.adapters.persistence.sql_chat_gateway import SqlChatGateway
 from match.adapters.persistence.sql_chat_repository import SqlChatRepository
-from match.adapters.persistence.sql_match_gateway import (
-    DecoratedSqlMatchGateway,
-    SqlMatchGateway,
-)
-from match.adapters.persistence.sql_match_repository import SqlMatchRepository
 from match.adapters.persistence.sql_complaint_repository import SqlComplaintRepository
 from match.adapters.persistence.sql_match_gateway import (
     DecoratedSqlMatchGateway,
@@ -196,38 +191,6 @@ class HttpAppInfrastructureProvider(Provider):
         self, session: AsyncSession
     ) -> WithParents[SqlComplaintRepository]:
         return SqlComplaintRepository(session=session)
-
-    @provide(scope=Scope.REQUEST, provides=WithParents[SqlSwipeRepository])
-    def swipe_repository(self, session: AsyncSession) -> WithParents[SqlSwipeRepository]:
-        return SqlSwipeRepository(session=session)
-
-    @provide(scope=Scope.REQUEST, provides=WithParents[SqlMatchRepository])
-    def match_repository(self, session: AsyncSession) -> WithParents[SqlMatchRepository]:
-        return SqlMatchRepository(session=session)
-
-    @provide(scope=Scope.REQUEST, provides=WithParents[SqlSwipeGateway])
-    def swipe_gateway(self, session: AsyncSession) -> WithParents[SqlSwipeGateway]:
-        return SqlSwipeGateway(session=session)
-
-    @decorate
-    def decorate_swipe_gateway(
-        self, swipe_gateway: SwipeGateway, image_gateway: S3ImageGateway
-    ) -> SwipeGateway:
-        return DecoratedSqlSwipeGateway(
-            swipe_gateway=swipe_gateway, image_gateway=image_gateway
-        )
-
-    @provide(scope=Scope.REQUEST, provides=WithParents[SqlMatchGateway])
-    def match_gateway(self, session: AsyncSession) -> WithParents[SqlMatchGateway]:
-        return SqlMatchGateway(session=session)
-
-    @decorate
-    def decorate_match_gateway(
-        self, match_gateway: MatchGateway, image_gateway: S3ImageGateway
-    ) -> MatchGateway:
-        return DecoratedSqlMatchGateway(
-            match_gateway=match_gateway, image_gateway=image_gateway
-        )
 
     @provide(scope=Scope.REQUEST, provides=WithParents[SqlModerationUserGateway])
     def moderation_user_gateway(
