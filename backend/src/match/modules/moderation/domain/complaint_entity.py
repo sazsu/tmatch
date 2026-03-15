@@ -12,7 +12,7 @@ class ComplaintEntity(DomainEntity[ComplaintID]):
     filed_by: UserID
     filed_against: UserID
     reason: ComplaintReason
-    message: str
+    message: str | None = field(default=None)
 
     @classmethod
     def create(
@@ -20,7 +20,7 @@ class ComplaintEntity(DomainEntity[ComplaintID]):
         filed_by: UserID,
         filed_against: UserID,
         reason: ComplaintReason,
-        message: str,
+        message: str | None = None,
     ) -> "ComplaintEntity":
         complaint = cls(
             filed_by=filed_by,

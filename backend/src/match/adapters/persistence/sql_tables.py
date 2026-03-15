@@ -135,6 +135,7 @@ MATCHES_TABLE = Table(
     ),
     Column("created_at", DateTime(timezone=True), default=utc_now),
     UniqueConstraint("card_id", "matched_card_id", name="unique_match"),
+)
 
 COMPLAINTS_TABLE = Table(
     "complaints_table",
@@ -143,7 +144,7 @@ COMPLAINTS_TABLE = Table(
     Column("filed_by", UUID(as_uuid=True), ForeignKey("users.id")),
     Column("filed_against", UUID(as_uuid=True), ForeignKey("users.id")),
     Column("reason", Enum(ComplaintReason)),
-    Column("message", String),
+    Column("message", String, nullable=True),
     Column("created_at", DateTime(timezone=True), default=utc_now),
     Column("updated_at", DateTime(timezone=True), default=utc_now, onupdate=utc_now),
 )
