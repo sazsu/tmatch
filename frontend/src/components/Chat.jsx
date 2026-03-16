@@ -200,7 +200,7 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
                 <button
                   className={dpBtnClass}
                   onClick={effectiveReady ? () => setShowPlanModal(true) : handleProposeDatePlan}
-                  disabled={(iProposed && !isReady && !TEST_MODE) || proposing}
+                  disabled={(iProposed && !isReady && !MOCK_MODE) || proposing}
                 >
                   {dpBtnLabel}
                 </button>

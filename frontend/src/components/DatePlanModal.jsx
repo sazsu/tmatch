@@ -80,11 +80,11 @@ export const MOCK_PLAN = {
   ],
 }
 
-const NODE_W = 180
-const NODE_H = 64
-const H_GAP  = 48
-const V_GAP  = 56
-const PAD    = 24
+const NODE_W = 210
+const NODE_H = 76
+const H_GAP  = 56
+const V_GAP  = 64
+const PAD    = 32
 
 function typeColor(type) {
   switch (type) {
@@ -265,16 +265,16 @@ export default function DatePlanModal({ plan, onClose }) {
                     {/* Label */}
                     <text
                       x={node.x + node.w / 2}
-                      y={node.y + (node.duration_min > 0 ? 27 : 35)}
-                      textAnchor="middle" fontSize="12" fontWeight="700"
+                      y={node.y + (node.duration_min > 0 ? 30 : 41)}
+                      textAnchor="middle" fontSize="13" fontWeight="700"
                       fill="#0A0A0A" dominantBaseline="middle"
                       fontFamily="inherit"
-                    >{trunc(node.label)}</text>
+                    >{trunc(node.label, 24)}</text>
                     {/* Duration */}
                     {node.duration_min > 0 && (
                       <text
-                        x={node.x + node.w / 2} y={node.y + 46}
-                        textAnchor="middle" fontSize="10" fill="#737373"
+                        x={node.x + node.w / 2} y={node.y + 54}
+                        textAnchor="middle" fontSize="11" fill="#737373"
                         dominantBaseline="middle" fontFamily="inherit"
                       >{node.duration_min} мин</text>
                     )}
@@ -287,8 +287,7 @@ export default function DatePlanModal({ plan, onClose }) {
           {/* Detail panel */}
           {selected && (
             <div className="dp-detail" style={{ '--dp-color': typeColor(selected.type) }}>
-              <button className="dp-detail-close" onClick={() => setSelected(null)}>×</button>
-              <div className="dp-detail-icon">{selected.icon}</div>
+              <button className="dp-detail-close" onClick={() => setSelected(null)}>x</button>
               <div className="dp-detail-type-bar" />
               <h3 className="dp-detail-label">{selected.label}</h3>
               <p  className="dp-detail-desc">{selected.description}</p>

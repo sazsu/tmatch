@@ -15,7 +15,7 @@
   background: #fff;
   border-radius: 16px;
   width: 100%;
-  max-width: 900px;
+  max-width: 1040px;
   max-height: calc(100vh - 32px);
   display: flex;
   flex-direction: column;
@@ -57,7 +57,7 @@
   min-width: 0;
 }
 .dp-title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 800;
   color: #0A0A0A;
   white-space: nowrap;
@@ -127,7 +127,7 @@
 
 /* ── Detail panel ────────────────────────────────────────────────────────── */
 .dp-detail {
-  width: 256px;
+  width: 300px;
   flex-shrink: 0;
   padding: 24px 20px;
   overflow-y: auto;
@@ -148,7 +148,7 @@
   border-radius: 6px;
   width: 28px;
   height: 28px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: #737373;
   cursor: pointer;
@@ -167,14 +167,14 @@
   margin-bottom: 4px;
 }
 .dp-detail-label {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   color: #0A0A0A;
   line-height: 1.25;
   letter-spacing: -0.2px;
 }
 .dp-detail-desc {
-  font-size: 13px;
+  font-size: 14px;
   color: #333;
   line-height: 1.6;
 }
