@@ -288,4 +288,18 @@ export function isAuthenticated() {
   return Boolean(getToken())
 }
 
+export async function proposeDatePlan(chatId) {
+  const res = await fetchWithAuth(`${BASE_URL}/chats/${chatId}/date-plan/propose`, { method: 'POST' })
+  if (!res || !res.ok) return null
+  const data = await res.json()
+  return data.result
+}
+
+export async function getDatePlan(chatId) {
+  const res = await fetchWithAuth(`${BASE_URL}/chats/${chatId}/date-plan`)
+  if (!res || !res.ok) return null
+  const data = await res.json()
+  return data.result
+}
+
 export { setTokens, clearTokens, getToken }

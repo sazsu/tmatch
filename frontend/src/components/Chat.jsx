@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import { getMessages, sendMessage as apiSendMessage, subscribeToChat } from '../services/api'
-import ReportModal from './ReportModal'
+import { getMessages, sendMessage as apiSendMessage, subscribeToChat,
+         proposeDatePlan, getDatePlan } from '../services/api'
+import ReportModal  from './ReportModal'
+import DatePlanModal from './DatePlanModal'
 import './Chat.css'
 
 export default function Chat({ chats, currentUserId, onBlock, onReport }) {
@@ -10,17 +12,20 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
   const [messageInput, setMessageInput]     = useState('')
   const [chatMessages, setChatMessages]     = useState({})
   const [showReport, setShowReport]         = useState(false)
+  const [datePlanStates, setDatePlanStates] = useState({})
+  const [showPlanModal, setShowPlanModal]   = useState(false)
+  const [proposing, setProposing]           = useState(false)
   const messagesEndRef = useRef(null)
   const sseRef         = useRef(null)
 
-  // Автовыбор первого чата
+  // Auto-select first chat
   useEffect(() => {
     if (allChats.length > 0 && !selectedChatId) {
       setSelectedChatId(allChats[0].id)
     }
   }, [allChats])
 
-  // Загрузка сообщений + SSE при смене чата
+  // Load messages + date plan state + SSE on chat change
   useEffect(() => {
     if (!selectedChatId) return
 
@@ -28,22 +33,43 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
       setChatMessages(prev => ({ ...prev, [selectedChatId]: msgs || [] }))
     })
 
-    // Закрываем предыдущее SSE-соединение
+    getDatePlan(selectedChatId).then(state => {
+      if (state) setDatePlanStates(prev => ({ ...prev, [selectedChatId]: state }))
+    })
+
     if (sseRef.current) sseRef.current.close()
 
-    sseRef.current = subscribeToChat(selectedChatId, (msg) => {
+    sseRef.current = subscribeToChat(selectedChatId, (event) => {
+      // Date plan events
+      if (event.type === 'date_plan_ready') {
+        setDatePlanStates(prev => ({
+          ...prev,
+          [selectedChatId]: { status: 'ready', proposed_by: [], plan: event.plan },
+        }))
+        return
+      }
+      if (event.type === 'date_plan_proposed') {
+        setDatePlanStates(prev => ({
+          ...prev,
+          [selectedChatId]: {
+            status: 'pending',
+            proposed_by: event.proposed_by || [],
+            plan: null,
+          },
+        }))
+        return
+      }
+      // Regular chat message
       setChatMessages(prev => {
         const existing = prev[selectedChatId] || []
-        // деdup по реальному id
-        if (existing.some(m => String(m.id) === String(msg.id))) return prev
-        // если есть оптимистичный плейсхолдер — заменяем его вместо добавления нового
+        if (existing.some(m => String(m.id) === String(event.id))) return prev
         const optIdx = existing.findIndex(m => String(m.id).startsWith('opt-'))
         if (optIdx !== -1) {
           const updated = [...existing]
-          updated[optIdx] = msg
+          updated[optIdx] = event
           return { ...prev, [selectedChatId]: updated }
         }
-        return { ...prev, [selectedChatId]: [...existing, msg] }
+        return { ...prev, [selectedChatId]: [...existing, event] }
       })
     })
 
@@ -52,7 +78,7 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
     }
   }, [selectedChatId])
 
-  // Скролл вниз при новых сообщениях
+  // Scroll to bottom on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [chatMessages, selectedChatId])
@@ -63,7 +89,6 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
     const text = messageInput.trim()
     if (!text || !selectedChatId) return
 
-    // Оптимистичное добавление
     const optimistic = {
       id:         `opt-${Date.now()}`,
       owner_id:   currentUserId,
@@ -76,22 +101,31 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
     }))
     setMessageInput('')
 
-    apiSendMessage(selectedChatId, text)
-      .catch(() => {
-        // при ошибке убираем оптимистичный плейсхолдер
-        setChatMessages(prev => ({
-          ...prev,
-          [selectedChatId]: (prev[selectedChatId] || []).filter(
-            m => !String(m.id).startsWith('opt-')
-          ),
-        }))
-      })
+    apiSendMessage(selectedChatId, text).catch(() => {
+      setChatMessages(prev => ({
+        ...prev,
+        [selectedChatId]: (prev[selectedChatId] || []).filter(
+          m => !String(m.id).startsWith('opt-')
+        ),
+      }))
+    })
   }
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      sendMsg()
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg() }
+  }
+
+  const handleProposeDatePlan = async () => {
+    if (proposing) return
+    setProposing(true)
+    try {
+      const result = await proposeDatePlan(selectedChatId)
+      if (result) {
+        setDatePlanStates(prev => ({ ...prev, [selectedChatId]: result }))
+        if (result.status === 'ready') setShowPlanModal(true)
+      }
+    } finally {
+      setProposing(false)
     }
   }
 
@@ -105,7 +139,26 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
     )
   }
 
-  const msgs = chatMessages[selectedChatId] || []
+  const msgs     = chatMessages[selectedChatId] || []
+  const dpState  = datePlanStates[selectedChatId]
+  const dpStatus = dpState?.status
+  const isReady        = dpStatus === 'ready'
+  const iProposed      = dpState?.proposed_by?.includes(String(currentUserId))
+  const partnerWaiting = dpStatus === 'pending' &&
+    dpState?.proposed_by?.some(id => String(id) !== String(currentUserId))
+
+  const dpBtnLabel = proposing          ? '⏳ ...'
+    : isReady                           ? '🗺️ Наш план'
+    : iProposed && !isReady             ? '⏳ Ждём партнёра...'
+    : partnerWaiting                    ? '💝 Принять!'
+    :                                     '💝 Свидание'
+
+  const dpBtnClass = `chat-action-btn dp-propose-btn${
+    isReady        ? ' dp-btn--ready'
+    : partnerWaiting ? ' dp-btn--accept'
+    : iProposed    ? ' dp-btn--waiting'
+    :                ''
+  }`
 
   return (
     <div className="chat-container">
@@ -147,6 +200,13 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
                 <strong>{selectedChat.partnerName}</strong>
               </div>
               <div className="chat-header-actions">
+                <button
+                  className={dpBtnClass}
+                  onClick={isReady ? () => setShowPlanModal(true) : handleProposeDatePlan}
+                  disabled={(iProposed && !isReady) || proposing}
+                >
+                  {dpBtnLabel}
+                </button>
                 <button className="chat-action-btn" onClick={() => setShowReport(true)}>
                   ⚑ Пожаловаться
                 </button>
@@ -205,6 +265,13 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
             setSelectedChatId(null)
           }}
           onClose={() => setShowReport(false)}
+        />
+      )}
+
+      {showPlanModal && dpState?.plan && (
+        <DatePlanModal
+          plan={dpState.plan}
+          onClose={() => setShowPlanModal(false)}
         />
       )}
     </div>
