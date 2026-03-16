@@ -18,7 +18,6 @@ class GetUserByIdHandler(RequestHandler[GetUserById, User]):
         self._identity_provider = identity_provider
 
     async def handle(self, request: GetUserById) -> User:
-        # валидирует токен — бросит исключение если невалиден
         self._identity_provider.get_current_user_id()
 
         user = await self._user_gateway.find_by_id(id=UserID(request.user_id))
