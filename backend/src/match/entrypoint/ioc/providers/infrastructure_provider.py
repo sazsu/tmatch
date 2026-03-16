@@ -5,6 +5,7 @@ from aiogram import Bot
 from dishka import Provider, Scope, WithParents, alias, decorate, provide
 from faststream.kafka import KafkaBroker
 from faststream.security import SASLScram512
+from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -43,9 +44,11 @@ from match.adapters.persistence.sql_transaction_repository import SqlTransaction
 from match.adapters.persistence.sql_user_acl import SqlUserACL
 from match.adapters.persistence.sql_user_gateway import DecoratedSqlUserGateway, SqlUserGateway
 from match.adapters.persistence.sql_user_repository import SqlUserRepository
+from match.adapters.recomendation_gateway import MlRecomendationGateway
 from match.adapters.token_context import JwtTokenContext
 from match.entrypoint.config import Config
 from match.modules.iam.application.ports.user_gateway import UserGateway
+from match.modules.iam.domain.user_events import UserInterestsChanged
 from match.modules.matching.application.ports.match_gateway import MatchGateway
 from match.modules.matching.application.ports.swipe_card_gateway import SwipeCardGateway
 from match.modules.matching.application.ports.swipe_gateway import SwipeGateway
@@ -61,6 +64,7 @@ class HttpAppInfrastructureProvider(Provider):
         registry = NotificationTopicsRegistry()
         registry.add_notification_topics(TransactionCreated, "transaction.created")
         registry.add_notification_topics(SwipeCreated, "swipe.created")
+        registry.add_notification_topics(UserInterestsChanged, "interests.changed")
         return registry
 
     @provide(scope=Scope.APP, provides=KafkaBroker)
@@ -240,3 +244,14 @@ class HttpAppInfrastructureProvider(Provider):
         return DecoratedSqlMatchGateway(
             match_gateway=match_gateway, image_gateway=image_gateway
         )
+
+    @provide(scope=Scope.APP, provides=AsyncClient)
+    async def httpx_client(self) -> AsyncIterable[AsyncClient]:
+        async with AsyncClient() as client:
+            yield client
+
+    @provide(scope=Scope.APP, provides=WithParents[MlRecomendationGateway])
+    def ml_recomendation_gateway(
+        self, client: AsyncClient, config: Config
+    ) -> WithParents[MlRecomendationGateway]:
+        return MlRecomendationGateway(client=client, base_url=config.ml_service.url)

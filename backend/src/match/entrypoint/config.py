@@ -77,6 +77,10 @@ class KafkaConfig(BaseModel):
     username: str = Field(alias="KAFKA_USERNAME", default="")
 
 
+class MlServiceConfig(BaseModel):
+    url: str = Field(alias="ML_SERVICE_URL", default="http://ml-service:8000")
+
+
 class Config(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
@@ -88,3 +92,4 @@ class Config(BaseModel):
     hosts: HostsConfig = Field(default_factory=lambda: HostsConfig(**env))
     telegram: TelegramConfig = Field(default_factory=lambda: TelegramConfig(**env))
     kafka: KafkaConfig = Field(default_factory=lambda: KafkaConfig(**env))
+    ml_service: MlServiceConfig = Field(default_factory=lambda: MlServiceConfig(**env))

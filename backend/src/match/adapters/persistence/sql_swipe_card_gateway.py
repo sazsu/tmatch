@@ -25,13 +25,8 @@ class SqlSwipeCardGateway(SwipeCardGateway):
         result = (await self._session.execute(stmt)).first()
         return self._load(result) if result else None
 
-    async def find_many_random(self, limit: int, exclude_user_id: UserID) -> list[SwipeCard]:
-        stmt = (
-            select(SWIPE_CARD_TABLE)
-            .where(SWIPE_CARD_TABLE.c.user_id != exclude_user_id)
-            .order_by(func.random())
-            .limit(limit=limit)
-        )
+    async def find_by_user_ids(self, user_ids: list[UserID]) -> list[SwipeCard]:
+        stmt = select(SWIPE_CARD_TABLE).where(SWIPE_CARD_TABLE.c.user_id.in_(user_ids))
         result = (await self._session.execute(stmt)).all()
         return [self._load(row) for row in result]
 
@@ -75,10 +70,8 @@ class DecoratedSqlSwipeCardGateway(SwipeCardGateway):
             updated_at=card.updated_at,
         )
 
-    async def find_many_random(self, limit: int, exclude_user_id: UserID) -> list[SwipeCard]:
-        cards = await self._swipe_card_gateway.find_many_random(
-            limit=limit, exclude_user_id=exclude_user_id
-        )
+    async def find_by_user_ids(self, user_ids: list[UserID]) -> list[SwipeCard]:
+        cards = await self._swipe_card_gateway.find_by_user_ids(user_ids)
         return [
             card
             if card.logo_url is None

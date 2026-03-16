@@ -65,7 +65,8 @@ services:
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
       TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
-      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}  
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      ML_SERVICE_URL: ${ML_SERVICE_URL:-}
     networks:
       - "traefik-network"
     healthcheck:

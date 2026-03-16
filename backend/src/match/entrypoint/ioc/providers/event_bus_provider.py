@@ -152,7 +152,9 @@ class HttpAppEventBusProvider(Provider):
         registry.add_notification_handlers(UserCityChanged, ChangeCardCity)
         registry.add_notification_handlers(UserFullnameChanged, ChangeCardFullname)
         registry.add_notification_handlers(UserGenderChanged, ChangeCardGender)
-        registry.add_notification_handlers(UserInterestsChanged, ChangeCardInterests)
+        registry.add_notification_handlers(
+            UserInterestsChanged, ChangeCardInterests, KafkaPublishingHandler
+        )
         registry.add_notification_handlers(UserLogoUrlChanged, ChangeCardLogoUrl)
         registry.add_notification_handlers(TransactionCreated, KafkaPublishingHandler)
         registry.add_notification_handlers(SwipeCreated, KafkaPublishingHandler)
