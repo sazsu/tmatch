@@ -5,7 +5,8 @@ import ReportModal   from './ReportModal'
 import DatePlanModal, { MOCK_PLAN } from './DatePlanModal'
 import './Chat.css'
 
-const TEST_MODE = new URLSearchParams(window.location.search).has('test_plan')
+// TODO: remove MOCK_MODE once backend /date-plan endpoint is live
+const MOCK_MODE = true
 
 export default function Chat({ chats, currentUserId, onBlock, onReport }) {
   const allChats = chats || []
@@ -149,21 +150,12 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
   const partnerWaiting = dpStatus === 'pending' &&
     dpState?.proposed_by?.some(id => String(id) !== String(currentUserId))
 
-  const effectiveReady = TEST_MODE || isReady
-  const effectivePlan  = TEST_MODE ? MOCK_PLAN : dpState?.plan
+  const effectiveReady = MOCK_MODE || isReady
+  const effectivePlan  = MOCK_MODE ? MOCK_PLAN : dpState?.plan
 
-  const dpBtnLabel = proposing             ? '⏳ ...'
-    : effectiveReady                       ? '📋 Открыть план'
-    : iProposed && !isReady                ? '⏳ Ожидаем...'
-    : partnerWaiting                       ? '✓ Принять встречу'
-    :                                        '📅 Встреча'
+  const dpBtnLabel = effectiveReady ? '📋 Открыть план' : proposing ? '⏳ ...' : iProposed && !isReady ? '⏳ Ожидаем...' : partnerWaiting ? '✓ Принять встречу' : '📅 Встреча'
 
-  const dpBtnClass = `chat-action-btn dp-propose-btn${
-    effectiveReady   ? ' dp-btn--ready'
-    : partnerWaiting ? ' dp-btn--accept'
-    : iProposed      ? ' dp-btn--waiting'
-    :                  ''
-  }`
+  const dpBtnClass = `chat-action-btn dp-propose-btn${effectiveReady ? ' dp-btn--ready' : partnerWaiting ? ' dp-btn--accept' : iProposed ? ' dp-btn--waiting' : ''}`
 
   return (
     <div className="chat-container">
