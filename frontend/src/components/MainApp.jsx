@@ -3,11 +3,13 @@ import Profile from './Profile'
 import Matches from './Matches'
 import Chat from './Chat'
 import Stats from './Stats'
+import HomeModal from './HomeModal'
 import { getChats, fileComplaint, getUserById } from '../services/api'
 import './MainApp.css'
 
 export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
   const [activeTab, setActiveTab] = useState('matches')
+  const [showHome, setShowHome] = useState(false)
 
   const handleTabChange = (tab) => {
     setActiveTab(tab)
@@ -105,8 +107,17 @@ export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
 
   return (
     <div className="main-app">
+      {showHome && (
+        <HomeModal
+          onClose={() => setShowHome(false)}
+          onGoMatches={() => { setActiveTab('matches'); setShowHome(false) }}
+        />
+      )}
+      <div className="mobile-topbar">
+        <button className="mobile-brand" onClick={() => setShowHome(true)}>T<span>-Match</span></button>
+      </div>
       <header className="top-nav">
-        <div className="nav-brand">T-Match</div>
+        <button className="nav-brand" onClick={() => setShowHome(true)}>T<span>-Match</span></button>
         <nav className="nav-tabs">
           {tabs.map(tab => (
             <button

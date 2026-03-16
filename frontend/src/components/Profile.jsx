@@ -9,6 +9,7 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
   const [photo, setPhoto] = useState(userProfile?.photo || null)
   const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef(null)
+  const txFileInputRef = useRef(null)
 
   // Edit mode state
   const [editing, setEditing] = useState(false)
@@ -40,7 +41,10 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
     if (ok) {
       // backend возвращает result: null, presigned URL только через GET /users/me
       const user = await getCurrentUser()
-      if (user?.logo_url) setPhoto(user.logo_url)
+      if (user?.logo_url) {
+        setPhoto(user.logo_url)
+        onProfileUpdate?.({ ...userProfile, photo: user.logo_url })
+      }
     }
     setUploading(false)
     e.target.value = ''
@@ -256,17 +260,38 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
           </>
         )}
 
-        {/* Edit / Logout (always visible) */}
-        <div className="profile-section profile-bottom-actions">
-          {!editing && (
-            <button className="profile-save-btn" onClick={handleEditOpen}>
-              Редактировать профиль
+        {/* Edit / Logout (view mode only) */}
+        {!editing && (
+          <div className="profile-section profile-bottom-actions">
+            <div className="profile-actions-row">
+              <button className="profile-save-btn" onClick={handleEditOpen}>
+                Редактировать профиль
+              </button>
+              <button
+                className="profile-upload-tx-btn"
+                onClick={() => txFileInputRef.current?.click()}
+                title="Загрузить транзакции"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="2"
+                  strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </button>
+            </div>
+            <input
+              ref={txFileInputRef}
+              type="file"
+              accept=".csv,.xlsx,.xls,.json,.txt"
+              style={{ display: 'none' }}
+            />
+            <button className="profile-logout-btn" onClick={onLogout}>
+              Выйти из профиля
             </button>
-          )}
-          <button className="profile-logout-btn" onClick={onLogout}>
-            Выйти из профиля
-          </button>
-        </div>
+          </div>
+        )}
 
       </div>
     </div>

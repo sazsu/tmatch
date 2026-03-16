@@ -31,9 +31,51 @@
   margin-right: 36px;
   letter-spacing: -0.5px;
   flex-shrink: 0;
+  /* button reset */
+  border: none;
+  background: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+  font-family: inherit;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+}
+
+.nav-brand:hover {
+  background: var(--yellow-light);
+  transform: scale(1.03);
+}
+
+.nav-brand:active {
+  transform: scale(0.97);
 }
 
 .nav-brand span {
+  color: var(--yellow);
+}
+
+/* ── Mobile-only top bar (hidden on desktop) ─────────────────────────── */
+.mobile-topbar {
+  display: none;
+}
+
+.mobile-brand {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--dark);
+  letter-spacing: -0.5px;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1;
+}
+
+.mobile-brand span {
   color: var(--yellow);
 }
 
@@ -145,12 +187,46 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────── */
+/* ── MEDIUM LAPTOP: Compact desktop nav (768–1100px) ─────────────────── */
+/* ─────────────────────────────────────────────────────────────────────── */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .top-nav {
+    padding: 0 16px;
+    height: 56px;
+  }
+
+  .nav-brand {
+    font-size: 17px;
+    margin-right: 12px;
+  }
+
+  .nav-tab {
+    padding: 7px 10px;
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────── */
 /* ── MOBILE: Bottom Navigation ───────────────────────────────────────── */
 /* ─────────────────────────────────────────────────────────────────────── */
 @media (max-width: 767px) {
   .main-app {
     flex-direction: column;
     /* main-content goes first (order: 1), nav goes last (order: 2) */
+  }
+
+  .mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    order: 0;
+    height: 48px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.97);
+    border-bottom: 1px solid var(--gray-border);
+    padding: 0 20px;
+    padding-top: env(safe-area-inset-top, 0px);
   }
 
   /* Nav moves to bottom via flex ordering — no position: fixed needed */
@@ -240,6 +316,98 @@
   .main-content {
     order: 1;
     padding: 12px 14px;
+    max-width: 100%;
+    margin: 0;
+    animation: none;
+    background-image: none;
+  }
+
+  .main-content--chat {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────── */
+/* ── PHONE LANDSCAPE: Icons-only bottom nav for phones in landscape ───── */
+/* ─────────────────────────────────────────────────────────────────────── */
+@media (orientation: landscape) and (max-height: 500px) {
+  .main-app {
+    flex-direction: column;
+  }
+
+  .top-nav {
+    order: 2;
+    position: static;
+    height: auto;
+    min-height: 44px;
+    padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--gray-border);
+    border-bottom: none;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    animation: none;
+    flex-shrink: 0;
+  }
+
+  .nav-brand {
+    display: none;
+  }
+
+  .nav-tabs {
+    order: 1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+
+  .nav-tab {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 4px;
+    border-radius: 0;
+    min-height: 44px;
+    color: var(--gray-text);
+    font-size: 11px;
+  }
+
+  .nav-tab-label {
+    display: none; /* icons only — landscape phones have no vertical space */
+  }
+
+  .nav-tab.active {
+    background: none;
+    color: var(--dark);
+    font-weight: 700;
+  }
+
+  .nav-tab.active .nav-tab-icon {
+    transform: scale(1.18);
+  }
+
+  .nav-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--yellow);
+  }
+
+  .main-content {
+    order: 1;
+    padding: 8px 12px;
     max-width: 100%;
     margin: 0;
     animation: none;

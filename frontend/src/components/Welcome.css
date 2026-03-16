@@ -87,6 +87,10 @@
   animation-delay: 0.15s;
 }
 
+.welcome-title span {
+  color: var(--yellow);
+}
+
 .welcome-subtitle {
   color: var(--gray-text);
   margin-bottom: 48px;

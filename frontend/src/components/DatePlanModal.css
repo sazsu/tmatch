@@ -163,7 +163,7 @@
   width: 28px;
   height: 4px;
   border-radius: 2px;
-  background: var(--dp-color, #FFDD2D);
+  background: var(--dp-color, var(--yellow));
   margin-bottom: 4px;
 }
 .dp-detail-label {
@@ -179,7 +179,7 @@
   line-height: 1.6;
 }
 .dp-detail-tip {
-  background: #FFDD2D;
+  background: var(--yellow);
   border-radius: 8px;
   padding: 10px 12px;
   font-size: 12px;

@@ -236,3 +236,11 @@
 .modal-btn--cancel:hover {
   background: #ebebeb;
 }
+
+@media (max-width: 767px) {
+  /* Prevent iOS auto-zoom on focus */
+  .report-textarea,
+  .report-option {
+    font-size: 16px;
+  }
+}

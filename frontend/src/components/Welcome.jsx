@@ -69,7 +69,7 @@ export default function Welcome({ onLogin }) {
         <div className="welcome-logo">
           <img src={logo} alt="T-Match" className="welcome-logo-img" />
         </div>
-        <h1 className="welcome-title">T-Match</h1>
+        <h1 className="welcome-title">T<span>-Match</span></h1>
         <p className="welcome-subtitle">Знакомства на основе реального образа жизни</p>
 
         {!showAuth ? (

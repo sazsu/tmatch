@@ -360,6 +360,44 @@
   gap: 8px;
 }
 
+.profile-actions-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.profile-actions-row .profile-save-btn {
+  flex: 1;
+  width: auto;
+}
+
+.profile-upload-tx-btn {
+  width: 48px;
+  min-height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--gray-border);
+  border-radius: var(--radius-md);
+  background: var(--gray-bg);
+  color: var(--gray-text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.profile-upload-tx-btn:hover {
+  border-color: var(--yellow);
+  background: var(--yellow-light);
+  color: var(--dark);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 12px rgba(245, 197, 24, 0.2);
+}
+
+.profile-upload-tx-btn:active {
+  transform: translateY(0);
+}
+
 /* ── Gender select (edit mode) ── */
 .profile-gender-select {
   display: flex;

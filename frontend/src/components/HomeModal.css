@@ -1,0 +1,425 @@
+/* ── Overlay ──────────────────────────────────────────────────────────── */
+.hm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  background: rgba(10, 10, 10, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: hm-bg-in 0.3s ease both;
+}
+
+@keyframes hm-bg-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Sheet ────────────────────────────────────────────────────────────── */
+.hm-sheet {
+  width: 100%;
+  max-width: 680px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  background: #0A0A0A;
+  border-radius: 24px 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: hm-sheet-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  position: relative;
+}
+
+@keyframes hm-sheet-in {
+  from { transform: translateY(100%); opacity: 0.6; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* ── Close button ────────────────────────────────────────────────────── */
+.hm-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+
+.hm-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  transform: scale(1.08);
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────── */
+.hm-hero {
+  position: relative;
+  padding: 48px 28px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Glowing orbs in background */
+.hm-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+}
+
+.hm-orb--1 {
+  width: 260px;
+  height: 260px;
+  background: rgba(245, 197, 24, 0.18);
+  top: -80px;
+  left: -60px;
+  animation: hm-orb-float 6s ease-in-out infinite;
+}
+
+.hm-orb--2 {
+  width: 200px;
+  height: 200px;
+  background: rgba(245, 197, 24, 0.1);
+  bottom: -40px;
+  right: -40px;
+  animation: hm-orb-float 8s ease-in-out infinite reverse;
+}
+
+@keyframes hm-orb-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%       { transform: translate(12px, -16px) scale(1.06); }
+}
+
+/* Logo */
+.hm-logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  animation: hm-pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+
+@keyframes hm-pop-in {
+  from { opacity: 0; transform: scale(0.7) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.hm-logo-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 8px 24px rgba(245, 197, 24, 0.4);
+}
+
+.hm-logo-text {
+  font-size: 36px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -1.5px;
+  line-height: 1;
+}
+
+.hm-logo-text span {
+  color: var(--yellow);
+}
+
+/* Tagline */
+.hm-tagline {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1.5;
+  margin-bottom: 28px;
+  animation: hm-fade-up 0.5s ease 0.2s both;
+}
+
+/* Stats row */
+.hm-stats {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  animation: hm-fade-up 0.5s ease 0.3s both;
+}
+
+.hm-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.hm-stat-num {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.hm-stat-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.hm-stat-divider {
+  width: 1px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ── Body ─────────────────────────────────────────────────────────────── */
+.hm-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  background: #f5f5f5;
+  border-radius: 20px 20px 0 0;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ── Section ──────────────────────────────────────────────────────────── */
+.hm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hm-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* ── Features ─────────────────────────────────────────────────────────── */
+.hm-features {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hm-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  animation: hm-fade-up 0.45s ease both;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+@keyframes hm-fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hm-feature-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  background: var(--yellow-light);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0A0A0A;
+}
+
+.hm-feature-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0A0A0A;
+  margin-bottom: 3px;
+  letter-spacing: -0.2px;
+}
+
+.hm-feature-desc {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* ── FAQ ──────────────────────────────────────────────────────────────── */
+.hm-faq {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hm-faq-item {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.hm-faq-q {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: none;
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0A0A0A;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.hm-faq-q:hover {
+  background: var(--yellow-light);
+}
+
+.hm-faq-chevron {
+  flex-shrink: 0;
+  color: #999;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hm-faq-item--open .hm-faq-chevron {
+  transform: rotate(180deg);
+  color: #0A0A0A;
+}
+
+.hm-faq-a-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hm-faq-item--open .hm-faq-a-wrap {
+  grid-template-rows: 1fr;
+}
+
+.hm-faq-a {
+  overflow: hidden;
+  font-size: 13px;
+  color: #555;
+  line-height: 1.6;
+  padding: 0 16px;
+  transition: padding 0.3s ease;
+}
+
+.hm-faq-item--open .hm-faq-a {
+  padding: 0 16px 14px;
+}
+
+/* ── CTA ──────────────────────────────────────────────────────────────── */
+.hm-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.hm-cta-btn {
+  width: 100%;
+  max-width: 340px;
+  padding: 16px 24px;
+  border: none;
+  border-radius: 16px;
+  background: var(--yellow-gradient);
+  color: #0A0A0A;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: -0.2px;
+  box-shadow: 0 6px 24px rgba(245, 197, 24, 0.45);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.hm-cta-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0);
+  transition: background 0.15s;
+}
+
+.hm-cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 32px rgba(245, 197, 24, 0.55);
+}
+
+.hm-cta-btn:hover::after {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hm-cta-btn:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 4px 16px rgba(245, 197, 24, 0.35);
+}
+
+.hm-cta-note {
+  font-size: 12px;
+  color: #aaa;
+  font-weight: 500;
+}
+
+/* ── DESKTOP: wider sheet ─────────────────────────────────────────────── */
+@media (min-width: 640px) {
+  .hm-overlay {
+    align-items: center;
+  }
+
+  .hm-sheet {
+    max-height: 88vh;
+    max-height: 88dvh;
+    border-radius: 24px;
+    margin: 16px;
+    animation: hm-sheet-in-desktop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes hm-sheet-in-desktop {
+    from { opacity: 0; transform: scale(0.94) translateY(12px); }
+    to   { opacity: 1; transform: scale(1)    translateY(0); }
+  }
+
+  .hm-hero {
+    padding: 52px 48px 36px;
+  }
+
+  .hm-body {
+    padding: 32px 40px;
+  }
+
+  .hm-features {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
