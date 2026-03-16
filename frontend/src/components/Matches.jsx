@@ -1,7 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { getRandomCard, makeSwipe } from '../services/api'
+import { getCards, makeSwipe } from '../services/api'
 import ReportModal from './ReportModal'
 import './Matches.css'
+
+const BATCH_SIZE = 10
+const REFETCH_THRESHOLD = 3
 
 function normalizeCard(card) {
   return {
@@ -24,27 +27,59 @@ export default function Matches({ onMatch, onReport, addAuditEvent }) {
   const [swipeDirection, setSwipeDirection] = useState(null)
   const [showReport, setShowReport] = useState(false)
   const [empty, setEmpty] = useState(false)
+
+  const queue = useRef([])
+  const isFetching = useRef(false)
   const startX = useRef(0)
 
-  const loadNextCard = useCallback(async () => {
+  const fetchBatch = useCallback(async () => {
+    if (isFetching.current) return
+    isFetching.current = true
+    try {
+      const cards = await getCards(BATCH_SIZE)
+      if (cards?.length) {
+        queue.current = [...queue.current, ...cards.map(normalizeCard)]
+      }
+    } finally {
+      isFetching.current = false
+    }
+  }, [])
+
+  const advanceQueue = useCallback(async () => {
+    // Refetch in background when queue is running low
+    if (queue.current.length <= REFETCH_THRESHOLD && !isFetching.current) {
+      fetchBatch()
+    }
+
+    if (queue.current.length === 0) {
+      setEmpty(true)
+      setCurrentCard(null)
+      return
+    }
+
+    const [next, ...rest] = queue.current
+    queue.current = rest
+    setCurrentCard(next)
+    setEmpty(false)
+  }, [fetchBatch])
+
+  // Initial load
+  useEffect(() => {
+    const init = async () => {
+      await fetchBatch()
+      setLoading(false)
+      advanceQueue()
+    }
+    init()
+  }, []) // eslint-disable-line
+
+  const loadNextCard = useCallback(() => {
     setTransitioning(true)
     setDragOffset(0)
     setSwipeDirection(null)
-    const raw = await getRandomCard()
-    if (!raw) {
-      setEmpty(true)
-      setCurrentCard(null)
-    } else {
-      setCurrentCard(normalizeCard(raw))
-      setEmpty(false)
-    }
-    setLoading(false)
+    advanceQueue()
     setTransitioning(false)
-  }, [])
-
-  useEffect(() => {
-    loadNextCard()
-  }, []) // eslint-disable-line
+  }, [advanceQueue])
 
   const animateAndNext = async (dir, card, direction) => {
     setSwipeDirection(dir)
