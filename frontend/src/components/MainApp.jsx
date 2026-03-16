@@ -7,12 +7,9 @@ import { getChats, fileComplaint, getUserById } from '../services/api'
 import './MainApp.css'
 
 export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
-  const VALID_TABS = ['profile', 'matches', 'chat', 'stats']
-  const savedTab = localStorage.getItem('activeTab')
-  const [activeTab, setActiveTab] = useState(VALID_TABS.includes(savedTab) ? savedTab : 'matches')
+  const [activeTab, setActiveTab] = useState('matches')
 
   const handleTabChange = (tab) => {
-    localStorage.setItem('activeTab', tab)
     setActiveTab(tab)
   }
 
