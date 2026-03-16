@@ -124,7 +124,7 @@ export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
         </nav>
       </header>
 
-      <main className="main-content">
+      <main className={`main-content${activeTab === 'chat' ? ' main-content--chat' : ''}`}>
         {activeTab === 'profile' && (
           <Profile userProfile={userProfile} onLogout={onLogout} onProfileUpdate={onProfileUpdate} />
         )}

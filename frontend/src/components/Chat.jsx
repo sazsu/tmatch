@@ -21,9 +21,9 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
   const messagesEndRef = useRef(null)
   const sseRef         = useRef(null)
 
-  // Auto-select first chat
+  // Auto-select first chat (desktop only — mobile shows list first)
   useEffect(() => {
-    if (allChats.length > 0 && !selectedChatId) {
+    if (allChats.length > 0 && !selectedChatId && window.innerWidth > 767) {
       setSelectedChatId(allChats[0].id)
     }
   }, [allChats])
@@ -158,7 +158,7 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
   const dpBtnClass = `chat-action-btn dp-propose-btn${effectiveReady ? ' dp-btn--ready' : partnerWaiting ? ' dp-btn--accept' : iProposed ? ' dp-btn--waiting' : ''}`
 
   return (
-    <div className="chat-container">
+    <div className="chat-container" data-selected={selectedChatId ? 'true' : 'false'}>
       <div className="chat-sidebar">
         <div className="chat-sidebar-header">
           <h2>Мои <span className="accent-text">мэтчи</span></h2>
@@ -194,6 +194,11 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
           <>
             <div className="chat-header">
               <div className="chat-header-info">
+                <button className="chat-back-btn" onClick={() => setSelectedChatId(null)} aria-label="Назад">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="15 18 9 12 15 6"/>
+                  </svg>
+                </button>
                 <strong>{selectedChat.partnerName}</strong>
               </div>
               <div className="chat-header-actions">
