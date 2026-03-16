@@ -58,6 +58,13 @@ services:
       KAFKA_PORT: ${KAFKA_PORT:-}
       KAFKA_USERNAME: ${KAFKA_USERNAME:-}
       KAFKA_PASSWORD: ${KAFKA_PASSWORD:-}
+      REDIS_HOST: ${REDIS_HOST:-}
+      REDIS_PORT: ${REDIS_PORT:-}
+      REDIS_USERNAME: ${REDIS_USERNAME:-}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      QDRANT_HOST: ${QDRANT_HOST:-}
+      QDRANT_PORT: ${QDRANT_PORT:-}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
     networks:
       - traefik-network
   
@@ -65,6 +72,14 @@ services:
     image: registry.prodcontest.com:443/team-16/tmatch/ml:${IMAGE_TAG:-latest}
     command: ["suggestions", "start-uvicorn-server"]
     restart: unless-stopped
+    environment:
+      REDIS_HOST: ${REDIS_HOST:-}
+      REDIS_PORT: ${REDIS_PORT:-}
+      REDIS_USERNAME: ${REDIS_USERNAME:-}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      QDRANT_HOST: ${QDRANT_HOST:-}
+      QDRANT_PORT: ${QDRANT_PORT:-}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
     networks:
       - traefik-network
     healthcheck:

@@ -22,7 +22,7 @@ services:
       interval: 10s
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
-  
+
   worker:
     build: .
     command: ["suggestions", "start-faststream-server"]
@@ -32,6 +32,13 @@ services:
       KAFKA_PORT: ${KAFKA_PORT:-}
       KAFKA_USERNAME: ${KAFKA_USERNAME:-}
       KAFKA_PASSWORD: ${KAFKA_PASSWORD:-}
+      REDIS_HOST: ${REDIS_HOST:-}
+      REDIS_PORT: ${REDIS_PORT:-}
+      REDIS_USERNAME: ${REDIS_USERNAME:-}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      QDRANT_HOST: ${QDRANT_HOST:-}
+      QDRANT_PORT: ${QDRANT_PORT:-}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
     networks:
       - traefik-network
 
@@ -39,6 +46,14 @@ services:
     build: .
     command: ["suggestions", "start-uvicorn-server"]
     restart: unless-stopped
+    environment:
+      REDIS_HOST: ${REDIS_HOST:-}
+      REDIS_PORT: ${REDIS_PORT:-}
+      REDIS_USERNAME: ${REDIS_USERNAME:-}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      QDRANT_HOST: ${QDRANT_HOST:-}
+      QDRANT_PORT: ${QDRANT_PORT:-}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
     networks:
       - traefik-network
     healthcheck:
@@ -49,3 +64,4 @@ services:
       traefik.http.routers.ml-backend.rule: PathPrefix(`/`)
       traefik.http.routers.ml-backend.entrypoints: web
       traefik.http.services.ml-backend.loadbalancer.server.port: 8000
+

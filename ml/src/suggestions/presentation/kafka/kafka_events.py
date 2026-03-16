@@ -29,3 +29,8 @@ class TransactionCreated(BaseModel):
     transaction_rk: str
     merchant_type_code: str
     real_transaction_datetime: datetime
+
+
+class UserInterestsChanged(BaseModel):
+    id: UserID
+    interests: list[str]
