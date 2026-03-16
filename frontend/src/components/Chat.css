@@ -1,7 +1,8 @@
 /* ── Chat Layout ─────────────────────────────────────────────────────── */
 .chat-container {
   display: flex;
-  height: 100%;
+  flex: 1;
+  min-height: 0; /* allow flex shrinking */
   background: #fff;
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-md);
@@ -50,6 +51,8 @@
 .chat-list {
   flex: 1;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 8px 0;
 }
 
@@ -204,6 +207,7 @@
   padding: 20px 22px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 10px;

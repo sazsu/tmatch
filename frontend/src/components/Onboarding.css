@@ -116,7 +116,7 @@
   border: none;
   border-radius: var(--radius-md);
   background: var(--gray-input);
-  font-size: 15px;
+  font-size: 16px; /* ≥16px prevents iOS/Android auto-zoom on focus */
   color: var(--dark);
   outline: none;
   transition: box-shadow 0.2s, background 0.2s;

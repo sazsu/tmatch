@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import './DatePlanModal.css'
 
 export const MOCK_PLAN = {
@@ -167,7 +168,7 @@ function trunc(str, max = 22) {
   return str.length > max ? str.slice(0, max - 1) + '…' : str
 }
 
-export default function DatePlanModal({ plan, onClose }) {
+function DatePlanModalInner({ plan, onClose }) {
   const [selected, setSelected] = useState(null)
   const { nodes, edges, svgW, svgH } = buildLayout(plan.nodes)
 
@@ -303,4 +304,8 @@ export default function DatePlanModal({ plan, onClose }) {
       </div>
     </div>
   )
+}
+
+export default function DatePlanModal(props) {
+  return createPortal(<DatePlanModalInner {...props} />, document.body)
 }

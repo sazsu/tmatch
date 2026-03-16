@@ -71,6 +71,8 @@
   overflow: hidden;
   cursor: grab;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: none; /* prevents browser scroll interference during swipe */
   position: relative;
   transition: box-shadow 0.2s ease;
   border: 1px solid rgba(0,0,0,0.04);
@@ -98,6 +100,7 @@
   letter-spacing: 1.5px;
   text-transform: uppercase;
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   pointer-events: none;
 }
 

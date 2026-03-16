@@ -106,6 +106,7 @@
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 28px;
   max-width: 860px;
   margin: 0 auto;
@@ -122,6 +123,10 @@
   max-width: 100%;
   background-image: none;
   animation: none;
+  /* Make it a flex container so chat-container fills it with flex: 1 */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* override overflow-y: auto */
 }
 
 /* ── Premium tab ── */
@@ -243,5 +248,8 @@
 
   .main-content--chat {
     padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
 }
