@@ -16,8 +16,11 @@ from starlette.requests import Request
 from types_aiobotocore_s3.client import S3Client
 
 from match import Commiter
-from match.adapters.kafka.publishing_handler import KafkaPublishingHandler
-from match.adapters.kafka.topics_registry import NotificationTopicsRegistry
+from match.adapters.kafka.publishing_handlers import (
+    SwipeCreatedHandler,
+    TransactionCreatedHandler,
+    UserInterestsChangedHandler,
+)
 from match.adapters.persistence.s3_image_gateway import S3ImageGateway
 from match.adapters.persistence.sql_chat_gateway import SqlChatGateway
 from match.adapters.persistence.sql_chat_repository import SqlChatRepository
@@ -48,25 +51,14 @@ from match.adapters.recomendation_gateway import MlRecomendationGateway
 from match.adapters.token_context import JwtTokenContext
 from match.entrypoint.config import Config
 from match.modules.iam.application.ports.user_gateway import UserGateway
-from match.modules.iam.domain.user_events import UserInterestsChanged
 from match.modules.matching.application.ports.match_gateway import MatchGateway
 from match.modules.matching.application.ports.swipe_card_gateway import SwipeCardGateway
 from match.modules.matching.application.ports.swipe_gateway import SwipeGateway
-from match.modules.matching.domain.swipe_events import SwipeCreated
-from match.modules.transactions.domain.transaction_events import TransactionCreated
 from match.presentation.http.http_identity_provider import HttpIdentityProvider
 from match.presentation.http.sse_streaming import SSEBroker
 
 
 class HttpAppInfrastructureProvider(Provider):
-    @provide(scope=Scope.APP, provides=NotificationTopicsRegistry)
-    def provide_notification_topics_registry(self) -> NotificationTopicsRegistry:
-        registry = NotificationTopicsRegistry()
-        registry.add_notification_topics(TransactionCreated, "transaction.created")
-        registry.add_notification_topics(SwipeCreated, "swipe.created")
-        registry.add_notification_topics(UserInterestsChanged, "interests.changed")
-        return registry
-
     @provide(scope=Scope.APP, provides=KafkaBroker)
     async def kafka_broker(self, config: Config) -> AsyncIterable[KafkaBroker]:
         broker = KafkaBroker(
@@ -79,11 +71,23 @@ class HttpAppInfrastructureProvider(Provider):
         yield broker
         await broker.stop()
 
-    @provide(scope=Scope.APP, provides=KafkaPublishingHandler)
-    def kafka_publishing_handler(
-        self, broker: KafkaBroker, topics_registry: NotificationTopicsRegistry
-    ) -> KafkaPublishingHandler:
-        return KafkaPublishingHandler(broker=broker, topics_registry=topics_registry)
+    @provide(scope=Scope.REQUEST, provides=SwipeCreatedHandler)
+    def swipe_created_handler(
+        self, kafka_broker: KafkaBroker, swipe_card_gateway: SqlSwipeCardGateway
+    ) -> SwipeCreatedHandler:
+        return SwipeCreatedHandler(kafka_broker=kafka_broker, card_gateway=swipe_card_gateway)
+
+    @provide(scope=Scope.REQUEST, provides=UserInterestsChangedHandler)
+    def user_interests_changed_handler(
+        self, kafka_broker: KafkaBroker
+    ) -> UserInterestsChangedHandler:
+        return UserInterestsChangedHandler(kafka_broker=kafka_broker)
+
+    @provide(scope=Scope.REQUEST, provides=TransactionCreatedHandler)
+    def transaction_created_handler(
+        self, kafka_broker: KafkaBroker
+    ) -> TransactionCreatedHandler:
+        return TransactionCreatedHandler(kafka_broker=kafka_broker)
 
     @provide(scope=Scope.APP, provides=AioSession)
     def aiobotocore_session(self) -> AioSession:

@@ -2,7 +2,11 @@ from dishka import Provider, Scope, WithParents, provide
 from dishka.async_container import AsyncContainer
 
 from match import Resolver
-from match.adapters.kafka.publishing_handler import KafkaPublishingHandler
+from match.adapters.kafka.publishing_handlers import (
+    SwipeCreatedHandler,
+    TransactionCreatedHandler,
+    UserInterestsChangedHandler,
+)
 from match.adapters.telegram import ComplaintNotifier
 from match.entrypoint.event_bus.dispatcher import Dispatcher
 from match.entrypoint.event_bus.registry import Registry
@@ -153,11 +157,11 @@ class HttpAppEventBusProvider(Provider):
         registry.add_notification_handlers(UserFullnameChanged, ChangeCardFullname)
         registry.add_notification_handlers(UserGenderChanged, ChangeCardGender)
         registry.add_notification_handlers(
-            UserInterestsChanged, ChangeCardInterests, KafkaPublishingHandler
+            UserInterestsChanged, ChangeCardInterests, UserInterestsChangedHandler
         )
         registry.add_notification_handlers(UserLogoUrlChanged, ChangeCardLogoUrl)
-        registry.add_notification_handlers(TransactionCreated, KafkaPublishingHandler)
-        registry.add_notification_handlers(SwipeCreated, KafkaPublishingHandler)
+        registry.add_notification_handlers(TransactionCreated, TransactionCreatedHandler)
+        registry.add_notification_handlers(SwipeCreated, SwipeCreatedHandler)
 
         # Transactions
         registry.add_request_handler(CreateBatchTransactions, CreateBatchTransactionHandler)

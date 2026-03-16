@@ -16,7 +16,7 @@ class SwipeDirection(str, Enum):
 class SwipeCreated(BaseModel):
     id: UUID
     swiper_id: UserID
-    card_id: UUID
+    swiped_user_id: UserID
     direction: SwipeDirection
 
 

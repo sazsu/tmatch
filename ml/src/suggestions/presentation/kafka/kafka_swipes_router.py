@@ -7,7 +7,6 @@ from suggestions.application.operations.notifications.record_swipe import (
     RecordSwipeHandler,
 )
 from suggestions.presentation.kafka.kafka_events import SwipeCreated, SwipeDirection
-from suggestions.shared.user_id import UserID
 
 SWIPES_ROUTER = KafkaRouter()
 
@@ -21,5 +20,5 @@ async def process_swipe(msg: SwipeCreated, handler: FromDishka[RecordSwipeHandle
         else InteractionType.DISLIKE
     )
     await handler.handle(
-        RecordSwipe(swiper_id=msg.swiper_id, candidate_id=UserID(msg.card_id), action=action)
+        RecordSwipe(swiper_id=msg.swiper_id, candidate_id=msg.swiped_user_id, action=action)
     )
