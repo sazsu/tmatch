@@ -85,6 +85,10 @@ from match.modules.matching.application.operations.queries.get_swipe_card import
     GetSwipeCard,
     GetSwipeCardHandler,
 )
+from match.modules.matching.application.operations.queries.get_swipe_cards import (
+    GetSwipeCards,
+    GetSwipeCardsHandler,
+)
 from match.modules.matching.application.operations.queries.get_viewed_cards import (
     GetViewedCards,
     GetViewedCardsHandler,
@@ -160,6 +164,7 @@ class HttpAppEventBusProvider(Provider):
         registry.add_notification_handlers(ComplaintCreated, ComplaintNotifier)
         # Matching
         registry.add_request_handler(GetSwipeCard, GetSwipeCardHandler)
+        registry.add_request_handler(GetSwipeCards, GetSwipeCardsHandler)
         registry.add_request_handler(MakeSwipe, MakeSwipeHandler)
         registry.add_request_handler(GetViewedCards, GetViewedCardsHandler)
         registry.add_request_handler(GetOutgoingLikes, GetOutgoingLikesHandler)
