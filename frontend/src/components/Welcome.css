@@ -1,26 +1,72 @@
+/* ── Welcome Page ─────────────────────────────────────────────────────── */
 .welcome {
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   background: #fff;
+  position: relative;
+  overflow: hidden;
 }
 
+/* Decorative background blobs */
+.welcome::before {
+  content: '';
+  position: absolute;
+  top: -160px;
+  right: -160px;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(245, 197, 24, 0.14) 0%, transparent 68%);
+  pointer-events: none;
+  animation: blobFloat 8s ease-in-out infinite alternate;
+}
+
+.welcome::after {
+  content: '';
+  position: absolute;
+  bottom: -120px;
+  left: -120px;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(245, 197, 24, 0.09) 0%, transparent 68%);
+  pointer-events: none;
+  animation: blobFloat 10s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes blobFloat {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(20px, 20px) scale(1.08); }
+}
+
+/* ── Content ── */
 .welcome-content {
   text-align: center;
-  max-width: 400px;
-  padding: 40px 20px;
+  max-width: 440px;
+  width: 100%;
+  padding: 40px 24px;
+  padding-bottom: 160px; /* space for sponsors strip */
+  position: relative;
+  z-index: 1;
+  animation: fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* ── Logo ── */
 .welcome-logo {
-  width: 80px;
-  height: 80px;
-  border-radius: 20px;
+  width: 96px;
+  height: 96px;
+  border-radius: 26px;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 24px;
+  margin: 0 auto 28px;
+  box-shadow:
+    0 8px 32px rgba(245, 197, 24, 0.4),
+    0 2px 8px rgba(0, 0, 0, 0.08);
+  animation: popIn 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: 0.1s;
 }
 
 .welcome-logo-img {
@@ -29,75 +75,291 @@
   object-fit: cover;
 }
 
+/* ── Title ── */
 .welcome-title {
-  font-size: 32px;
-  font-weight: 600;
-  margin-bottom: 8px;
+  font-size: 44px;
+  font-weight: 800;
+  margin-bottom: 12px;
   color: var(--dark);
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  animation: fadeInUp 0.6s ease both;
+  animation-delay: 0.15s;
 }
 
 .welcome-subtitle {
   color: var(--gray-text);
-  margin-bottom: 40px;
+  margin-bottom: 48px;
   font-size: 16px;
+  line-height: 1.6;
+  animation: fadeInUp 0.6s ease both;
+  animation-delay: 0.25s;
 }
 
+/* ── Start button ── */
+.btn-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--yellow-gradient);
+  color: var(--dark);
+  border: none;
+  padding: 17px 44px;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: var(--shadow-yellow);
+  animation: fadeInUp 0.6s ease both;
+  animation-delay: 0.35s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-start::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.25), rgba(255,255,255,0));
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.btn-start:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 36px rgba(245, 197, 24, 0.55);
+}
+
+.btn-start:hover::before {
+  opacity: 1;
+}
+
+.btn-start:active {
+  transform: translateY(-1px);
+}
+
+.btn-start-arrow {
+  font-size: 18px;
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-start:hover .btn-start-arrow {
+  transform: translateX(5px);
+}
+
+/* ── Auth section (after "Начать") ── */
 .auth-buttons {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  animation: fadeInUp 0.45s ease both;
 }
 
 .auth-label {
   color: var(--gray-text);
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
   margin-bottom: 4px;
 }
 
 .auth-options {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   justify-content: center;
+  flex-wrap: wrap;
 }
 
 .auth-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 20px;
-  border: 1px solid var(--gray-border);
-  border-radius: 12px;
+  gap: 10px;
+  padding: 13px 22px;
+  border: 1.5px solid var(--gray-border);
+  border-radius: 14px;
   background: #fff;
   font-size: 14px;
   font-weight: 500;
   color: var(--dark);
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: var(--shadow-sm);
 }
 
 .auth-btn:hover {
   border-color: var(--yellow);
-  box-shadow: 0 2px 8px rgba(245, 197, 24, 0.15);
+  box-shadow: 0 4px 20px rgba(245, 197, 24, 0.22);
+  transform: translateY(-2px);
+}
+
+.auth-btn:active {
+  transform: translateY(0);
 }
 
 .auth-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--yellow);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 700;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
 }
 
-.auth-icon.auth-ya {
-  background: #fc3f1d;
+.auth-icon.auth-ya  { background: #fc3f1d; }
+.auth-icon.auth-google { background: #fff; border: 1px solid #e8e8e8; }
+.auth-icon.auth-gh  { background: #1a1a1a; }
+
+/* Sponsor badge — содержит SVG */
+.sponsor-logo-badge {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-.auth-icon.auth-vk {
-  background: #0077ff;
+/* ── Sponsors section ───────────────────────────────────────────────────── */
+.sponsors-section {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 0 18px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--gray-border);
+  z-index: 10;
+}
+
+.sponsors-label {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--gray-text);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.sponsors-ticker {
+  overflow: hidden;
+  position: relative;
+}
+
+/* Fade edges */
+.sponsors-ticker::before,
+.sponsors-ticker::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 80px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sponsors-ticker::before {
+  left: 0;
+  background: linear-gradient(to right, rgba(255,255,255,0.98), transparent);
+}
+
+.sponsors-ticker::after {
+  right: 0;
+  background: linear-gradient(to left, rgba(255,255,255,0.98), transparent);
+}
+
+.sponsors-track {
+  display: flex;
+  gap: 0;
+  animation: ticker 22s linear infinite;
+  width: max-content;
+}
+
+.sponsors-track:hover {
+  animation-play-state: paused;
+}
+
+.sponsor-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 32px;
+  flex-shrink: 0;
+  transition: opacity 0.2s;
+}
+
+.sponsor-item:hover {
+  opacity: 0.75;
+}
+
+.sponsor-logo-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
   font-size: 12px;
+  flex-shrink: 0;
+  letter-spacing: -0.3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.sponsor-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+/* Vertical separator between sponsors */
+.sponsor-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--gray-border);
+  flex-shrink: 0;
+  margin: 0 8px;
+}
+
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .welcome-content {
+    padding: 32px 20px 160px;
+  }
+
+  .welcome-title {
+    font-size: 36px;
+  }
+
+  .welcome-logo {
+    width: 80px;
+    height: 80px;
+    border-radius: 22px;
+  }
+
+  .auth-options {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .auth-btn {
+    justify-content: center;
+  }
+
+  .btn-start {
+    padding: 15px 36px;
+    font-size: 16px;
+  }
 }

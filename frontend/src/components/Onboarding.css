@@ -1,67 +1,101 @@
+/* ── Onboarding Page ─────────────────────────────────────────────────── */
 .onboarding {
   min-height: 100vh;
   background: #fff;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 40px 20px;
+  padding: 40px 20px 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle background accent */
+.onboarding::before {
+  content: '';
+  position: absolute;
+  top: -100px;
+  right: -100px;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(245, 197, 24, 0.1) 0%, transparent 68%);
+  pointer-events: none;
 }
 
 .onboarding-header {
   margin-bottom: 32px;
+  animation: fadeInDown 0.5s ease both;
 }
 
 .onboarding-title {
-  font-size: 24px;
-  font-weight: 400;
+  font-size: 26px;
+  font-weight: 700;
   color: var(--dark);
+  letter-spacing: -0.5px;
 }
 
 .onboarding-title-accent {
-  font-size: 24px;
-  font-weight: 400;
+  font-size: 26px;
+  font-weight: 700;
   color: var(--yellow);
+  letter-spacing: -0.5px;
 }
 
+/* ── Card ── */
 .onboarding-card {
   width: 100%;
   max-width: 480px;
   background: #fff;
-  border-radius: 16px;
-  padding: 32px;
+  border-radius: var(--radius-xl);
+  padding: 36px 32px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid rgba(0,0,0,0.04);
+  animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  position: relative;
+  z-index: 1;
 }
 
+/* ── Step indicators ── */
 .step-indicators {
   display: flex;
   gap: 8px;
-  margin-bottom: 32px;
+  margin-bottom: 36px;
 }
 
 .step-line {
   flex: 1;
-  height: 3px;
+  height: 4px;
   background: var(--gray-border);
   border-radius: 2px;
-  transition: background 0.3s;
+  transition: background 0.4s ease, transform 0.3s ease;
+  transform-origin: left;
 }
 
 .step-line.active {
-  background: var(--yellow);
+  background: var(--yellow-gradient);
+}
+
+/* ── Step content ── */
+.step-content {
+  animation: slideInLeft 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .step-content h2 {
-  font-size: 28px;
-  font-weight: 600;
+  font-size: 26px;
+  font-weight: 700;
   color: var(--dark);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
 }
 
 .step-subtitle {
   color: var(--gray-text);
   font-size: 14px;
   margin-bottom: 28px;
+  line-height: 1.5;
 }
 
+/* ── Form fields ── */
 .form-group {
   margin-bottom: 20px;
 }
@@ -69,66 +103,105 @@
 .form-label {
   display: block;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--gray-text);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 6px;
+  letter-spacing: 0.8px;
+  margin-bottom: 7px;
 }
 
 .form-input {
   width: 100%;
-  padding: 12px 16px;
+  padding: 13px 16px;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--gray-input);
-  font-size: 16px;
+  font-size: 15px;
   color: var(--dark);
   outline: none;
-  transition: box-shadow 0.2s;
+  transition: box-shadow 0.2s, background 0.2s;
+  font-weight: 500;
 }
 
 .form-input:focus {
-  box-shadow: 0 0 0 2px var(--yellow);
+  background: #fff;
+  box-shadow: 0 0 0 2.5px var(--yellow), var(--shadow-sm);
 }
 
+.form-input::placeholder {
+  color: #bbb;
+  font-weight: 400;
+}
+
+/* ── Photo upload ── */
 .photo-upload {
   border: 2px dashed var(--gray-border);
-  border-radius: 12px;
-  padding: 40px;
+  border-radius: var(--radius-lg);
+  padding: 44px 40px;
   text-align: center;
   cursor: pointer;
   margin-bottom: 24px;
-  transition: border-color 0.2s;
+  transition: all 0.25s ease;
   background: var(--gray-bg);
+  position: relative;
+  overflow: hidden;
+}
+
+.photo-upload::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(245, 197, 24, 0.05);
+  opacity: 0;
+  transition: opacity 0.25s;
 }
 
 .photo-upload:hover {
   border-color: var(--yellow);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(245, 197, 24, 0.15);
+}
+
+.photo-upload:hover::before {
+  opacity: 1;
 }
 
 .photo-icon {
-  font-size: 32px;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: center;
+  color: var(--gray-text);
+  transition: transform 0.25s;
+}
+
+.photo-upload:hover .photo-icon {
+  transform: scale(1.12) rotate(-5deg);
+  color: var(--dark);
 }
 
 .photo-upload p {
   color: var(--gray-text);
   font-size: 14px;
+  font-weight: 500;
 }
 
 .photo-hint {
   font-size: 12px !important;
-  margin-top: 4px;
+  margin-top: 5px;
+  color: #bbb !important;
 }
 
 .photo-preview {
-  width: 150px;
-  height: 150px;
+  width: 160px;
+  height: 160px;
   border-radius: 50%;
   object-fit: cover;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  border: 3px solid #fff;
+  animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
+/* ── Interests grid ── */
 .interests-grid {
   display: flex;
   flex-wrap: wrap;
@@ -137,31 +210,37 @@
 }
 
 .interest-tag {
-  padding: 8px 16px;
-  border-radius: 20px;
-  border: 1px solid var(--gray-border);
+  padding: 9px 18px;
+  border-radius: 24px;
+  border: 1.5px solid var(--gray-border);
   background: #fff;
   font-size: 14px;
+  font-weight: 500;
   color: var(--dark);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .interest-tag:hover {
   border-color: var(--yellow);
+  background: var(--yellow-light);
+  transform: translateY(-1px);
 }
 
 .interest-tag.selected {
-  background: var(--yellow);
-  border-color: var(--yellow);
+  background: var(--yellow-gradient);
+  border-color: transparent;
   color: var(--dark);
-  font-weight: 500;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(245, 197, 24, 0.35);
+  transform: translateY(-1px);
 }
 
+/* ── Step buttons ── */
 .step-buttons {
   display: flex;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 28px;
   justify-content: space-between;
 }
 
@@ -170,20 +249,31 @@
 }
 
 .step-buttons .btn-yellow {
-  padding: 12px 32px;
-  font-size: 14px;
+  padding: 13px 32px;
+  font-size: 15px;
+  border-radius: var(--radius-md);
 }
 
 .step-buttons .btn-yellow:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
+.step-buttons .btn-outline {
+  padding: 13px 24px;
+  font-size: 15px;
+}
+
+/* ── Error ── */
 .onboarding-error {
   color: var(--red);
   font-size: 13px;
-  margin-top: 8px;
+  margin-top: 10px;
   text-align: center;
+  font-weight: 500;
+  animation: fadeIn 0.3s ease;
 }
 
 /* ── Gender select ── */
@@ -191,19 +281,25 @@
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  justify-content: center;
 }
 
 .gender-option {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 20px;
-  border: 1.5px solid #e0e0e0;
-  border-radius: 20px;
+  gap: 8px;
+  padding: 10px 22px;
+  border: 1.5px solid var(--gray-border);
+  border-radius: 24px;
   cursor: pointer;
   font-size: 14px;
-  transition: border-color 0.15s, background 0.15s;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  background: #fff;
+}
+
+.gender-option:hover {
+  border-color: var(--yellow);
+  background: var(--yellow-light);
 }
 
 .gender-option input[type="radio"] {
@@ -213,5 +309,36 @@
 .gender-option.selected {
   border-color: var(--yellow);
   background: var(--yellow-light);
-  font-weight: 500;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(245, 197, 24, 0.2);
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 520px) {
+  .onboarding {
+    padding: 24px 16px 40px;
+  }
+
+  .onboarding-card {
+    padding: 28px 20px;
+    border-radius: var(--radius-lg);
+  }
+
+  .step-content h2 {
+    font-size: 22px;
+  }
+
+  .photo-upload {
+    padding: 32px 20px;
+  }
+
+  .step-buttons {
+    flex-wrap: wrap;
+  }
+
+  .step-buttons .btn-yellow,
+  .step-buttons .btn-outline {
+    flex: 1;
+    min-width: 120px;
+  }
 }
