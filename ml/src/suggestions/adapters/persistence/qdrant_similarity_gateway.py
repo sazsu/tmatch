@@ -4,12 +4,10 @@ from uuid import UUID
 
 from qdrant_client import AsyncQdrantClient
 from qdrant_client.models import (
-    Distance,
     Filter,
     HasIdCondition,
     PointIdsList,
     PointStruct,
-    VectorParams,
 )
 
 from suggestions.application.ports.similarity_gateway import SimilarityGateway
@@ -67,10 +65,3 @@ class QdrantSimilarityGateway(SimilarityGateway):
             collection_name=_COLLECTION,
             points_selector=PointIdsList(points=[str(user_id)]),
         )
-
-    async def ensure_collection(self) -> None:
-        if not await self._client.collection_exists(_COLLECTION):
-            await self._client.create_collection(
-                collection_name=_COLLECTION,
-                vectors_config=VectorParams(size=_DIM, distance=Distance.COSINE),
-            )

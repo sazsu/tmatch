@@ -1,7 +1,7 @@
-from collections.abc import AsyncIterable
+from collections.abc import AsyncIterable, Iterable
 
 from dishka import Provider, Scope, WithParents, provide
-from qdrant_client import AsyncQdrantClient
+from qdrant_client import AsyncQdrantClient, QdrantClient
 from redis.asyncio import Redis
 
 from suggestions.adapters.persistence.qdrant_similarity_gateway import QdrantSimilarityGateway
@@ -33,9 +33,18 @@ class AppInfrastructureProvider(Provider):
         self, client: AsyncQdrantClient
     ) -> WithParents[QdrantSimilarityGateway]:
         gateway = QdrantSimilarityGateway(client=client)
-        await gateway.ensure_collection()
         return gateway
 
     @provide(scope=Scope.APP, provides=WithParents[RedisAffinityGateway])
     def affinity_gateway(self, redis: Redis) -> WithParents[RedisAffinityGateway]:
         return RedisAffinityGateway(redis=redis)
+
+
+class CliInfrastructureProvider(Provider):
+    @provide(scope=Scope.APP, provides=QdrantClient)
+    def qdrant_client(self, config: QdrantConfig) -> Iterable[QdrantClient]:
+        client = QdrantClient(
+            host=config.host, port=int(config.port), api_key=config.api_key, https=False
+        )
+        yield client
+        client.close()

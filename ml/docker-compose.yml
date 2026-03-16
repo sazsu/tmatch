@@ -23,6 +23,16 @@ services:
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
 
+  make-qdrant-collection:
+    build: .
+    command: ["suggestions", "make-qdrant-collection", "--collection-name", "user_profiles"]
+    environment:
+      QDRANT_HOST: ${QDRANT_HOST:-}
+      QDRANT_PORT: ${QDRANT_PORT:-}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+    networks:
+      - traefik-network
+
   worker:
     build: .
     command: ["suggestions", "start-faststream-server"]

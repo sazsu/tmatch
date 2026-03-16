@@ -49,6 +49,16 @@ services:
     networks:
       - "traefik-network"
   
+  migrate-qdrant:
+    image: registry.prodcontest.com:443/team-16/tmatch/ml:${IMAGE_TAG:-latest}
+    command: ["suggestions", "make-qdrant-collection", "--collection-name", "user_profiles"]
+    environment:
+      QDRANT_HOST: ${QDRANT_HOST:-}
+      QDRANT_PORT: ${QDRANT_PORT:-}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+    networks:
+      - traefik-network
+  
   ml-worker:
     image: registry.prodcontest.com:443/team-16/tmatch/ml:${IMAGE_TAG:-latest}
     command: ["suggestions", "start-faststream-server"]
