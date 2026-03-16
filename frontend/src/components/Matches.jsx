@@ -38,7 +38,9 @@ export default function Matches({ onMatch, onReport, addAuditEvent }) {
     try {
       const cards = await getCards(BATCH_SIZE)
       if (cards?.length) {
-        queue.current = [...queue.current, ...cards.map(normalizeCard)]
+        const normalized = cards.map(normalizeCard)
+        normalized.forEach(card => { const img = new Image(); img.src = card.photo })
+        queue.current = [...queue.current, ...normalized]
       }
     } finally {
       isFetching.current = false
@@ -81,29 +83,22 @@ export default function Matches({ onMatch, onReport, addAuditEvent }) {
     setTransitioning(false)
   }, [advanceQueue])
 
-  const animateAndNext = async (dir, card, direction) => {
-    setSwipeDirection(dir)
-    const result = await makeSwipe(card.cardId, direction)
-    if (result?.matched) {
-      onMatch(card)
-    }
-    setTimeout(() => loadNextCard(), 300)
-  }
-
-  const handleLike = async () => {
+  const handleLike = () => {
     if (!currentCard || transitioning) return
     const card = currentCard
-    setCurrentCard(null)
     addAuditEvent({ type: 'like', profileId: card.id, name: card.name })
-    await animateAndNext('right', card, 'like')
+    setSwipeDirection('right')
+    setTimeout(() => loadNextCard(), 300)
+    makeSwipe(card.cardId, 'like').then(result => { if (result?.matched) onMatch(card) })
   }
 
-  const handleDislike = async () => {
+  const handleDislike = () => {
     if (!currentCard || transitioning) return
     const card = currentCard
-    setCurrentCard(null)
     addAuditEvent({ type: 'dislike', profileId: card.id, name: card.name })
-    await animateAndNext('left', card, 'dislike')
+    setSwipeDirection('left')
+    setTimeout(() => loadNextCard(), 300)
+    makeSwipe(card.cardId, 'dislike')
   }
 
   const handleMouseDown = (e) => { setIsDragging(true); startX.current = e.clientX }
