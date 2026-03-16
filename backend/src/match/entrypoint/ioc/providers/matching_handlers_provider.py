@@ -36,6 +36,9 @@ from match.modules.matching.application.operations.queries.get_outgoing_likes im
 from match.modules.matching.application.operations.queries.get_swipe_card import (
     GetSwipeCardHandler,
 )
+from match.modules.matching.application.operations.queries.get_swipe_cards import (
+    GetSwipeCardsHandler,
+)
 from match.modules.matching.application.operations.queries.get_viewed_cards import (
     GetViewedCardsHandler,
 )
@@ -48,6 +51,7 @@ class HttpMatchingHandlersProvider(Provider):
     )
     query_handlers = provide_all(
         GetSwipeCardHandler,
+        GetSwipeCardsHandler,
         GetOutgoingLikesHandler,
         GetIncomingLikesHandler,
         GetMatchesHandler,
