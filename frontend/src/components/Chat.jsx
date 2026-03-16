@@ -153,7 +153,7 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
   const effectiveReady = MOCK_MODE || isReady
   const effectivePlan  = MOCK_MODE ? MOCK_PLAN : dpState?.plan
 
-  const dpBtnLabel = effectiveReady ? '📋 Открыть план' : proposing ? '⏳ ...' : iProposed && !isReady ? '⏳ Ожидаем...' : partnerWaiting ? '✓ Принять встречу' : '📅 Встреча'
+  const dpBtnLabel = effectiveReady ? 'Открыть план' : proposing ? '...' : iProposed && !isReady ? 'Ожидаем...' : partnerWaiting ? 'Принять встречу' : 'Встреча'
 
   const dpBtnClass = `chat-action-btn dp-propose-btn${effectiveReady ? ' dp-btn--ready' : partnerWaiting ? ' dp-btn--accept' : iProposed ? ' dp-btn--waiting' : ''}`
 
@@ -205,7 +205,7 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
                   {dpBtnLabel}
                 </button>
                 <button className="chat-action-btn" onClick={() => setShowReport(true)}>
-                  ⚑ Пожаловаться
+                  Пожаловаться
                 </button>
               </div>
             </div>

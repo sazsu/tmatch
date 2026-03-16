@@ -80,18 +80,18 @@ export const MOCK_PLAN = {
   ],
 }
 
-const NODE_W = 176
-const NODE_H = 88
+const NODE_W = 180
+const NODE_H = 64
 const H_GAP  = 48
-const V_GAP  = 72
+const V_GAP  = 56
 const PAD    = 24
 
 function typeColor(type) {
   switch (type) {
-    case 'start':    return '#4caf50'
-    case 'end':      return '#6366f1'
-    case 'branch':   return '#f97316'
-    default:         return '#f5c518'
+    case 'start':  return '#FFDD2D'
+    case 'end':    return '#0A0A0A'
+    case 'branch': return '#737373'
+    default:       return '#FFDD2D'
   }
 }
 
@@ -185,7 +185,7 @@ export default function DatePlanModal({ plan, onClose }) {
           <div className="dp-header-meta">
             {plan.estimated_duration_min > 0 && (
               <span className="dp-duration">
-                ⏱ ~{Math.round(plan.estimated_duration_min / 60)} ч {plan.estimated_duration_min % 60 > 0 ? `${plan.estimated_duration_min % 60} мин` : ''}
+                ~{Math.round(plan.estimated_duration_min / 60)} ч {plan.estimated_duration_min % 60 > 0 ? `${plan.estimated_duration_min % 60} мин` : ''}
               </span>
             )}
             <div className="dp-tags">
@@ -262,23 +262,20 @@ export default function DatePlanModal({ plan, onClose }) {
                       fill={color}
                       clipPath={`url(#dp-clip-${node.id})`}
                     />
-                    {/* Icon */}
-                    <text
-                      x={node.x + node.w / 2} y={node.y + 34}
-                      textAnchor="middle" fontSize="20" dominantBaseline="middle"
-                    >{node.icon}</text>
                     {/* Label */}
                     <text
-                      x={node.x + node.w / 2} y={node.y + 57}
-                      textAnchor="middle" fontSize="12" fontWeight="600"
-                      fill="#1e293b" dominantBaseline="middle"
+                      x={node.x + node.w / 2}
+                      y={node.y + (node.duration_min > 0 ? 27 : 35)}
+                      textAnchor="middle" fontSize="12" fontWeight="700"
+                      fill="#0A0A0A" dominantBaseline="middle"
+                      fontFamily="inherit"
                     >{trunc(node.label)}</text>
                     {/* Duration */}
                     {node.duration_min > 0 && (
                       <text
-                        x={node.x + node.w / 2} y={node.y + 73}
-                        textAnchor="middle" fontSize="10" fill="#94a3b8"
-                        dominantBaseline="middle"
+                        x={node.x + node.w / 2} y={node.y + 46}
+                        textAnchor="middle" fontSize="10" fill="#737373"
+                        dominantBaseline="middle" fontFamily="inherit"
                       >{node.duration_min} мин</text>
                     )}
                   </g>
@@ -296,10 +293,10 @@ export default function DatePlanModal({ plan, onClose }) {
               <h3 className="dp-detail-label">{selected.label}</h3>
               <p  className="dp-detail-desc">{selected.description}</p>
               {selected.tip && (
-                <div className="dp-detail-tip">💡 {selected.tip}</div>
+                <div className="dp-detail-tip">{selected.tip}</div>
               )}
               {selected.duration_min > 0 && (
-                <div className="dp-detail-duration">⏱ {selected.duration_min} мин</div>
+                <div className="dp-detail-duration">{selected.duration_min} мин</div>
               )}
             </div>
           )}
