@@ -11,7 +11,7 @@ class UpdateUser(Request[None]):
     age: int | None
     interests: list[str]
     city: str | None
-    gender: UserGender | None = None
+    gender: UserGender | None
 
 
 class UpdateUserHandler(RequestHandler[UpdateUser, None]):

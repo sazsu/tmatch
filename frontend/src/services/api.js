@@ -139,6 +139,13 @@ export async function uploadLogo(file) {
   return true  // result is always null from backend — caller should fetch /users/me for presigned URL
 }
 
+export async function getCards(limit = 10) {
+  const res = await fetchWithAuth(`${BASE_URL}/cards?limit=${limit}`)
+  if (!res || !res.ok) return []
+  const data = await res.json()
+  return data.result ?? []
+}
+
 export async function getRandomCard() {
   const res = await fetchWithAuth(`${BASE_URL}/cards/random`)
   if (!res || !res.ok) return null
