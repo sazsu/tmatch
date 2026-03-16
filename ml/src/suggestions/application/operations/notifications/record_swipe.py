@@ -23,6 +23,11 @@ class RecordSwipeHandler:
         self._affinity_gateway = affinity_gateway
 
     async def handle(self, request: RecordSwipe) -> None:
+        await self._affinity_gateway.mark_interacted(
+            user_id=request.swiper_id,
+            candidate_id=request.candidate_id,
+        )
+
         candidate_vector = await self._similarity_gateway.get_vector(request.candidate_id)
         if candidate_vector is None:
             return

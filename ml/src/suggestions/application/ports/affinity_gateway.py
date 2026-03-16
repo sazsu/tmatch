@@ -19,3 +19,6 @@ class AffinityGateway(ABC):
 
     @abstractmethod
     async def get_interacted_ids(self, user_id: UserID) -> set[UserID]: ...
+
+    @abstractmethod
+    async def mark_interacted(self, user_id: UserID, candidate_id: UserID) -> None: ...

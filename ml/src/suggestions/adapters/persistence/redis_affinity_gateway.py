@@ -46,3 +46,6 @@ class RedisAffinityGateway(AffinityGateway):
     async def get_interacted_ids(self, user_id: UserID) -> set[UserID]:
         ids = await self._redis.smembers(f"interacted:{user_id}")
         return {UserID(UUID(uid.decode())) for uid in ids}
+
+    async def mark_interacted(self, user_id: UserID, candidate_id: UserID) -> None:
+        await self._redis.sadd(f"interacted:{user_id}", str(candidate_id))
