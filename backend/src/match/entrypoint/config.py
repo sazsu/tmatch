@@ -71,10 +71,10 @@ class TelegramConfig(BaseModel):
 
 
 class KafkaConfig(BaseModel):
-    host: str = Field(alias="KAFKA_HOST")
-    port: str = Field(alias="KAFKA_PORT")
-    password: str = Field(alias="KAFKA_PASSWORD")
-    username: str = Field(alias="KAFKA_USERNAME")
+    host: str = Field(alias="KAFKA_HOST", default="localhost")
+    port: str = Field(alias="KAFKA_PORT", default="9092")
+    password: str = Field(alias="KAFKA_PASSWORD", default="")
+    username: str = Field(alias="KAFKA_USERNAME", default="")
 
 
 class Config(BaseModel):
