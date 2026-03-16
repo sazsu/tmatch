@@ -1,6 +1,85 @@
 import { useState } from 'react'
 import './DatePlanModal.css'
 
+export const MOCK_PLAN = {
+  id:                     'mock_plan_001',
+  title:                  'План первой встречи',
+  subtitle:               'Персональный roadmap знакомства',
+  generated_at:           '2026-03-16T12:00:00Z',
+  estimated_duration_min: 120,
+  tags:                   ['бизнес', 'знакомство', 'нетворкинг'],
+  nodes: [
+    {
+      id:           'intro',
+      type:         'start',
+      label:        'Знакомство',
+      description:  '15-минутный звонок — представиться, обменяться контекстом и убедиться в совместимости целей.',
+      duration_min: 15,
+      icon:         '👋',
+      tip:          'Подготовьте elevator pitch: кто вы, что делаете, чего ищете — не дольше 2 минут.',
+      children:     ['prep'],
+    },
+    {
+      id:           'prep',
+      type:         'activity',
+      label:        'Подготовка',
+      description:  'Изучите профиль партнёра и сформулируйте 3 конкретных вопроса до встречи.',
+      duration_min: 20,
+      icon:         '📋',
+      tip:          'Чем точнее вопросы — тем продуктивнее встреча. Избегайте вопросов, ответы на которые есть в профиле.',
+      children:     ['format'],
+    },
+    {
+      id:           'format',
+      type:         'branch',
+      label:        'Формат',
+      description:  'Выберите формат встречи исходя из расположения и предпочтений обеих сторон.',
+      duration_min: 0,
+      icon:         '🔀',
+      children:     ['online', 'offline'],
+    },
+    {
+      id:           'online',
+      type:         'activity',
+      label:        'Онлайн',
+      description:  'Видеозвонок в Zoom, Google Meet или Telegram. Включите камеру — это важно для доверия.',
+      duration_min: 60,
+      icon:         '💻',
+      tip:          'Записывайте ключевые тезисы во время звонка — потом будет сложно восстановить.',
+      children:     ['debrief'],
+    },
+    {
+      id:           'offline',
+      type:         'activity',
+      label:        'Офлайн',
+      description:  'Встреча в кофейне или переговорной. Нейтральная территория снижает формальный барьер.',
+      duration_min: 60,
+      icon:         '☕',
+      tip:          'Выберите место без фонового шума — детали переговоров должны оставаться конфиденциальными.',
+      children:     ['debrief'],
+    },
+    {
+      id:           'debrief',
+      type:         'activity',
+      label:        'Итоги',
+      description:  'Зафиксируйте договорённости письменно в течение 24 часов. Отправьте краткое резюме партнёру.',
+      duration_min: 15,
+      icon:         '📝',
+      tip:          'Письменное резюме встречи — признак профессионализма и снижает риск расхождений в понимании.',
+      children:     ['next'],
+    },
+    {
+      id:           'next',
+      type:         'end',
+      label:        'Следующий шаг',
+      description:  'Определите конкретное действие: повторная встреча, обмен документами или пауза для анализа.',
+      duration_min: 0,
+      icon:         '🎯',
+      children:     [],
+    },
+  ],
+}
+
 const NODE_W = 176
 const NODE_H = 88
 const H_GAP  = 48
@@ -106,7 +185,7 @@ export default function DatePlanModal({ plan, onClose }) {
           <div className="dp-header-meta">
             {plan.estimated_duration_min > 0 && (
               <span className="dp-duration">
-                ⏱ ~{Math.round(plan.estimated_duration_min / 60)} ч
+                ⏱ ~{Math.round(plan.estimated_duration_min / 60)} ч {plan.estimated_duration_min % 60 > 0 ? `${plan.estimated_duration_min % 60} мин` : ''}
               </span>
             )}
             <div className="dp-tags">

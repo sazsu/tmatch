@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { getMessages, sendMessage as apiSendMessage, subscribeToChat,
          proposeDatePlan, getDatePlan } from '../services/api'
-import ReportModal  from './ReportModal'
-import DatePlanModal from './DatePlanModal'
+import ReportModal   from './ReportModal'
+import DatePlanModal, { MOCK_PLAN } from './DatePlanModal'
 import './Chat.css'
+
+const TEST_MODE = new URLSearchParams(window.location.search).has('test_plan')
 
 export default function Chat({ chats, currentUserId, onBlock, onReport }) {
   const allChats = chats || []
@@ -147,17 +149,20 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
   const partnerWaiting = dpStatus === 'pending' &&
     dpState?.proposed_by?.some(id => String(id) !== String(currentUserId))
 
-  const dpBtnLabel = proposing          ? '⏳ ...'
-    : isReady                           ? '🗺️ Наш план'
-    : iProposed && !isReady             ? '⏳ Ждём партнёра...'
-    : partnerWaiting                    ? '💝 Принять!'
-    :                                     '💝 Свидание'
+  const effectiveReady = TEST_MODE || isReady
+  const effectivePlan  = TEST_MODE ? MOCK_PLAN : dpState?.plan
+
+  const dpBtnLabel = proposing             ? '⏳ ...'
+    : effectiveReady                       ? '📋 Открыть план'
+    : iProposed && !isReady                ? '⏳ Ожидаем...'
+    : partnerWaiting                       ? '✓ Принять встречу'
+    :                                        '📅 Встреча'
 
   const dpBtnClass = `chat-action-btn dp-propose-btn${
-    isReady        ? ' dp-btn--ready'
+    effectiveReady   ? ' dp-btn--ready'
     : partnerWaiting ? ' dp-btn--accept'
-    : iProposed    ? ' dp-btn--waiting'
-    :                ''
+    : iProposed      ? ' dp-btn--waiting'
+    :                  ''
   }`
 
   return (
@@ -202,8 +207,8 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
               <div className="chat-header-actions">
                 <button
                   className={dpBtnClass}
-                  onClick={isReady ? () => setShowPlanModal(true) : handleProposeDatePlan}
-                  disabled={(iProposed && !isReady) || proposing}
+                  onClick={effectiveReady ? () => setShowPlanModal(true) : handleProposeDatePlan}
+                  disabled={(iProposed && !isReady && !TEST_MODE) || proposing}
                 >
                   {dpBtnLabel}
                 </button>
@@ -268,9 +273,9 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
         />
       )}
 
-      {showPlanModal && dpState?.plan && (
+      {showPlanModal && effectivePlan && (
         <DatePlanModal
-          plan={dpState.plan}
+          plan={effectivePlan}
           onClose={() => setShowPlanModal(false)}
         />
       )}
