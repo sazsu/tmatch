@@ -1,42 +1,8 @@
 networks:
-  traefik-network:
-    driver: bridge
-    external: false
-
-volumes:
-  letsencrypt:
-    driver: local
+  infra-network:
+    external: true
 
 services:
-  traefik:
-    image: "traefik:v3.6"
-    restart: unless-stopped
-    container_name: "traefik"
-    command:
-      - "--log.level=INFO"
-      - "--api.insecure=false"
-      - "--providers.docker=true"
-      - "--providers.docker.exposedbydefault=false"
-      - "--entrypoints.web.address=:80"
-      - "--entrypoints.web.http.redirections.entryPoint.to=websecure"
-      - "--entrypoints.web.http.redirections.entryPoint.scheme=https"
-      - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
-      - "--entrypoints.websecure.address=:443"
-      - "--entrypoints.websecure.http.tls.certresolver=le"
-      - "--certificatesresolvers.le.acme.tlschallenge=true"
-      - "--certificatesresolvers.le.acme.caserver=https://acme-v02.api.letsencrypt.org/directory"
-      - "--certificatesresolvers.le.acme.email=unixalle765@mail.ru"
-      - "--certificatesresolvers.le.acme.storage=/letsencrypt/acme.json"
-    ports:
-      - "0.0.0.0:80:80/tcp"
-      - "0.0.0.0:443:443/tcp"
-    networks:
-      - traefik-network
-    volumes:
-      - "/opt/certificates:/opt/certificates"
-      - "letsencrypt:/letsencrypt"
-      - "/var/run/docker.sock:/var/run/docker.sock:ro"
-  
   migrate-postgresql:
     image: registry.prodcontest.com:443/team-16/tmatch/backend:${IMAGE_TAG:-latest}
     command: ["match", "upgrade-sql-migration"]
@@ -47,17 +13,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
       POSTGRES_DB: ${POSTGRES_DATABASE:-}
     networks:
-      - "traefik-network"
-  
-  migrate-qdrant:
-    image: registry.prodcontest.com:443/team-16/tmatch/ml:${IMAGE_TAG:-latest}
-    command: ["suggestions", "make-qdrant-collection", "--collection-name", "user_profiles"]
-    environment:
-      QDRANT_HOST: ${QDRANT_HOST:-}
-      QDRANT_PORT: ${QDRANT_PORT:-}
-      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
-    networks:
-      - traefik-network
+      - infra-network
   
   ml-worker:
     image: registry.prodcontest.com:443/team-16/tmatch/ml:${IMAGE_TAG:-latest}
@@ -76,7 +32,7 @@ services:
       QDRANT_PORT: ${QDRANT_PORT:-}
       QDRANT_API_KEY: ${QDRANT_API_KEY:-}
     networks:
-      - traefik-network
+      - infra-network
   
   ml-backend:
     image: registry.prodcontest.com:443/team-16/tmatch/ml:${IMAGE_TAG:-latest}
@@ -91,7 +47,7 @@ services:
       QDRANT_PORT: ${QDRANT_PORT:-}
       QDRANT_API_KEY: ${QDRANT_API_KEY:-}
     networks:
-      - traefik-network
+      - infra-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/healthy"]
       interval: 10s
@@ -129,7 +85,7 @@ services:
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
       ML_SERVICE_URL: ${ML_SERVICE_URL:-}
     networks:
-      - "traefik-network"
+      - infra-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/ready"]
       interval: 10s
@@ -148,8 +104,6 @@ services:
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:3000"]
       interval: 10s
-    networks:
-      - traefik-network
     labels:
       traefik.enable: true
       traefik.http.routers.frontend.tls: true
