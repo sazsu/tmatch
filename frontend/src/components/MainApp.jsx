@@ -3,6 +3,7 @@ import Profile from './Profile'
 import Matches from './Matches'
 import Chat from './Chat'
 import Stats from './Stats'
+import Transactions from './Transactions'
 import HomeModal from './HomeModal'
 import { getChats, fileComplaint, getUserById } from '../services/api'
 import './MainApp.css'
@@ -105,6 +106,8 @@ export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
     },
   ]
 
+  const txIcon = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+
   return (
     <div className="main-app">
       {showHome && (
@@ -115,6 +118,13 @@ export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
       )}
       <div className="mobile-topbar">
         <button className="mobile-brand" onClick={() => setShowHome(true)}>T<span>-Match</span></button>
+        <button
+          className={`mobile-tx-btn ${activeTab === 'transactions' ? 'active' : ''}`}
+          onClick={() => handleTabChange('transactions')}
+          title="Транзакции"
+        >
+          {txIcon}
+        </button>
       </div>
       <header className="top-nav">
         <button className="nav-brand" onClick={() => setShowHome(true)}>T<span>-Match</span></button>
@@ -133,6 +143,16 @@ export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
             </button>
           ))}
         </nav>
+        <div className="nav-right">
+          <button
+            className={`nav-tx-btn ${activeTab === 'transactions' ? 'active' : ''}`}
+            onClick={() => handleTabChange('transactions')}
+            title="Транзакции"
+          >
+            {txIcon}
+            <span>Транзакции</span>
+          </button>
+        </div>
       </header>
 
       <main className={`main-content${activeTab === 'chat' ? ' main-content--chat' : ''}`}>
@@ -157,6 +177,9 @@ export default function MainApp({ userProfile, onLogout, onProfileUpdate }) {
         )}
         {activeTab === 'stats' && (
           <Stats auditLog={auditLog} matchCount={enrichedChats.length} />
+        )}
+        {activeTab === 'transactions' && (
+          <Transactions />
         )}
       </main>
     </div>

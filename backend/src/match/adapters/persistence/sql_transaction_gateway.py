@@ -35,6 +35,6 @@ class SqlTransactionGateway(TransactionGateway):
             merchant=row.merchant,
             category=row.category,
             transaction_rk=row.transaction_rk,
-            merchant_type_code=row.category,
+            merchant_type_code=row.merchant_type_code,
             real_transaction_datetime=row.real_transaction_datetime,
         )

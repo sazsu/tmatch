@@ -279,6 +279,65 @@ export function subscribeToChat(chatId, onMessage) {
   return { close: () => { active = false } }
 }
 
+export async function uploadTransactionsCsv(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  let token = getToken()
+  const makeReq = (t) => fetch(`${BASE_URL}/transactions/batch/csv`, {
+    method: 'POST',
+    headers: t ? { Authorization: `Bearer ${t}` } : {},
+    body: formData,
+  })
+
+  let res = await makeReq(token)
+
+  if (res.status === 401) {
+    token = await refreshAccessToken()
+    if (token) {
+      res = await makeReq(token)
+    } else {
+      clearTokens()
+      window.location.reload()
+      return { ok: false, error: 'Не авторизован' }
+    }
+  }
+
+  if (!res || !res.ok) {
+    try {
+      const data = await res.json()
+      return { ok: false, error: data.error?.title || 'Ошибка загрузки' }
+    } catch {
+      return { ok: false, error: 'Ошибка загрузки' }
+    }
+  }
+  return { ok: true }
+}
+
+export async function createBatchTransactions(transactions) {
+  const res = await fetchWithAuth(`${BASE_URL}/transactions/batch`, {
+    method: 'POST',
+    body: JSON.stringify({ transactions }),
+  })
+  if (!res) return { ok: false, error: 'Ошибка сети' }
+  if (!res.ok) {
+    try {
+      const data = await res.json()
+      return { ok: false, error: data.error?.title || 'Ошибка сохранения' }
+    } catch {
+      return { ok: false, error: 'Ошибка сохранения' }
+    }
+  }
+  return { ok: true }
+}
+
+export async function getTransactions(limit = 25, offset = 0) {
+  const res = await fetchWithAuth(`${BASE_URL}/transactions?limit=${limit}&offset=${offset}`)
+  if (!res || !res.ok) return []
+  const data = await res.json()
+  return data.result ?? []
+}
+
 export function loginWithYandex() {
   window.location.href = '/api/v1/auth/yandex/login'
 }

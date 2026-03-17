@@ -1,32 +1,22 @@
 import { useState } from 'react'
 import logo from '../assets/logo.png'
-import hseLogoSrc from '../assets/hse.webp'
+import tbankLogoSrc from '../assets/tbank.webp'
+import hseLogoSrc from '../assets/hse2.webp'
+import cuLogoSrc from '../assets/cu.webp'
 import { loginWithYandex, loginWithGoogle, loginWithGithub } from '../services/api'
 import './Welcome.css'
 
-// ── Sponsor SVG logos ──────────────────────────────────────────────────
+// ── Sponsor image logos ────────────────────────────────────────────────
 const LogoTBank = () => (
-  <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="36" height="36" rx="9" fill="#f5c518"/>
-    <path d="M18 7.5L27 12v9c0 4.5-9 8-9 8s-9-3.5-9-8v-9z" fill="white"/>
-    <rect x="13.5" y="14.5" width="9" height="2.5" rx="1.25" fill="#1a1a1a"/>
-    <rect x="16.75" y="17" width="2.5" height="7" rx="1.25" fill="#1a1a1a"/>
-  </svg>
+  <img src={tbankLogoSrc} alt="Т-Банк" width="36" height="36" style={{ borderRadius: '9px', display: 'block', objectFit: 'cover' }} />
 )
 
 const LogoHSE = () => (
-  <img src={hseLogoSrc} alt="Высшая Школа Экономики" width="36" height="36" style={{ borderRadius: '50%', display: 'block' }} />
+  <img src={hseLogoSrc} alt="Высшая Школа Экономики" width="36" height="36" style={{ borderRadius: '50%', display: 'block', objectFit: 'cover' }} />
 )
 
 const LogoCU = () => (
-  <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="36" height="36" rx="9" fill="white" stroke="#e8e8e8" strokeWidth="1"/>
-    <g stroke="#1a1a1a" strokeWidth="2" strokeLinejoin="round">
-      <path d="M18 8L27 13L18 18L9 13Z"/>
-      <path d="M9 13V22L18 27V18Z"/>
-      <path d="M27 13V22L18 27V18Z"/>
-    </g>
-  </svg>
+  <img src={cuLogoSrc} alt="Центральный Университет" width="36" height="36" style={{ borderRadius: '9px', display: 'block', objectFit: 'cover' }} />
 )
 
 // ── Auth SVG icons ──────────────────────────────────────────────────────
