@@ -1,5 +1,6 @@
 stages:
   - build
+  - lint
   - deploy
 
 workflow:
@@ -78,6 +79,42 @@ build_ml:
       --destination "${REG}/${CI_PROJECT_PATH}/ml:${CI_COMMIT_SHORT_SHA}"
       --cache=false
       --snapshot-mode=redo
+
+lint_backend_mypy:
+  stage: lint
+  image: ghcr.io/astral-sh/uv:python3.10-bookworm-slim
+  needs: [build_backend]
+  script:
+    - cd backend
+    - uv sync --all-extras --all-groups
+    - uv run mypy src/match
+
+lint_backend_ruff:
+  stage: lint
+  image: ghcr.io/astral-sh/uv:python3.10-bookworm-slim
+  needs: [build_backend]
+  script:
+    - cd backend
+    - uv sync --all-extras --all-groups
+    - uv run ruff format && uv run ruff check --fix
+
+lint_ml_mypy:
+  stage: lint
+  image: ghcr.io/astral-sh/uv:python3.10-bookworm-slim
+  needs: [build_ml]
+  script:
+    - cd ml
+    - uv sync --all-extras --all-groups
+    - uv run mypy src/suggestions
+
+lint_ml_ruff:
+  stage: lint
+  image: ghcr.io/astral-sh/uv:python3.10-bookworm-slim
+  needs: [build_ml]
+  script:
+    - cd ml
+    - uv sync --all-extras --all-groups
+    - uv run ruff format && uv run ruff check --fix
 
 deploy:
   stage: deploy
