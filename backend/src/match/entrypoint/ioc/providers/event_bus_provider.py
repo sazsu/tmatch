@@ -1,3 +1,7 @@
+from match.modules.transactions.application.operations.queries.get_transactions import (
+    GetTransactions,
+    GetTransactionsHandler,
+)
 from dishka import Provider, Scope, WithParents, provide
 from dishka.async_container import AsyncContainer
 
@@ -165,6 +169,7 @@ class HttpAppEventBusProvider(Provider):
 
         # Transactions
         registry.add_request_handler(CreateBatchTransactions, CreateBatchTransactionHandler)
+        registry.add_request_handler(GetTransactions, GetTransactionsHandler)
         # Moderation
         registry.add_request_handler(FileComplaint, FileComplaintHandler)
         registry.add_notification_handlers(ComplaintCreated, ComplaintNotifier)
