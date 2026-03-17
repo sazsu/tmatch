@@ -76,17 +76,13 @@ function Modal({ profileName, onReport, onBlock, onClose }) {
             placeholder="Опишите причину..."
             value={customMessage}
             onChange={e => setCustomMessage(e.target.value)}
+            maxLength={500}
             autoFocus
           />
         )}
 
         {/* Actions */}
         <div className="modal-actions">
-          {onBlock && (
-            <button className="modal-btn modal-btn--block" onClick={onBlock}>
-              Заблокировать
-            </button>
-          )}
           <button
             className="modal-btn modal-btn--submit"
             disabled={!canSubmit}

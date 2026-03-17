@@ -234,6 +234,9 @@
   line-height: 1.45;
   font-weight: 400;
   animation: fadeInUp 0.25s ease both;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 .message-me .message-bubble {

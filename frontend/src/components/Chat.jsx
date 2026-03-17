@@ -242,6 +242,7 @@ export default function Chat({ chats, currentUserId, onBlock, onReport }) {
                 onChange={e => setMessageInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 className="chat-input"
+                maxLength={2000}
               />
               <button className="chat-send-btn" onClick={sendMsg}>→</button>
             </div>

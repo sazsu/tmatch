@@ -398,6 +398,86 @@
   color: #ccc;
 }
 
+/* ── Custom DateTimePicker ── */
+.tx-field--datetime {
+  grid-column: 1 / -1;
+}
+
+.dtp-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--gray-border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.dtp-wrap:focus-within {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.12);
+}
+
+.dtp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dtp-sel {
+  border: 1px solid var(--gray-border);
+  border-radius: 6px;
+  background: var(--gray-bg);
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--dark);
+  padding: 5px 6px;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.dtp-sel:focus {
+  border-color: var(--yellow);
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(245, 197, 24, 0.15);
+}
+
+.dtp-day   { width: 52px; }
+.dtp-month { width: 62px; }
+.dtp-year  { width: 72px; }
+.dtp-hour  { width: 52px; }
+.dtp-min   { width: 52px; }
+
+.dtp-colon {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gray-text);
+  line-height: 1;
+}
+
+.dtp-preview {
+  font-size: 11px;
+  color: var(--gray-text);
+  margin-left: 4px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .dtp-sel {
+    font-size: 16px;
+    padding: 7px 6px;
+  }
+  .dtp-day   { width: 58px; }
+  .dtp-month { width: 72px; }
+  .dtp-year  { width: 82px; }
+  .dtp-hour  { width: 58px; }
+  .dtp-min   { width: 58px; }
+}
 /* ── Add row button ── */
 .tx-add-row-btn {
   width: 100%;

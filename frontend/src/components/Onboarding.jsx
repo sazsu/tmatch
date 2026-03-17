@@ -6,7 +6,7 @@ import './Onboarding.css'
 export default function Onboarding({ onComplete }) {
   const [step, setStep] = useState(1)
   const [name, setName] = useState('')
-  const [age, setAge] = useState(25)
+  const [age, setAge] = useState('')
   const [city, setCity] = useState('Москва')
   const [gender, setGender] = useState('')
   const [photo, setPhoto] = useState(null)
@@ -61,7 +61,8 @@ export default function Onboarding({ onComplete }) {
     onComplete({ name, age, city, photo: photoUrl, interests, email: null, gender: gender || null })
   }
 
-  const canProceedStep1 = name.trim().length > 0 && age > 0 && city.trim().length > 0
+  const ageNum = Number(age)
+  const canProceedStep1 = name.trim().length > 0 && age !== '' && ageNum >= 16 && ageNum <= 99 && city.trim().length > 0
   const canProceedStep2 = photoPreview !== null
   const canProceedStep3 = interests.length > 0
 
@@ -91,6 +92,7 @@ export default function Onboarding({ onComplete }) {
                 placeholder="Ваше имя"
                 value={name}
                 onChange={e => setName(e.target.value)}
+                maxLength={60}
                 className="form-input"
               />
             </div>
@@ -98,11 +100,16 @@ export default function Onboarding({ onComplete }) {
             <div className="form-group">
               <label className="form-label">ВОЗРАСТ</label>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
                 value={age}
-                onChange={e => setAge(Number(e.target.value))}
-                min="18"
-                max="100"
+                onChange={e => {
+                  const raw = e.target.value.replace(/\D/g, '')
+                  if (raw === '') { setAge(''); return }
+                  const n = Math.min(Number(raw), 99)
+                  setAge(String(n))
+                }}
+                placeholder="от 16 до 99"
                 className="form-input"
               />
             </div>
@@ -114,6 +121,7 @@ export default function Onboarding({ onComplete }) {
                 placeholder="Москва"
                 value={city}
                 onChange={e => setCity(e.target.value)}
+                maxLength={60}
                 className="form-input"
               />
             </div>

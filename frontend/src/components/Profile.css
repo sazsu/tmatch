@@ -87,6 +87,9 @@
   color: var(--dark);
   margin-bottom: 4px;
   letter-spacing: -0.5px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 /* ── Sections ── */
@@ -187,6 +190,8 @@
   justify-content: center;
   gap: 8px;
   margin-bottom: 4px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .profile-edit-btn {

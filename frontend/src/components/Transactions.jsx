@@ -31,6 +31,67 @@ function formatFileSize(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
+const MONTHS = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек']
+
+function DateTimePicker({ value, onChange }) {
+  const now = new Date()
+  const parsed = value ? new Date(value) : null
+  const d = parsed && !isNaN(parsed) ? parsed : null
+
+  const day   = d ? d.getDate() : ''
+  const month = d ? d.getMonth() + 1 : ''
+  const year  = d ? d.getFullYear() : now.getFullYear()
+  const hour  = d ? d.getHours() : ''
+  const min   = d ? d.getMinutes() : ''
+
+  const update = (newDay, newMonth, newYear, newHour, newMin) => {
+    const nd = Number(newDay), nm = Number(newMonth) - 1, ny = Number(newYear)
+    const nh = Number(newHour), nmin = Number(newMin)
+    if (nd && nm >= 0 && ny && nh !== '' && nmin !== '') {
+      const dt = new Date(ny, nm, nd, nh, nmin)
+      if (!isNaN(dt)) {
+        // format as datetime-local string (YYYY-MM-DDTHH:mm)
+        const pad = n => String(n).padStart(2, '0')
+        onChange(`${ny}-${pad(nm+1)}-${pad(nd)}T${pad(nh)}:${pad(nmin)}`)
+        return
+      }
+    }
+    onChange('')
+  }
+
+  const yearOptions = []
+  for (let y = now.getFullYear(); y >= now.getFullYear() - 5; y--) yearOptions.push(y)
+
+  return (
+    <div className="dtp-wrap">
+      <div className="dtp-row">
+        <select className="dtp-sel dtp-day" value={day} onChange={e => update(e.target.value, month, year, hour, min)}>
+          <option value="">ДД</option>
+          {Array.from({length:31},(_,i)=>i+1).map(v=><option key={v} value={v}>{String(v).padStart(2,'0')}</option>)}
+        </select>
+        <select className="dtp-sel dtp-month" value={month} onChange={e => update(day, e.target.value, year, hour, min)}>
+          <option value="">Мес</option>
+          {MONTHS.map((m,i)=><option key={i+1} value={i+1}>{m}</option>)}
+        </select>
+        <select className="dtp-sel dtp-year" value={year} onChange={e => update(day, month, e.target.value, hour, min)}>
+          {yearOptions.map(y=><option key={y} value={y}>{y}</option>)}
+        </select>
+      </div>
+      <div className="dtp-row">
+        <select className="dtp-sel dtp-hour" value={hour} onChange={e => update(day, month, year, e.target.value, min)}>
+          <option value="">ЧЧ</option>
+          {Array.from({length:24},(_,i)=>i).map(v=><option key={v} value={v}>{String(v).padStart(2,'0')}</option>)}
+        </select>
+        <span className="dtp-colon">:</span>
+        <select className="dtp-sel dtp-min" value={min} onChange={e => update(day, month, year, hour, e.target.value)}>
+          <option value="">ММ</option>
+          {Array.from({length:60},(_,i)=>i).map(v=><option key={v} value={v}>{String(v).padStart(2,'0')}</option>)}
+        </select>
+        {d && <span className="dtp-preview">{formatDate(value)}</span>}
+      </div>
+    </div>
+  )
+}
 export default function Transactions() {
   const [mode, setMode] = useState('file')
 
@@ -289,9 +350,9 @@ export default function Transactions() {
                       <label className="tx-field-label">ID транзакции</label>
                       <input className="tx-field-input" value={row.transaction_rk} onChange={e => updateRow(row.id, 'transaction_rk', e.target.value)} placeholder="TXN-001" />
                     </div>
-                    <div className="tx-field">
+                    <div className="tx-field tx-field--datetime">
                       <label className="tx-field-label">Дата и время</label>
-                      <input className="tx-field-input" type="datetime-local" value={row.real_transaction_datetime} onChange={e => updateRow(row.id, 'real_transaction_datetime', e.target.value)} />
+                      <DateTimePicker value={row.real_transaction_datetime} onChange={val => updateRow(row.id, 'real_transaction_datetime', val)} />
                     </div>
                     <div className="tx-field">
                       <label className="tx-field-label">Код MCC</label>

@@ -73,6 +73,13 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
 
   const handleSave = async () => {
     if (!editName.trim()) return
+    if (editAge !== '' && editAge !== null) {
+      const age = Number(editAge)
+      if (!Number.isInteger(age) || age < 16 || age > 99) {
+        setSaveError('Возраст должен быть от 16 до 99 лет.')
+        return
+      }
+    }
     setSaving(true)
     setSaveError(null)
 
@@ -138,6 +145,7 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
               value={editName}
               onChange={e => setEditName(e.target.value)}
               placeholder="Имя"
+              maxLength={60}
             />
           ) : (
             <h2 className="profile-name">{userProfile.name}</h2>
@@ -182,10 +190,15 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
                   <label className="profile-edit-label">Возраст</label>
                   <input
                     className="profile-edit-input"
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
                     value={editAge}
-                    onChange={e => setEditAge(e.target.value)}
-                    min="18" max="100"
+                    onChange={e => {
+                      const raw = e.target.value.replace(/\D/g, '')
+                      if (raw === '') { setEditAge(''); return }
+                      const n = Math.min(Number(raw), 99)
+                      setEditAge(String(n))
+                    }}
                     placeholder="—"
                   />
                 </div>
@@ -196,6 +209,7 @@ export default function Profile({ userProfile, onLogout, onProfileUpdate }) {
                     value={editCity}
                     onChange={e => setEditCity(e.target.value)}
                     placeholder="—"
+                    maxLength={60}
                   />
                 </div>
               </div>

@@ -123,10 +123,10 @@ async def create_batch_transactions(
 _CSV_REQUIRED_FIELDS = {
     "party_rk",
     "transaction_rk",
-    "real_transaction_datetime",
+    "real_transaction_dttm",
     "merchant_type_code",
-    "merchant",
-    "category",
+    "merchant_nm",
+    "category_nm",
 }
 
 
@@ -150,11 +150,11 @@ def _parse_csv_transactions(content: str) -> list[TransactionRequest]:
                     party_rk=row["party_rk"],
                     transaction_rk=row["transaction_rk"],
                     real_transaction_datetime=datetime.fromisoformat(
-                        row["real_transaction_datetime"]
+                        row["real_transaction_dttm"]
                     ),
                     merchant_type_code=row["merchant_type_code"],
-                    merchant=row["merchant"],
-                    category=row["category"],
+                    merchant=row["merchant_nm"],
+                    category=row["category_nm"],
                 )
             )
     except (ValueError, KeyError, TypeError) as e:
@@ -186,8 +186,8 @@ def _parse_csv_transactions(content: str) -> list[TransactionRequest]:
         "description": (
             "Uploads a CSV file containing a batch of transactions. "
             f"Accepts between 1 and {MAX_TRANSACTIONS} rows. "
-            "Required columns: party_rk, transaction_rk, real_transaction_datetime, "
-            "merchant_type_code, merchant, category. "
+            "Required columns: party_rk, transaction_rk, real_transaction_dttm, "
+            "merchant_type_code, merchant_nm, category_nm. "
             "The entire batch is committed atomically - if any row fails validation, none are saved."  # noqa: E501
         ),
         "requestBody": {
