@@ -123,3 +123,4 @@ services:
       traefik.http.routers.frontend.entrypoints: "${TRAEFIK_ENTRYPOINTS:-web,websecure}"
 
 
+

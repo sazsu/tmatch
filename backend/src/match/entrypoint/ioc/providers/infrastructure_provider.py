@@ -43,6 +43,7 @@ from match.adapters.persistence.sql_swipe_gateway import (
     SqlSwipeGateway,
 )
 from match.adapters.persistence.sql_swipe_repository import SqlSwipeRepository
+from match.adapters.persistence.sql_transaction_gateway import SqlTransactionGateway
 from match.adapters.persistence.sql_transaction_repository import SqlTransactionRepository
 from match.adapters.persistence.sql_user_acl import SqlUserACL
 from match.adapters.persistence.sql_user_gateway import DecoratedSqlUserGateway, SqlUserGateway
@@ -54,6 +55,7 @@ from match.modules.iam.application.ports.user_gateway import UserGateway
 from match.modules.matching.application.ports.match_gateway import MatchGateway
 from match.modules.matching.application.ports.swipe_card_gateway import SwipeCardGateway
 from match.modules.matching.application.ports.swipe_gateway import SwipeGateway
+from match.modules.transactions.application.ports.transaction_gateway import TransactionGateway
 from match.presentation.http.http_identity_provider import HttpIdentityProvider
 from match.presentation.http.sse_streaming import SSEBroker
 
@@ -259,3 +261,7 @@ class HttpAppInfrastructureProvider(Provider):
         self, client: AsyncClient, config: Config
     ) -> WithParents[MlRecomendationGateway]:
         return MlRecomendationGateway(client=client, base_url=config.ml_service.url)
+
+    @provide(scope=Scope.REQUEST, provides=WithParents[TransactionGateway])
+    def transaction_gateway(self, session: AsyncSession) -> WithParents[TransactionGateway]:
+        return SqlTransactionGateway(session=session)

@@ -120,7 +120,7 @@ from match.modules.moderation.application.operations.file_complaint import (
     FileComplaintHandler,
 )
 from match.modules.moderation.domain.complaint_events import ComplaintCreated
-from match.modules.transactions.application.operations.create_batch_transactions import (
+from match.modules.transactions.application.operations.commands.create_batch_transactions import (  # noqa: E501
     CreateBatchTransactionHandler,
     CreateBatchTransactions,
 )

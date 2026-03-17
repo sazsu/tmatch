@@ -1,6 +1,6 @@
 from dishka import Provider, Scope, provide_all
 
-from match.modules.transactions.application.operations.create_batch_transactions import (
+from match.modules.transactions.application.operations.commands.create_batch_transactions import (  # noqa: E501
     CreateBatchTransactionHandler,
 )
 
