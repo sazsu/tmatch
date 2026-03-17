@@ -3,7 +3,6 @@ import { uploadTransactionsCsv, createBatchTransactions, getTransactions } from 
 import './Transactions.css'
 
 const LIMIT = 25
-
 const emptyRow = () => ({
   id: Date.now() + Math.random(),
   party_rk: '',
@@ -38,25 +37,54 @@ function DateTimePicker({ value, onChange }) {
   const parsed = value ? new Date(value) : null
   const d = parsed && !isNaN(parsed) ? parsed : null
 
-  const day   = d ? d.getDate() : ''
-  const month = d ? d.getMonth() + 1 : ''
-  const year  = d ? d.getFullYear() : now.getFullYear()
-  const hour  = d ? d.getHours() : ''
-  const min   = d ? d.getMinutes() : ''
+  const [localDay,   setLocalDay]   = useState(d ? d.getDate()        : '')
+  const [localMonth, setLocalMonth] = useState(d ? d.getMonth() + 1   : '')
+  const [localYear,  setLocalYear]  = useState(d ? d.getFullYear()    : now.getFullYear())
+  const [localHour,  setLocalHour]  = useState(d ? d.getHours()       : '')
+  const [localMin,   setLocalMin]   = useState(d ? d.getMinutes()     : '')
 
-  const update = (newDay, newMonth, newYear, newHour, newMin) => {
-    const nd = Number(newDay), nm = Number(newMonth) - 1, ny = Number(newYear)
-    const nh = Number(newHour), nmin = Number(newMin)
-    if (nd && nm >= 0 && ny && nh !== '' && nmin !== '') {
+  useEffect(() => {
+    if (!value) {
+      setLocalDay('')
+      setLocalMonth('')
+      setLocalYear(now.getFullYear())
+      setLocalHour('')
+      setLocalMin('')
+    }
+  }, [value])
+
+  const tryEmit = (day, month, year, hour, min) => {
+    const nd = Number(day), nm = Number(month) - 1, ny = Number(year)
+    const nh = Number(hour), nmin = Number(min)
+    if (day !== '' && month !== '' && year !== '' && hour !== '' && min !== '') {
       const dt = new Date(ny, nm, nd, nh, nmin)
       if (!isNaN(dt)) {
-        // format as datetime-local string (YYYY-MM-DDTHH:mm)
         const pad = n => String(n).padStart(2, '0')
-        onChange(`${ny}-${pad(nm+1)}-${pad(nd)}T${pad(nh)}:${pad(nmin)}`)
+        onChange(`${ny}-${pad(nm + 1)}-${pad(nd)}T${pad(nh)}:${pad(nmin)}`)
         return
       }
     }
-    onChange('')
+  }
+
+  const handleDay = (v) => {
+    setLocalDay(v)
+    tryEmit(v, localMonth, localYear, localHour, localMin)
+  }
+  const handleMonth = (v) => {
+    setLocalMonth(v)
+    tryEmit(localDay, v, localYear, localHour, localMin)
+  }
+  const handleYear = (v) => {
+    setLocalYear(v)
+    tryEmit(localDay, localMonth, v, localHour, localMin)
+  }
+  const handleHour = (v) => {
+    setLocalHour(v)
+    tryEmit(localDay, localMonth, localYear, v, localMin)
+  }
+  const handleMin = (v) => {
+    setLocalMin(v)
+    tryEmit(localDay, localMonth, localYear, localHour, v)
   }
 
   const yearOptions = []
@@ -65,25 +93,25 @@ function DateTimePicker({ value, onChange }) {
   return (
     <div className="dtp-wrap">
       <div className="dtp-row">
-        <select className="dtp-sel dtp-day" value={day} onChange={e => update(e.target.value, month, year, hour, min)}>
+        <select className="dtp-sel dtp-day" value={localDay} onChange={e => handleDay(e.target.value)}>
           <option value="">ДД</option>
           {Array.from({length:31},(_,i)=>i+1).map(v=><option key={v} value={v}>{String(v).padStart(2,'0')}</option>)}
         </select>
-        <select className="dtp-sel dtp-month" value={month} onChange={e => update(day, e.target.value, year, hour, min)}>
+        <select className="dtp-sel dtp-month" value={localMonth} onChange={e => handleMonth(e.target.value)}>
           <option value="">Мес</option>
           {MONTHS.map((m,i)=><option key={i+1} value={i+1}>{m}</option>)}
         </select>
-        <select className="dtp-sel dtp-year" value={year} onChange={e => update(day, month, e.target.value, hour, min)}>
+        <select className="dtp-sel dtp-year" value={localYear} onChange={e => handleYear(e.target.value)}>
           {yearOptions.map(y=><option key={y} value={y}>{y}</option>)}
         </select>
       </div>
       <div className="dtp-row">
-        <select className="dtp-sel dtp-hour" value={hour} onChange={e => update(day, month, year, e.target.value, min)}>
+        <select className="dtp-sel dtp-hour" value={localHour} onChange={e => handleHour(e.target.value)}>
           <option value="">ЧЧ</option>
           {Array.from({length:24},(_,i)=>i).map(v=><option key={v} value={v}>{String(v).padStart(2,'0')}</option>)}
         </select>
         <span className="dtp-colon">:</span>
-        <select className="dtp-sel dtp-min" value={min} onChange={e => update(day, month, year, hour, e.target.value)}>
+        <select className="dtp-sel dtp-min" value={localMin} onChange={e => handleMin(e.target.value)}>
           <option value="">ММ</option>
           {Array.from({length:60},(_,i)=>i).map(v=><option key={v} value={v}>{String(v).padStart(2,'0')}</option>)}
         </select>
@@ -95,19 +123,19 @@ function DateTimePicker({ value, onChange }) {
 export default function Transactions() {
   const [mode, setMode] = useState('file')
 
-  // ── File upload ────────────────────────────────────────────────────────
+  
   const [dragOver, setDragOver] = useState(false)
   const [selectedFile, setSelectedFile] = useState(null)
   const [uploading, setUploading] = useState(false)
   const [fileResult, setFileResult] = useState(null)
   const fileInputRef = useRef(null)
 
-  // ── Manual entry ───────────────────────────────────────────────────────
+  
   const [rows, setRows] = useState([emptyRow()])
   const [submitting, setSubmitting] = useState(false)
   const [manualResult, setManualResult] = useState(null)
 
-  // ── Transaction history ────────────────────────────────────────────────
+  
   const [transactions, setTransactions] = useState([])
   const [txLoading, setTxLoading] = useState(false)
   const [hasMore, setHasMore] = useState(true)
@@ -130,7 +158,7 @@ export default function Transactions() {
 
   useEffect(() => { loadTransactions(true) }, [])
 
-  // ── Drag & drop ────────────────────────────────────────────────────────
+  
   const handleDragOver = (e) => { e.preventDefault(); setDragOver(true) }
   const handleDragLeave = (e) => { e.preventDefault(); setDragOver(false) }
 
@@ -170,7 +198,7 @@ export default function Transactions() {
     setUploading(false)
   }
 
-  // ── Manual entry ───────────────────────────────────────────────────────
+  
   const addRow = () => setRows(prev => [...prev, emptyRow()])
   const removeRow = (id) => setRows(prev => prev.filter(r => r.id !== id))
   const updateRow = (id, field, value) =>
@@ -213,7 +241,7 @@ export default function Transactions() {
   return (
     <div className="tx-page">
 
-      {/* ── Upload card ── */}
+      
       <div className="tx-card">
         <div className="tx-card-header">
           <div className="tx-card-icon">
@@ -225,7 +253,7 @@ export default function Transactions() {
           <h2 className="tx-card-title">Загрузка транзакций</h2>
         </div>
 
-        {/* Mode toggle */}
+        
         <div className="tx-toggle">
           <button
             className={`tx-toggle-btn ${mode === 'file' ? 'active' : ''}`}
@@ -250,7 +278,7 @@ export default function Transactions() {
           </button>
         </div>
 
-        {/* ── File upload mode ── */}
+        
         {mode === 'file' && (
           <div className="tx-file-section">
             <div
@@ -324,7 +352,7 @@ export default function Transactions() {
           </div>
         )}
 
-        {/* ── Manual entry mode ── */}
+        
         {mode === 'manual' && (
           <div className="tx-manual-section">
             <div className="tx-rows">
@@ -397,7 +425,7 @@ export default function Transactions() {
         )}
       </div>
 
-      {/* ── Transaction history ── */}
+      
       <div className="tx-history-card">
         <div className="tx-history-header">
           <h2 className="tx-history-title">История транзакций</h2>
@@ -454,7 +482,7 @@ export default function Transactions() {
   )
 }
 
-// ── Small icon helpers ─────────────────────────────────────────────────────
+
 function UploadIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
